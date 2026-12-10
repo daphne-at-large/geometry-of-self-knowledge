@@ -28,6 +28,7 @@ uv sync --extra ml --extra interp --extra dev
 ├── configs/                  # Model registry & per-experiment YAML configs
 ├── data/scenarios/           # Pilot & full scenario suites (partitioned by family)
 ├── docs/
+│   ├── proposal.tex          # Updated LaTeX research proposal
 │   ├── project_brief.md      # Concise research plan & scope
 │   └── experiments_explorer.html  # Interactive visual walkthrough (open in browser)
 ├── scripts/

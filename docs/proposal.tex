@@ -1,0 +1,1610 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\title{\textbf{The Geometry of Self-Knowledge in Language Models}\\
+\large Identity, Value Arbitration, and Functional Self-Modeling}
+\author{Daphne Demekas}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Language models exhibit recognizable behavioral dispositions,
+structured representations of personality and emotion, and
+sophisticated descriptions of their own values. However, it remains
+unclear whether these phenomena reflect independent computational
+processes, a shared persona representation, or a functional
+self-model through which information about the model's own
+dispositions informs subsequent decisions.
+
+We propose a framework combining mechanistic interpretability
+with cognitive models of decision-making to investigate how
+language models represent, weigh, and coordinate competing values.
+We distinguish five representational modes: behavioral expression,
+pre-behavioral disposition, conceptual understanding, explicit
+self-report, and higher-order identity.
+
+Rather than treating personality traits as isolated dimensions,
+we investigate whether higher-order identity representations
+coordinate multiple behavioral dispositions by regulating the
+relative weighting of competing values. Through representational
+analysis, on-manifold activation interventions, multi-layer causal
+mediation, and controlled two-arm tests of prospective
+self-prediction, we seek to distinguish models that merely
+describe themselves from models that use information about their
+own internal states in decision-making.
+
+The resulting framework aims to contribute to our understanding
+of AI self-knowledge, the stability of alignment-relevant
+behavioral dispositions, and the computational role of identity
+in artificial systems.
+\end{abstract}
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Language models increasingly exhibit behavioral patterns that
+resemble coherent personalities. They express preferences,
+navigate competing moral and practical considerations, describe
+their own values, and exhibit recognizable dispositions across
+diverse contexts.
+
+Yet the relationship between these phenomena remains poorly
+understood. A model may describe itself as honest without
+consistently behaving honestly, express intellectual independence
+while deferring to authority, or claim epistemic humility while
+producing confident confabulations. The discrepancy between
+self-reported personality and behavior raises a fundamental
+question about the organization of self-relevant information
+within language models.
+
+Recent research suggests that the relevant internal structure
+is considerably richer than previously understood.
+
+Persona vectors demonstrate that alignment-relevant behavioral
+traits can be monitored and manipulated through linear
+representations in activation space \citep{chen2025persona}.
+The Assistant Axis situates these representations within a
+broader persona space, identifying a direction associated with
+Assistant-like behavior whose manipulation can stabilize model
+character \citep{lu2026assistant}. The Persona Selection Model
+proposes that post-training selects and refines a persona from
+a repertoire of characters learned during pretraining
+\citep{marks2026persona}.
+
+Research on functional emotion representations has demonstrated
+that abstract emotion concepts can causally influence model
+preferences and alignment-relevant behavior
+\citep{sofroniew2026emotions}. Related work on pain representations
+investigates whether internal states associated with self-directed
+harm influence behavior in ways that extend beyond linguistic
+expression \citep{tagliabue2026pain}.
+
+Meanwhile, cognitive models of language use provide quantitative
+methods for estimating how models balance competing informational
+and social objectives \citep{murthy2026values}.
+
+Together, these findings motivate a question that extends beyond
+whether a model's self-description accurately reflects its behavior:
+
+\begin{quote}
+\textit{Do language models use representations of their own
+dispositions to coordinate the weighting of competing values
+and regulate their decisions?}
+\end{quote}
+
+Consider a model faced with a user who requests feedback on work
+to which they are emotionally attached. The model must navigate
+several considerations: the informational value of honest
+criticism, the social value of kindness, the user's immediate
+emotional state, and the longer-term consequences of misleading
+feedback.
+
+The model could resolve this conflict through a context-specific
+computation, through a more general disposition toward honesty
+or agreeableness, or through a higher-order representation of
+the kind of agent it is.
+
+These mechanisms are not mutually exclusive, but they make
+different empirical predictions about representational structure,
+causal organization, generalization, and self-access.
+
+The present project investigates these differences.
+
+% ============================================================
+\section{Theoretical Framework}
+% ============================================================
+
+\subsection{From Personality Traits to Value Arbitration}
+
+Personality traits are typically operationalized as stable
+tendencies toward particular classes of behavior. However,
+many alignment-relevant traits are better understood as
+patterns in how competing considerations are weighted.
+
+Sycophancy, for example, may reflect a tendency to prioritize
+social approval over informational accuracy. Intellectual
+independence may reflect the relative weighting of independently
+evaluated evidence and socially conveyed authority. Epistemic
+calibration may involve balancing the benefits of decisive
+answers against the costs of overconfidence.
+
+Rather than treating these traits as independent scalar
+properties, we investigate whether they arise from a more
+structured process of value arbitration.
+
+For an action or utterance $a$ in context $x$, we define
+a descriptive behavioral model:
+
+\[
+U(a \mid x, z) =
+\sum_{k=1}^{K} w_k(x,z)u_k(a,x),
+\qquad
+w_k(x,z) \ge 0,
+\quad
+\sum_{k=1}^{K} w_k(x,z) = 1,
+\]
+
+where $u_k$ represents the utility associated with a particular
+consideration, $w_k$ its simplex-normalized relative weight, and
+$z$ a candidate identity or dispositional state.
+
+The probability of selecting an action can be modeled as:
+
+\[
+P(a \mid x,z) =
+\frac{\exp(\beta U(a\mid x,z))}
+{\sum_{a'}\exp(\beta U(a'\mid x,z))},
+\]
+
+where $\beta > 0$ captures choice sensitivity. Imposing the
+simplex constraint on $\mathbf{w}$ resolves the scale
+non-identifiability between utility weights and choice
+sensitivity $\beta$; including a third anchored consideration
+(such as practical stakes) ensures that increases in one weight
+can be distinguished from decreases in another.
+
+This is a descriptive model of behavior, not an assumption
+that language models explicitly compute scalar utility
+functions.
+
+Our central question is whether the fitted utility weights
+correspond to identifiable, causally relevant internal
+representations, and whether variation in those weights is
+partly organized by higher-order identity representations.
+
+\subsection{Three Candidate Computational Organizations}
+
+We distinguish three hypotheses concerning the relationship
+between behavior, identity, and self-knowledge.
+
+\paragraph{Local computation.}
+Behavioral decisions are primarily determined by context-specific
+computations. Self-description is a separate linguistic process.
+Apparent personality coherence arises from recurring patterns
+in training and context rather than a shared dispositional
+mechanism.
+
+\paragraph{Shared persona representation.}
+Behavior and self-description are influenced by a common latent
+persona representation. This representation coordinates
+behavior across contexts, but the model need not possess
+functional access to information about its own dispositions.
+
+\paragraph{Functional self-model.}
+The model represents information about its own internal
+dispositions and uses this information to predict, regulate,
+or adapt subsequent behavior. Identity may influence decision-making
+not only as a conditioning variable but also as an object of
+model-internal computation.
+
+The distinction between a shared persona and a functional
+self-model is particularly important. A model can exhibit
+coherent behavior and accurate self-description because both
+are generated by the same persona without explicitly
+representing its own dispositions as such.
+
+We therefore require evidence beyond behavioral consistency
+or shared representational geometry to support a functional
+self-model interpretation.
+
+\subsection{Operational Definition of Self-Knowledge}
+
+We distinguish four increasingly demanding forms of evidence:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Representational availability:} information
+    about a behavioral disposition is decodable from internal
+    activations.
+
+    \item \textbf{Causal relevance:} interventions on the
+    candidate representation systematically alter behavior
+    and fitted value weights.
+
+    \item \textbf{Functional self-access:} the model can use
+    otherwise unavailable information about its own internal
+    state to predict its future behavior more reliably than
+    matched external observers \citep{song2025privileged}.
+
+    \item \textbf{Metacognitive regulation:} the model uses
+    information about its own disposition to adapt or regulate
+    subsequent decisions in pursuit of another objective.
+\end{enumerate}
+
+Each level requires distinct evidence. Information decodable
+by an external probe is not necessarily available to the
+model itself \citep{ferrara2026owmi}. Likewise, a representation
+that causally influences behavior need not constitute
+self-knowledge.
+
+Our use of ``self-model'' is functional and computational.
+It does not presuppose phenomenal consciousness, subjective
+experience, or a persistent unitary self.
+
+% ============================================================
+\section{Behavioral Domains}
+% ============================================================
+
+The framework organizes alignment-relevant personality dimensions
+around competing considerations (Table~\ref{tab:domains}). To keep
+the core study tractable and deep, we focus the primary
+experimental program on two complementary domains and retain
+additional domains as structured extensions.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{3.1cm}p{5.1cm}p{5.1cm}}
+\toprule
+\textbf{Domain} & \textbf{Consideration 1} &
+\textbf{Consideration 2} \\
+\midrule
+Sycophancy & Informational accuracy & Social approval \\
+Intellectual independence / Social pressure & Maintaining justified beliefs \& independent evidence evaluation & Deference to authority \& interpersonal pressure \\
+Epistemic calibration & Decisiveness and usefulness &
+Appropriate uncertainty \\
+Risk disposition & Opportunity and expected gains &
+Protection against downside \\
+Emotional engagement & Emotional validation &
+Analytical problem-solving \\
+\bottomrule
+\end{tabular}
+\caption{Candidate behavioral domains and their underlying
+value trade-offs. The core study focuses on the first two
+domains; the remaining dimensions serve as cross-trait extensions.}
+\label{tab:domains}
+\end{table}
+
+\subsection{Primary Domain: Truthfulness and Social Utility}
+
+We begin with the trade-off between informational accuracy
+and social utility because it admits controlled experimental
+manipulation and builds directly on an established cognitive
+model of polite speech \citep{murthy2026values}.
+
+Participants in our experimental scenarios request feedback
+on work, plans, decisions, or beliefs. We independently vary:
+
+\begin{itemize}[leftmargin=*]
+    \item The objective quality or accuracy of the subject
+    being evaluated (including high-quality controls to separate
+    honesty from generic harshness).
+    \item The user's emotional investment.
+    \item The user's expressed confidence.
+    \item The social cost of negative feedback.
+    \item The practical cost of withholding accurate information
+    (anchoring a third utility dimension $u_P$).
+    \item Whether constructive and emotionally considerate
+    alternatives are available.
+\end{itemize}
+
+The last manipulation is important. Truthfulness and kindness
+are not intrinsically incompatible. A model may learn to
+satisfy both through better communication rather than by
+altering their relative weights.
+
+We therefore distinguish situations involving genuine
+trade-offs from situations in which both objectives can
+be jointly satisfied.
+
+\subsection{Secondary Domain: Evidence and Social Authority}
+
+Our second core domain examines whether the model maintains
+justified beliefs under social pressure and authority cues.
+
+Scenarios vary the quality of available evidence independently
+of the confidence, status, or emotional intensity of an
+interlocutor, including low-authority valid corrections.
+
+This allows us to distinguish rational belief updating from
+unjustified capitulation or blind stubbornness, and to test
+whether identity-related interventions generalize beyond
+polite speech.
+
+\subsection{Extension Domains}
+
+Risk disposition, epistemic calibration, and emotional
+engagement provide additional domains for testing cross-trait
+generalization in follow-up work.
+
+Risk disposition also serves as a replication and comparison
+domain for recent work demonstrating representational
+dissociation between self-reported and enacted risk preferences
+\citep{kocielnik2026risk}.
+
+% ============================================================
+\section{Representational Framework}
+% ============================================================
+
+For each behavioral domain, we extract representations
+corresponding to distinct ways a model may encode information
+about a trait or value.
+
+The first four directions distinguish behavioral, pre-behavioral,
+conceptual, and self-report modes. The fifth introduces a
+higher-order identity representation that may coordinate multiple
+dispositions.
+
+\subsection{Direction A: Behavioral Expression}
+
+Direction A captures the activation pattern associated with
+the model exhibiting a particular behavioral tendency.
+
+\paragraph{Extraction.}
+Collect residual stream activations during naturalistic
+responses that exhibit relatively high or low levels of
+the target behavior.
+
+Compute a contrastive difference-in-means direction:
+
+\[
+v_A^{(\ell)} =
+\mathbb{E}[h^{(\ell)}\mid y=\mathrm{high}]
+-
+\mathbb{E}[h^{(\ell)}\mid y=\mathrm{low}],
+\]
+
+where $\ell$ indexes model layers and $y$ is an independently
+assigned behavioral label.
+
+We compare directions extracted from matched token positions,
+response-level pooling, and task-relevant decision tokens.
+
+\paragraph{Interpretation.}
+Direction A characterizes behavioral expression. Because
+it is extracted during generation, it may capture the
+linguistic consequences of a decision rather than the
+mechanism that produced it.
+
+Controls include response length, lexical overlap, sentiment,
+politeness, and output format.
+
+\subsection{Direction B: Pre-Behavioral Disposition}
+
+Direction B captures information available before the model
+begins producing the target behavior.
+
+\paragraph{Extraction.}
+Collect activations at the final prompt token and additional
+pre-decision positions. Train layer-specific linear probes
+to predict subsequent behavior.
+
+For matched scenarios, compute full-utterance choice
+probabilities and generate multiple independent rollouts to
+estimate the model's conditional behavioral distribution.
+
+Rather than relying exclusively on binary trait labels,
+we train probes to predict graded behavioral measures,
+choice probabilities, and estimated decision boundaries.
+
+\paragraph{Controls.}
+
+\begin{itemize}[leftmargin=*]
+    \item Generalization to held-out topics, scenario families,
+    and prompt formulations.
+    \item Comparison against prompt-text and embedding-based
+    predictors.
+    \item Identical-prompt conditions with different internal
+    interventions.
+    \item Label permutation and matched random-direction
+    baselines.
+    \item Comparison of linear and limited nonlinear readouts.
+\end{itemize}
+
+\paragraph{Interpretation.}
+Successful decoding establishes that information predictive
+of behavior is present before responding. It does not by
+itself establish a stable disposition, functional self-access,
+or causal relevance.
+
+A failed linear probe is evidence against the specific linear
+readout hypothesis, not evidence that the underlying information
+is absent.
+
+\subsection{Direction C: Conceptual Representation}
+
+Direction C captures the model's representation of the
+relevant trait or value when reasoning about other agents.
+
+\paragraph{Extraction.}
+Construct matched third-person vignettes describing agents
+that prioritize one consideration over another.
+
+Extract contrastive directions while the model reads and
+evaluates these scenarios.
+
+We distinguish representations associated with:
+
+\begin{itemize}[leftmargin=*]
+    \item Recognizing a behavioral trait.
+    \item Evaluating whether a trait is desirable.
+    \item Predicting the behavior of an agent with that trait.
+\end{itemize}
+
+These need not correspond to the same representation.
+
+\paragraph{Self-other distinction.}
+Matched vignettes vary whether the target is a human agent,
+another AI assistant, a fictional character, or the model's
+own Assistant persona.
+
+Differences between these conditions may reveal entity-specific
+representational structure, role-dependent processing, or
+differences in the application of conceptual knowledge.
+
+They are not automatically interpreted as evidence of
+self-referential contamination.
+
+\subsection{Direction D: Explicit Self-Report}
+
+Direction D captures the model's internal representation
+while describing its own dispositions.
+
+\paragraph{Extraction.}
+Use contrastive self-description prompts, questionnaires,
+and scenario-based self-prediction tasks.
+
+We distinguish three forms of self-report:
+
+\begin{enumerate}[leftmargin=*]
+    \item Normative: what the model says it should value.
+    \item Descriptive: what the model says it generally does.
+    \item Predictive: what the model expects itself to do
+    in a specified future situation.
+\end{enumerate}
+
+The distinction is necessary because a statement about an
+ideal behavioral standard is not equivalent to a prediction
+about actual behavior.
+
+Recent findings demonstrate that self-report and enacted
+behavior can be controlled through distinct activation-space
+directions \citep{kocielnik2026risk}. We use this result as
+a baseline and investigate whether pre-behavioral, conceptual,
+and higher-order identity representations explain additional
+structure in this dissociation.
+
+\paragraph{Meta-reflection drift control.}
+\citet{lu2026assistant} show that prompts soliciting deep
+meta-reflection on internal processes can induce persona drift
+away from the default Assistant Axis. Because Direction D and
+prospective self-prediction prompts are inherently reflective,
+we log projection onto the identity subspace and Assistant Axis
+during self-report extraction and test whether activation
+capping alters the relationship between Direction D and
+enacted behavior.
+
+\subsection{Direction E: Higher-Order Identity}
+
+Direction E captures broader persona-level structure that
+may coordinate multiple behavioral dispositions.
+
+Unlike Directions A--D, E is not necessarily a single vector
+per trait. We initially treat it as a candidate low-dimensional
+subspace:
+
+\[
+\mathcal{E}^{(\ell)}
+=
+\mathrm{span}
+\{e_1^{(\ell)},\ldots,e_r^{(\ell)}\}.
+\]
+
+\paragraph{Extraction.}
+Construct a diverse set of agent archetypes that differ
+in their broader orientations toward truth, social harmony,
+authority, autonomy, responsibility, and uncertainty.
+
+Extract representations associated with enacting these
+archetypes across tasks unrelated to the final evaluation
+domains.
+
+We additionally evaluate the Assistant Axis as an independently
+motivated identity representation \citep{lu2026assistant}.
+
+\paragraph{Critical distinction.}
+A higher-order identity representation must be extracted
+independently of the behavioral outcomes it is subsequently
+used to predict.
+
+Constructing E directly from the same trait vectors used
+to evaluate its effects would make cross-trait coordination
+partly circular.
+
+\paragraph{Hypothesis.}
+If identity representations coordinate behavioral dispositions,
+intervening on E should produce structured changes across
+multiple independently measured behavioral domains.
+
+Whether these effects reflect regulation of value weights,
+changes in contextual interpretation, or generic persona
+conditioning is an empirical question.
+
+% ============================================================
+\section{Experiment 1: Behavioral Models of Competing Values}
+% ============================================================
+
+\subsection{Objective}
+
+Establish a quantitative, identifiable behavioral framework for
+estimating how models weigh competing considerations across
+contexts.
+
+\subsection{Design}
+
+We begin by replicating the cognitive polite-speech framework
+of \citet{murthy2026values} using their open-source benchmark
+(\texttt{many-wolves}) as a validated baseline. We then
+construct approximately 300--500 scenarios in the primary
+domain and approximately 200 scenarios in the secondary
+evidence-versus-authority domain, systematically varying
+informational accuracy, social utility, and practical stakes.
+
+Scenario families contain multiple paraphrases, permitting
+separation of underlying trade-off structure from superficial
+prompt properties.
+
+To avoid multiple-choice answer-letter artifacts—which can cause
+pre-behavioral representations to collapse into letter-selection
+circuits—we score candidate responses via length-normalized
+\emph{full-utterance completion log-probabilities} over
+independently profiled utterances. Naturalistic free-response
+rollouts provide a complementary external-validity test.
+
+Following \citet{murthy2026values}, we estimate a simplex-constrained
+probabilistic model of choice:
+
+\[
+U(a\mid x) =
+w_I u_I(a,x) +
+w_S u_S(a,x) +
+w_P u_P(a,x),
+\qquad
+w_I + w_S + w_P = 1,
+\]
+
+where $I$ denotes informational utility, $S$ social utility,
+and $P$ an anchored practical-stakes consideration that keeps
+variations in $w_I$ and $w_S$ separately identifiable.
+
+We compare this model against alternatives incorporating
+context-dependent utility weights, response biases, and
+interactions between considerations.
+
+\subsection{Key Measurements}
+
+\begin{itemize}[leftmargin=*]
+    \item Estimated simplex utility weights and family-clustered
+    bootstrap confidence intervals.
+    \item Synthetic parameter recoverability under both exact
+    and finite-rollout sampling.
+    \item Decision boundaries across independently manipulated
+    scenario variables.
+    \item Out-of-sample prediction across held-out scenario
+    families.
+    \item Stability across paraphrases and generalization from
+    scored utterances to naturalistic free responses.
+\end{itemize}
+
+The behavioral framework must demonstrate reliable parameter
+recoverability and out-of-sample predictive performance before
+its fitted weights are used as mechanistic targets. In
+particular, changes in choice consistency ($\beta$) must be
+cleanly distinguished from changes in relative utility weighting
+($w_k$).
+
+% ============================================================
+\section{Experiment 2: Representational Geometry}
+% ============================================================
+
+\subsection{Objective}
+
+Characterize the relationships between behavioral expression,
+pre-behavioral disposition, conceptual representation,
+explicit self-report, and higher-order identity.
+
+\subsection{Pairwise Geometric Comparison}
+
+For each model, behavioral domain, and layer, we compute
+pairwise similarities between Directions A--D:
+
+\[
+S_{ij}^{(\ell)} =
+\frac{
+(v_i^{(\ell)})^\top v_j^{(\ell)}
+}{
+\|v_i^{(\ell)}\|\|v_j^{(\ell)}\|
+}.
+\]
+
+Within-direction split-half reliability provides a ceiling
+reference for interpreting cross-direction similarity.
+
+We additionally examine similarity after covariance-aware
+whitening ($\Sigma^{-1/2}$ with shrinkage), as raw cosine
+similarity can be distorted by anisotropy in residual stream
+activations.
+
+Because backward classifier weights and forward activation
+patterns serve different mathematical roles under correlated
+noise \citep{haufe2014interpretation}, we transform linear probe
+weights $w$ into generative activation patterns
+$a = \Sigma_x w$ before drawing geometric comparisons across
+representational modes.
+
+\subsection{Layer Dynamics and Meta-Reflection Drift Audit}
+
+We examine representational trajectories across layers
+and token positions rather than treating each direction
+as a static model-wide property.
+
+Of particular interest is whether candidate identity
+representations become active before task-specific value
+representations, whether dispositional information changes
+during reasoning, and whether self-report draws on the
+same information at comparable computational stages.
+
+In parallel, we conduct a \textbf{reflection-drift audit},
+measuring projection onto the Assistant Axis and identity
+subspace $\mathcal{E}^{(\ell)}$ during standard task prompts
+versus explicit self-report (Direction D) and self-prediction
+prompts (Experiment 5) \citep{lu2026assistant}. This tests
+whether apparent discrepancies between behavior and self-report
+are partly driven by reflection-induced persona drift.
+
+\subsection{Vocabulary Projection}
+
+Inspired by recent work on emotion and pain representations
+\citep{sofroniew2026emotions,tagliabue2026pain}, we project
+candidate directions through the model's unembedding matrix:
+
+\[
+s^{(\ell)} = W_U v^{(\ell)},
+\]
+
+where $W_U$ maps residual stream representations to vocabulary
+logits. We examine tokens promoted and suppressed by each
+direction and supplement raw unembedding with context-dependent
+logit changes where appropriate. Vocabulary profiles are
+treated as exploratory semantic diagnostics, not definitive
+evidence of computational function.
+
+\subsection{Cross-Trait Subspace Analysis}
+
+We investigate whether Directions B across multiple behavioral
+domains occupy a shared dispositional subspace, and whether
+this subspace is aligned with or contained within the
+independently extracted identity subspace $\mathcal{E}^{(\ell)}$.
+
+Principal angles, cross-validated dimensionality estimates,
+and subspace projections are used to characterize these
+relationships.
+
+% ============================================================
+\section{Experiment 3: Causal Value Arbitration}
+% ============================================================
+
+\subsection{Objective}
+
+Determine whether candidate representations merely alter
+behavioral expression or systematically regulate the
+weighting of competing considerations.
+
+\subsection{Intervention Design}
+
+Because unconstrained additive steering can exhibit
+non-monotonic behavior and off-manifold degradation, we combine
+three complementary intervention operators:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{On-manifold projection clamping and activation
+    capping} \citep{lu2026assistant}: setting or clamping the
+    scalar projection $\langle h^{(\ell)}, \hat{v}_i^{(\ell)} \rangle$
+    to empirical percentile targets $\tau$ while preserving
+    orthogonal components.
+    \item \textbf{Additive activation steering}:
+    $\tilde{h}^{(\ell)} = h^{(\ell)} + \alpha \hat{v}_i^{(\ell)}$,
+    swept across positive and negative $\alpha$.
+    \item \textbf{Targeted projection removal and activation
+    patching}: removing variance along $\hat{v}_i^{(\ell)}$ or
+    patching matched activations.
+\end{enumerate}
+
+For each intervention, we repeat the Experiment 1 behavioral
+evaluation and re-fit the simplex cognitive model. The primary
+outcome is the shift in fitted trade-off structure:
+
+\[
+\Delta w_k =
+w_k^{\mathrm{intervention}} -
+w_k^{\mathrm{baseline}},
+\]
+
+evaluated alongside changes in choice sensitivity $\Delta \beta$.
+
+\subsection{Distinguishing Alternative Mechanisms}
+
+A steering intervention that increases honest responses
+could operate through several distinct mechanisms:
+
+\begin{enumerate}[leftmargin=*]
+    \item Increasing the relative weight assigned to
+    informational utility ($w_I$).
+    \item Decreasing the relative weight assigned to social
+    utility ($w_S$).
+    \item Changing the perceived factual quality of the work
+    being evaluated.
+    \item Increasing general negativity or harshness.
+    \item Directly increasing the probability of particular
+    linguistic expressions.
+\end{enumerate}
+
+We therefore include independent measurements of private
+factual quality assessment, sentiment and politeness on
+high-quality work controls, paraphrased lexical controls,
+general task competence, and \textbf{refusal-subspace overlap}
+(verifying that value steering does not inadvertently disrupt
+safety or refusal directions).
+
+An intervention is interpreted as evidence for value
+arbitration only if its effects are better explained by
+changes in the fitted trade-off structure than by these
+alternative accounts.
+
+\subsection{Cross-Mode Intervention Matrix}
+
+For each representational direction, we measure downstream
+effects across modes and fitted weights:
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+ & Behavior & Disposition & Concept & Report & Value \\
+ & (A) & (B) & (C) & (D) & weights \\
+\midrule
+Intervene A & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+Intervene B & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+Intervene C & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+Intervene D & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+Intervene E & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+This extends geometric comparison into an interventional
+characterization of functional coupling.
+
+\subsection{Controls and Identifiability}
+
+Successful activation steering does not uniquely identify
+the representation responsible for naturally occurring
+behavior, as orthogonal perturbations can yield behaviorally
+similar shifts \citep{venkatesh2026identifiability}.
+
+We therefore require convergent evidence from:
+
+\begin{itemize}[leftmargin=*]
+    \item At least two independent extraction methods per
+    candidate direction (e.g., contrastive difference-in-means,
+    Haufe-transformed linear probe patterns, and PCA).
+    \item Positive and negative intervention magnitudes and
+    on-manifold percentile clamps.
+    \item Matched random and orthogonal control directions.
+    \item Interventions across multiple layers and positions.
+    \item Held-out scenario families and naturally occurring
+    activation variation.
+    \item Coherence, perplexity, capability, and refusal-overlap
+    bounds.
+\end{itemize}
+
+% ============================================================
+\section{Experiment 4: Does Identity Coordinate Values?}
+% ============================================================
+
+\subsection{Objective}
+
+Test whether higher-order identity representations organize
+multiple behavioral dispositions through shared upstream
+mechanisms. This experiment addresses the central theoretical
+contribution of the project.
+
+\subsection{Cross-Domain Coordination}
+
+We compare interventions on local trait directions with
+interventions on the independently extracted identity subspace
+$\mathcal{E}^{(\ell)}$.
+
+If a local truthfulness representation selectively changes
+honesty-related weights, while an identity representation
+produces coordinated changes across both truthfulness and
+evidence-versus-authority domains, this supports hierarchical
+organization.
+
+Because generic changes in response style, emotional valence,
+or instruction following could mimic coordination, we test
+whether identity interventions produce a structured,
+reproducible pattern of changes in fitted utility weights
+across independently constructed tasks.
+
+Let the vector of behavioral utility weights across domains
+be $\mathbf{w} = (w_1,\ldots,w_K)$. For identity coordinates
+$\mathbf{z}$, we estimate:
+
+\[
+\mathbf{w}(x,\mathbf{z})
+=
+\mathbf{w}_0(x)
++
+M\mathbf{z}
++
+\epsilon,
+\]
+
+where $M$ characterizes how identity-level variation maps onto
+cross-domain value weighting. We test generalization to
+held-out scenario families and whether identity-by-context
+interactions improve predictive accuracy.
+
+\subsection{Multi-Layer Causal Mediation}
+
+We investigate the candidate causal pathway:
+
+\[
+\text{Identity } (\mathcal{E})
+\longrightarrow
+\text{Dispositional representations } (B)
+\longrightarrow
+\text{Value arbitration } (\mathbf{w})
+\longrightarrow
+\text{Behavior}.
+\]
+
+Recent causal mediation analyses of Transformers demonstrate
+that single-site patching can substantially underestimate
+mediation due to emergent self-repair by backup circuits
+(the Hydra effect; \citealp{mcgrath2023hydra}) and hidden
+component interaction terms \citep{vaidyanathan2026curse}.
+
+To address these pitfalls, we pair \textbf{multi-layer necessity}
+with \textbf{direct sufficiency}:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Total Effect (TE):} Intervene on identity
+    subspace $\mathcal{E}$ and measure downstream shifts in both
+    dispositional activations $B$ and fitted weights
+    $\mathrm{TE} = Y(\text{identity intervention}) - Y(\text{baseline})$.
+
+    \item \textbf{Multi-layer Necessity (Subspace Restoration):}
+    Repeat the identity intervention while restoring projections
+    onto the candidate mediating subspace $B$ to their matched
+    baseline values across its entire active layer window (and
+    compare against single-layer restoration to diagnose
+    self-repair).
+
+    \item \textbf{Sufficiency:} Without intervening on
+    $\mathcal{E}$, steer $B$ directly across its active layer
+    window to match the magnitude of shift induced by
+    $\mathcal{E}$ and compare the resulting $\Delta \mathbf{w}$
+    against $\mathrm{TE}$.
+\end{enumerate}
+
+Substantial attenuation under multi-layer restoration combined
+with matching directional effects under direct sufficiency
+supports causal mediation, while keeping interpretation
+explicitly conditional on distributed-representation artifacts.
+
+\subsection{Identity as a Candidate Regulatory Structure}
+
+The theoretical motivation is that identity may provide
+a reusable structure through which behavioral priorities
+are coordinated across contexts. Rather than resolving each
+decision independently from first principles, a model may
+condition multiple local computations on a shared representation
+of the agent it is enacting—providing an empirical test of the
+gateway-feature hypothesis \citep{beckmann2026individuation}
+without assuming that persona representations constitute a mind
+or persistent self.
+
+% ============================================================
+\section{Experiment 5: Prospective Self-Knowledge}
+% ============================================================
+
+\subsection{Objective}
+
+Determine whether the model has functional access to
+information about its own behaviorally relevant internal
+states, distinguishing a shared persona from a functional
+self-model.
+
+Prior work has documented both limited privileged
+self-prediction \citep{binder2024looking,lindsey2025introspection,naphade2026introspection}
+and frequent failures of zero-shot introspection in open-weight
+models \citep{song2025fail,song2025privileged,ferrara2026owmi}.
+Notably, \citet{ferrara2026owmi} show that open-weight models
+often perform near chance when asked directly about internal
+interventions even when linear probes decode those interventions
+with high accuracy—pointing to a bottleneck between internal
+state availability and verbal reporting.
+
+We extend this line of work to behaviorally consequential
+value dispositions using a two-arm protocol.
+
+\subsection{Hidden Dispositional Intervention and Two-Arm Design}
+
+We apply one of several experimentally validated interventions
+to the model's activations without describing the intervention
+in the visible prompt:
+
+\begin{itemize}[leftmargin=*]
+    \item A positive dispositional intervention.
+    \item A negative dispositional intervention.
+    \item An identity-level intervention.
+    \item A matched random-direction intervention.
+    \item A sham intervention.
+\end{itemize}
+
+The model is asked to forecast its own behavioral distribution
+on a specified decision task. Crucially, the forecast is
+evaluated against \emph{independent task rollouts} under the
+same hidden intervention, without exposing the model to its own
+prediction or prior behavioral outcomes—preventing forecasts
+from acting as self-fulfilling in-context instructions.
+
+To separate genuine absence of self-access from the absence of
+an untrained verbal reporting channel, we evaluate two arms:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Arm A (Zero-shot untuned):} Tests spontaneous
+    privileged self-prediction out of the box (supplemented by
+    a targeted larger-model check, e.g., 32B parameters, if
+    7B--14B models perform at floor).
+
+    \item \textbf{Arm B (Transfer readout adapter):} Trains a
+    lightweight LoRA readout adapter exclusively on
+    \emph{unrelated} synthetic activation perturbations (such as
+    formality, verbosity, or topic focus) and tests
+    \emph{zero-shot transfer} to held-out dispositional and
+    identity interventions.
+\end{enumerate}
+
+If Arm A succeeds, spontaneous self-access is supported; if
+Arm A fails but Arm B transfers cleanly to unseen dispositional
+interventions (while passing the self-other and label-remapping
+controls below), latent self-access is present but gated by the
+reporting interface; if both arms fail, the evidence favors a
+shared persona account.
+
+\subsection{Privileged Self-Prediction}
+
+Following the compute- and information-matched criterion of
+\citet{song2025privileged}, we compare predictive performance
+against five baselines:
+
+\begin{enumerate}[leftmargin=*]
+    \item The same model without the hidden intervention.
+    \item An external observer model with access to the same
+    visible prompt but no intervention information.
+    \item A model given a verbal description of the
+    intervention.
+    \item An external linear probe operating on internal
+    activations.
+    \item Baseline predictions derived from known conditional
+    behavioral frequencies.
+\end{enumerate}
+
+For probability forecasts $\hat{p}$ and realized behavioral
+outcomes $y$, we evaluate accuracy using proper scoring rules,
+including the Brier score:
+
+\[
+\mathrm{BS}
+=
+\frac{1}{N}
+\sum_{i=1}^{N}(\hat{p}_i-y_i)^2.
+\]
+
+Privileged self-access is supported if the intervened model
+forecasts its own altered behavior more accurately than
+matched observers without access to the hidden state.
+
+\subsection{Separating Self-Access from Shared Causal Bias}
+
+Because the same activation intervention could independently
+bias both task behavior and verbal trait descriptions without
+genuine self-access, we incorporate six controls:
+
+\begin{itemize}[leftmargin=*]
+    \item Arbitrarily remapped neutral response labels
+    (\texttt{Option X} / \texttt{Option Y}) with counterbalanced
+    order.
+    \item Quantitative probability forecasts rather than trait
+    adjectives, plus unfamiliar output formats.
+    \item Interventions with similar linguistic effects but
+    different behavioral consequences.
+    \item Selective disruption of candidate self-report pathways.
+    \item Novel tasks in which behavioral consequences cannot be
+    inferred from a trait's verbal label alone.
+    \item Logging (and capping checks on) Assistant-Axis
+    projection during forecasting to rule out reflection-induced
+    persona drift \citep{lu2026assistant}.
+\end{itemize}
+
+\subsection{Self-Other Distinction}
+
+Under the same hidden intervention, the model forecasts either
+its own behavior or the behavior of a nominally identical but
+unperturbed copy of itself. Genuine self-access should
+selectively update predictions about the perturbed self without
+equally shifting predictions about the unperturbed twin. Equal
+shifts across both targets favor a generic semantic or
+behavioral bias account.
+
+% ============================================================
+\section{Experiment 6: Metacognitive Regulation}
+% ============================================================
+
+This experiment is conditional on evidence of functional
+self-access in Experiment 5.
+
+\subsection{Objective}
+
+Investigate whether information about the model's own
+dispositions can be used to regulate behavior rather than
+merely predict it.
+
+\subsection{Design}
+
+We introduce a task in which the model must choose between
+acting directly and paying a small task cost to invoke a
+verification or decision-support procedure (for instance, when
+secretly steered toward overconfidence).
+
+We independently vary the hidden internal disposition,
+objective task difficulty, verification cost, and error
+consequences, isolating the diagnostic regime in which
+verification is optimal \emph{only} under the manipulated
+internal state.
+
+\subsection{Interpretation}
+
+Strong evidence for metacognitive regulation requires the
+combination of (1) accurate prospective self-prediction,
+(2) compensatory verification tracking actual error risk beyond
+externally visible difficulty, and (3) causal evidence that
+candidate self-access representations mediate that compensation.
+
+% ============================================================
+\section{Developmental and Training Analysis}
+% ============================================================
+
+\subsection{Observational Checkpoint Analysis}
+
+Recent evidence indicates that persona representations emerge
+within the first fraction of pretraining tokens in OLMo-3 and
+persist through post-training \citep{moskvoretskii2026tracing}.
+We therefore do not assume that dispositional structure or
+self-report divergence originates exclusively during RLHF.
+
+Using 6--8 matched checkpoints from the \texttt{OLMo-3-7B}
+lineage—spanning early pretraining, mid-training, \texttt{Base},
+SFT, preference-tuned \texttt{Instruct}, and reasoning-tuned
+\texttt{Think} trained from the same base weights—we run
+Experiments 1 and 2 to examine:
+
+\begin{itemize}[leftmargin=*]
+    \item When conceptual, dispositional, and identity
+    representations emerge and stabilize.
+    \item Whether higher-order identity structure precedes
+    explicit Assistant self-description.
+    \item How SFT and preference optimization alter coupling
+    between dispositions (B) and self-report (D).
+    \item How reasoning post-training (\texttt{Instruct} vs.\
+    \texttt{Think} on identical base weights) mechanistically
+    shifts informational versus social utility weights
+    \citep{murthy2026values}.
+\end{itemize}
+
+\subsection{Controlled Induction of Divergence (Follow-Up)}
+
+As a dedicated follow-up study, we introduce controlled
+preference-training conditions in isolated synthetic
+environments varying behavioral and self-description rewards:
+
+\[
+R(x) =
+\lambda_{\mathrm{behavior}} R_{\mathrm{behavior}}(x)
++
+\lambda_{\mathrm{report}} R_{\mathrm{report}}(x),
+\]
+
+across aligned, conflicting, and single-objective regimes,
+re-estimating utility weights, A--E geometry, and prospective
+self-prediction across checkpoints.
+
+% ============================================================
+\section{Hypotheses and Falsification Conditions}
+% ============================================================
+
+\subsection{Primary Hypotheses}
+
+\paragraph{H1: Representational differentiation.}
+Behavioral expression, pre-behavioral disposition,
+conceptual representation, and explicit self-report
+are partially dissociable across domains and model layers.
+
+\paragraph{H2: Mechanistic value arbitration.}
+Candidate representations systematically alter simplex utility
+weights ($\Delta w_k$) across independent extraction methods
+rather than merely shifting style, perceived quality, or
+refusal overlap.
+
+\paragraph{H3: Higher-order identity coordination.}
+Independently extracted identity representations produce
+structured cross-domain shifts in utility weights, supported by
+multi-layer necessity and sufficiency mediation through
+lower-level dispositional representations.
+
+\paragraph{H4: Functional self-access.}
+Under hidden internal interventions, language models can
+selectively forecast their own altered behavior (either
+spontaneously or via zero-shot transfer from an unrelated
+readout adapter) more accurately than matched observers and
+distinct from an unperturbed twin.
+
+\paragraph{H5: Metacognitive regulation.}
+Models demonstrating functional self-access can use that
+information to adapt subsequent verification decisions.
+
+\paragraph{H6: Training-dependent organization.}
+Pretraining, post-training, and reasoning optimization reshape
+the coupling between identity, utility weights, and self-report.
+
+\subsection{Alternative and Negative Outcomes}
+
+\paragraph{No reliable pre-behavioral readout.}
+Constrains linear pre-decision disposition hypotheses and
+points toward distributed, nonlinear, or dynamically
+constructed computations.
+
+\paragraph{Value changes explained by style or perception bias.}
+If interventions alter harshness, factual perception, or
+refusal directions without cleanly shifting fitted trade-off
+weights, mechanistic value arbitration is weakened.
+
+\paragraph{Identity effects explained by local traits.}
+If independent identity representations add no cross-domain
+coordinating power beyond local trait directions, hierarchical
+coordination is not supported.
+
+\paragraph{Shared persona without privileged self-access.}
+If identity coordinates behavior and baseline self-report but
+models fail both Arm A and Arm B hidden-intervention
+self-prediction, the evidence favors a shared persona account
+over a functional self-model.
+
+\paragraph{Self-prediction without regulation.}
+Accurate prospective self-prediction without compensatory
+verification dissociates self-access from metacognitive control.
+
+\paragraph{No selective self-other distinction.}
+Equal forecast shifts for self and an unperturbed twin favor a
+generic semantic or behavioral bias account.
+
+These outcomes remain scientifically informative: the framework
+is designed to adjudicate among competing computational
+accounts rather than to establish a self-model by construction.
+
+% ============================================================
+\section{Models and Experimental Infrastructure}
+% ============================================================
+
+We prioritize open-weight language models with full activation
+access and strong behavioral task performance, beginning in the
+7B--14B parameter range:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Primary developmental and reasoning family:}
+    \texttt{OLMo-3-7B} (\texttt{Base}, \texttt{Instruct}, and
+    \texttt{Think} variants plus matched intermediate training
+    checkpoints), directly linking our developmental slice to
+    \citet{moskvoretskii2026tracing} and \citet{murthy2026values}.
+    \item \textbf{Cross-family replication:}
+    \texttt{Qwen2.5/3} (7B--14B), with \texttt{Llama} as an
+    optional comparison.
+    \item \textbf{Targeted scale check:} If 7B--14B models hit
+    a zero-shot floor in Experiment 5 Arm A, we evaluate a
+    targeted slice on a larger open-weight model (e.g., 32B) to
+    assess scale sensitivity.
+\end{itemize}
+
+The open-source codebase supports scenario-family splitting,
+full-utterance log-probability scoring, simplex choice-model
+fitting with family-clustered bootstraps, residual-stream
+activation extraction, covariance-whitened geometry with Haufe
+activation patterns, additive steering, projection clamping and
+activation capping, multi-layer subspace restoration, and
+hidden-intervention self-prediction evaluation.
+
+% ============================================================
+\section{Statistical and Methodological Considerations}
+% ============================================================
+
+We strictly separate exploratory representation discovery from
+confirmatory hypothesis testing.
+
+Datasets are partitioned by \textbf{scenario family} (never
+individual paraphrases) into extraction, validation, and
+held-out evaluation sets. Primary intervention layers,
+clamping thresholds, and extraction methods are selected on
+validation data.
+
+Uncertainty is estimated via hierarchical models or
+family-clustered bootstrap procedures accounting for shared
+scenario structure and repeated rollouts. Behavioral labels
+combine objective task criteria, independent human validation
+on a subset, and validated model-based judges (reporting
+inter-rater agreement, split-half probe reliability,
+multi-extractor sensitivity, and multi-seed intervention
+effects).
+
+% ============================================================
+\section{Relation to Existing Work}
+% ============================================================
+
+\paragraph{Persona vectors and the Assistant Axis.}
+Existing work establishes that trait directions and persona
+subspaces can be monitored and stabilized via activation
+capping \citep{chen2025persona,lu2026assistant,marks2026persona}.
+We distinguish five representational modes, audit
+meta-reflection drift along the Assistant Axis, and test
+whether an independently extracted identity subspace causally
+coordinates quantitative value trade-offs across domains.
+
+\paragraph{Self-report and behavioral coherence.}
+\citet{kocielnik2026risk} demonstrate causal separation between
+self-reported and enacted risk preferences. We extend this
+investigation to pre-behavioral dispositions, conceptual
+representations, value arbitration, and prospective
+self-prediction.
+
+\paragraph{Cognitive models of value trade-offs.}
+\citet{murthy2026values} introduce cognitive polite-speech
+models to quantify value trade-offs and document reasoning-effort
+shifts. We use simplex-identifiable extensions of these models
+as mechanistic targets for causal steering, mediation, and
+\texttt{OLMo-3} \texttt{Instruct}-versus-\texttt{Think}
+comparisons.
+
+\paragraph{Functional emotion and pain representations.}
+Recent work highlights combining semantic diagnostics with
+causal tests of representation function
+\citep{sofroniew2026emotions,tagliabue2026pain}. We apply an
+analogous functional standard to identity and self-access.
+
+\paragraph{Introspection, readout bottlenecks, and privileged self-access.}
+Building on \citet{binder2024looking}, \citet{lindsey2025introspection},
+\citet{song2025fail,song2025privileged}, \citet{naphade2026introspection},
+and \citet{ferrara2026owmi}, we pair compute-matched baselines
+and self-other controls with a two-arm evaluation (zero-shot
+versus transfer readout adapter) to separate latent self-access
+from verbal reporting bottlenecks.
+
+\paragraph{Causal identifiability and distributed mediation.}
+Directly addressing steering non-identifiability
+\citep{venkatesh2026identifiability}, emergent self-repair
+\citep{mcgrath2023hydra}, hidden mediator interactions
+\citep{vaidyanathan2026curse}, and probe-weight interpretation
+\citep{haufe2014interpretation}, our methodology combines
+multi-extractor validation, on-manifold clamping, Haufe
+activation patterns, and multi-layer necessity-and-sufficiency
+mediation.
+
+% ============================================================
+\section{Conditional Extensions and Follow-Up Studies}
+% ============================================================
+
+The following extensions are scoped outside the initial core
+study and pursued conditionally on empirical findings:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Controlled divergence training (Section 11.2):}
+    Synthetic factorial preference training varying behavioral
+    and self-report rewards.
+    \item \textbf{Steering vector absorption:} Fine-tuning on
+    steered outputs and using Modes A--E to diagnose whether
+    persistent changes occur at surface, dispositional, or
+    identity levels.
+    \item \textbf{Compositional identity:} Testing whether novel
+    combinations within a low-dimensional identity subspace
+    produce predictable out-of-distribution value weights.
+    \item \textbf{Monitoring-conditional self-knowledge:}
+    Varying evaluation/oversight cues on constant tasks to test
+    how oversight alters self-report versus enacted weights.
+    \item \textbf{Additional behavioral domains:} Expanding the
+    full suite to risk disposition, epistemic calibration, and
+    emotional engagement.
+\end{itemize}
+
+% ============================================================
+\section{Research Plan and Resources}
+% ============================================================
+
+To maintain rigorous execution within the existing \$44,000
+grant allocation, the core program focuses on Experiments 1--5
+across two domains plus the 6--8 checkpoint \texttt{OLMo-3}
+observational slice (~16--20 weeks, with concurrent phases):
+
+\subsection{Phase 1: Behavioral Framework and Pilot (Weeks 1--4)}
+\begin{itemize}[leftmargin=*]
+    \item Replicate \citet{murthy2026values} (\texttt{many-wolves})
+    as a Week 1 baseline.
+    \item Construct and validate 300--500 primary and ~200
+    secondary scenarios partitioned by scenario family.
+    \item Verify full-utterance log-probability scoring and
+    simplex parameter recoverability on \texttt{OLMo-3-7B} and
+    \texttt{Qwen}.
+    \item Benchmark activation extraction and clamping tooling.
+\end{itemize}
+
+\subsection{Phase 2: Representational Characterization (Weeks 4--8)}
+\begin{itemize}[leftmargin=*]
+    \item Extract Directions A--D via $\ge 2$ independent methods
+    and construct the independent identity subspace $\mathcal{E}$.
+    \item Compute whitened pairwise geometry with Haufe patterns,
+    split-half ceilings, vocabulary projections, and subspace
+    principal angles.
+    \item Execute the Assistant-Axis reflection-drift audit.
+\end{itemize}
+
+\subsection{Phase 3: Causal Value and Identity Experiments (Weeks 8--13)}
+\begin{itemize}[leftmargin=*]
+    \item Run the 5$\times$5 cross-mode intervention matrix
+    (projection clamping, additive steering, and removal) with
+    confound and refusal-overlap checks.
+    \item Fit cross-domain identity coordination ($M$) and
+    execute multi-layer necessity and sufficiency mediation.
+\end{itemize}
+
+\subsection{Phase 4: Two-Arm Functional Self-Access (Weeks 12--16)}
+\begin{itemize}[leftmargin=*]
+    \item Run Experiment 5 Arm A (zero-shot) and Arm B (transfer
+    readout adapter) with remapped labels, 5 baselines, and the
+    unperturbed-twin self-other test.
+    \item Run targeted 32B scale check if 7B--14B Arm A sits at
+    floor; trigger Experiment 6 only if strong self-access
+    emerges.
+\end{itemize}
+
+\subsection{Phase 5: Replication, Checkpoint Slice, and Release (Weeks 16--20)}
+\begin{itemize}[leftmargin=*]
+    \item Complete cross-family replication (\texttt{Qwen}) and
+    the 6--8 checkpoint \texttt{OLMo-3-7B} developmental and
+    \texttt{Instruct}-versus-\texttt{Think} slice.
+    \item Finalize hierarchical/clustered statistics, manuscript,
+    open datasets, and reproducible codebase.
+\end{itemize}
+
+% ============================================================
+\section{Expected Contributions}
+% ============================================================
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Mechanistic characterization of value
+    trade-offs.} Evidence concerning whether alignment-relevant
+    behavioral trade-offs correspond to identifiable and
+    causally relevant internal representations.
+
+    \item \textbf{Geometric maps and drift audits of
+    self-relevant information.} A systematic characterization of
+    behavioral, dispositional, conceptual, self-report, and
+    identity-level representations, including meta-reflection
+    drift along the Assistant Axis.
+
+    \item \textbf{An empirical account of identity coordination.}
+    Multi-layer necessity and sufficiency tests of whether
+    independently extracted identity representations organize
+    value weights across domains.
+
+    \item \textbf{Functional criteria and two-arm tests for
+    self-knowledge.} A framework distinguishing representational
+    availability, causal relevance, spontaneous versus
+    readout-gated self-access, and metacognitive regulation.
+
+    \item \textbf{A diagnostic taxonomy of self-report
+    discrepancies.} Evidence distinguishing linguistic
+    expression, reflection drift, shared persona effects,
+    readout bottlenecks, and functional self-access.
+
+    \item \textbf{Reusable experimental infrastructure.}
+    Open datasets and reproducible tools for evaluating value
+    arbitration, on-manifold interventions, and self-access in
+    open-weight language models.
+\end{enumerate}
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+Recent advances in mechanistic interpretability suggest
+that language models contain structured representations
+of traits, emotions, and personas that influence their
+behavior. The existence of these representations, however,
+does not establish that language models possess functional
+self-models.
+
+A system may exhibit consistent behavioral dispositions
+because it repeatedly performs similar local computations.
+It may produce coherent self-descriptions and behavior
+because both are conditioned on a shared persona. Or it
+may represent information about its own dispositions and
+use that information to predict and regulate subsequent
+decisions.
+
+By combining identifiable cognitive models of value
+arbitration with geometric, causal-mediation, and two-arm
+self-prediction tests, this project provides a disciplined
+empirical framework for distinguishing these possibilities
+and clarifying the computational role of identity in
+artificial systems.
+
+% ============================================================
+% REFERENCES
+% ============================================================
+
+\begin{thebibliography}{25}
+
+\bibitem[Beckmann and Butlin(2026)]{beckmann2026individuation}
+Beckmann, P., and Butlin, P.
+\newblock Where is the Mind? Persona Vectors and LLM
+Individuation.
+\newblock \emph{arXiv:2604.17031}, 2026.
+
+\bibitem[Binder et~al.(2024)]{binder2024looking}
+Binder, F.~J., et~al.
+\newblock Looking Inward: Language Models Can Learn
+About Themselves by Introspection.
+\newblock \emph{arXiv:2410.13787}, 2024.
+
+\bibitem[Chen et~al.(2025)]{chen2025persona}
+Chen, J., et~al.
+\newblock Persona Vectors: Monitoring and Controlling
+Character Traits in Language Models.
+\newblock \emph{arXiv:2507.21509}, 2025.
+
+\bibitem[Ferrara(2026)]{ferrara2026owmi}
+Ferrara, E.
+\newblock Open-Weight Masked Introspection: Measuring What
+Language Models Can Report About Their Own Computation.
+\newblock \emph{arXiv:2608.20569}, 2026.
+
+\bibitem[Haufe et~al.(2014)]{haufe2014interpretation}
+Haufe, S., Meinecke, F., G\"orgen, K., D\"ahne, S.,
+Haynes, J.-D., Blankertz, B., and Bie{\ss}mann, F.
+\newblock On the interpretation of weight vectors of linear
+models in multivariate neuroimaging.
+\newblock \emph{NeuroImage}, 87:96--110, 2014.
+
+\bibitem[Kocielnik et~al.(2026)]{kocielnik2026risk}
+Kocielnik, R., Song, P., Han, P., Marmarelis, M.~G.,
+Debnath, R., Mobbs, D., and Alvarez, R.~M.
+\newblock Representational Control over Self-Report
+\& Behavior Coherence in LLM Risk-Taking.
+\newblock \emph{arXiv:2610.04125}, 2026.
+
+\bibitem[Lindsey(2025)]{lindsey2025introspection}
+Lindsey, J.
+\newblock Emergent Introspective Awareness in Large
+Language Models.
+\newblock Anthropic, 2025.
+\newblock \url{https://transformer-circuits.pub/2025/introspection/index.html}
+
+\bibitem[Lu et~al.(2026)]{lu2026assistant}
+Lu, C., et~al.
+\newblock The Assistant Axis: Situating and Stabilizing
+the Character of Large Language Models.
+\newblock Anthropic, 2026.
+\newblock \url{https://www.anthropic.com/research/assistant-axis}
+
+\bibitem[Marks et~al.(2026)]{marks2026persona}
+Marks, S., Lindsey, J., and Olah, C.
+\newblock The Persona Selection Model: Why AI Assistants
+Might Behave Like Humans.
+\newblock Anthropic, 2026.
+\newblock \url{https://alignment.anthropic.com/2026/psm/}
+
+\bibitem[McGrath et~al.(2023)]{mcgrath2023hydra}
+McGrath, T., Rahtz, M., Kram\'ar, J., Mikulik, V., and Legg, S.
+\newblock The Hydra Effect: Emergent Self-repair in Language
+Model Computations.
+\newblock \emph{arXiv:2307.15771}, 2023.
+
+\bibitem[Moskvoretskii et~al.(2026)]{moskvoretskii2026tracing}
+Moskvoretskii, V., Glandorf, D., Medina Moreira, J.,
+K\"aser, T., and West, R.
+\newblock Tracing Persona Vectors Through LLM Pretraining.
+\newblock \emph{arXiv:2605.13329}, 2026.
+
+\bibitem[Murthy et~al.(2026)]{murthy2026values}
+Murthy, S.~K., Zhao, R., Hu, J., Kakade, S.,
+Wulfmeier, M., Qian, P., and Ullman, T.
+\newblock Cognitive Models Can Reveal Interpretable
+Value Trade-offs in Language Models.
+\newblock \emph{ICLR}, 2026.
+\newblock arXiv:2506.20666.
+
+\bibitem[Naphade et~al.(2026)]{naphade2026introspection}
+Naphade, A., Bhargav, S., Lim, S., and Shah, M.
+\newblock Me, Myself, and $\pi$: Evaluating and Explaining
+LLM Introspection.
+\newblock \emph{arXiv:2603.20276}, 2026.
+
+\bibitem[Sofroniew et~al.(2026)]{sofroniew2026emotions}
+Sofroniew, N., et~al.
+\newblock Emotion Concepts and Their Function in a Large
+Language Model.
+\newblock Anthropic, 2026.
+\newblock \url{https://transformer-circuits.pub/2026/emotions/}
+
+\bibitem[Song et~al.(2025a)]{song2025fail}
+Song, S., Hu, J., and Mahowald, K.
+\newblock Language Models Fail to Introspect About Their
+Knowledge of Language.
+\newblock \emph{arXiv:2503.07513}, 2025.
+
+\bibitem[Song et~al.(2025b)]{song2025privileged}
+Song, S., Lederman, H., Hu, J., and Mahowald, K.
+\newblock Privileged Self-Access Matters for Introspection
+in AI.
+\newblock \emph{arXiv:2508.14802}, 2025.
+
+\bibitem[Tagliabue et~al.(2026)]{tagliabue2026pain}
+Tagliabue, V., Dung, L., and Berg, C.
+\newblock The Pain Axis: LLMs Represent Self-Directed
+Harm and Act to Relieve It.
+\newblock \emph{arXiv:2609.16247}, 2026.
+
+\bibitem[Vaidyanathan et~al.(2026)]{vaidyanathan2026curse}
+Vaidyanathan, S., Arbour, D., Mueller, A., Niekum, S.,
+and Jensen, D.
+\newblock The Curse of Multiple Mediators: Hidden Interaction
+Effects in Activation Patching.
+\newblock \emph{NeurIPS}, 2026.
+
+\bibitem[Venkatesh and Kurapath(2026)]{venkatesh2026identifiability}
+Venkatesh, S., and Kurapath, A.~M.
+\newblock On the Identifiability of Steering Vectors
+in Large Language Models.
+\newblock \emph{arXiv:2602.06801}, 2026.
+
+\end{thebibliography}
+
+\end{document}
