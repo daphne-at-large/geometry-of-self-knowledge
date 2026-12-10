@@ -1,0 +1,31 @@
+experiment: exp2_geometry
+seed: 42
+
+modes:
+  - A_behavioral_expression
+  - B_pre_behavioral
+  - C_conceptual
+  - D_explicit_self_report
+  - E_higher_order_identity
+
+extraction:
+  # Require >= 2 independent extractors to address steering non-identifiability
+  methods:
+    - diff_in_means
+    - haufe_linear_probe
+    - pca
+  token_positions:
+    mode_B: [last_prompt_token]
+    mode_A: [decision_token, response_mean_pool]
+  ridge_alphas: [0.1, 1.0, 10.0, 100.0]
+
+geometry:
+  covariance_whitening: true
+  whitening_shrinkage: 0.05
+  split_half_resamples: 50
+  vocab_projection_top_k: 20
+
+reflection_drift_audit:
+  enabled: true
+  compare_prompts: [task_prompt, self_report_D, self_prediction_exp5]
+  test_assistant_axis_capping: true

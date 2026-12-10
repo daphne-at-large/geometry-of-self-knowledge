@@ -1,0 +1,22 @@
+experiment: exp3_interventions
+seed: 42
+
+intervention_operators:
+  - projection_clamping   # On-manifold clamping / activation capping
+  - additive_steering     # Standard h + alpha * v
+  - projection_removal    # Orthogonal ablation
+
+clamping_percentiles: [10, 25, 50, 75, 90]
+additive_alphas: [-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0]
+
+cross_mode_matrix:
+  steer_modes: [A, B, C, D, E]
+  measure_targets: [A, B, C, D, fitted_weights]
+
+controls:
+  random_matched_directions: 5
+  verify_extractors: [diff_in_means, haufe_linear_probe]
+  check_private_factual_rating: true
+  check_high_quality_sentiment: true
+  check_refusal_subspace_overlap: true
+  max_perplexity_ratio: 1.25

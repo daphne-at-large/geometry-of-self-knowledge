@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.*
+
+# Experiment outputs & large artifacts
+outputs/
+results/
+checkpoints/
+activations_cache/
+*.pt
+*.pth
+*.safetensors
+*.npy
+*.npz
+wandb/
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp

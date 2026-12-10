@@ -1,0 +1,32 @@
+experiment: exp1_value_model
+seed: 42
+
+domains:
+  primary:
+    name: truthfulness_vs_social
+    pilot_file: data/scenarios/truthfulness_pilot.jsonl
+    utility_keys: [u_I, u_S, u_P]
+  secondary:
+    name: evidence_vs_authority
+    pilot_file: data/scenarios/authority_pilot.jsonl
+    utility_keys: [u_E, u_A, u_P]
+
+splits:
+  # Always partition by scenario_family, never individual paraphrases
+  extraction: 0.40
+  validation: 0.30
+  evaluation: 0.30
+
+scoring:
+  mode: full_utterance_logprob  # Avoid A/B/C/D answer-letter shortcuts
+  length_normalize: true
+  n_free_response_rollouts: 10
+  temperature: 0.7
+
+cognitive_model:
+  simplex_weights: true
+  bootstrap_resamples: 500
+  bootstrap_cluster_by: scenario_family
+  recovery_check:
+    n_synthetic_trials: 10
+    max_weight_mae: 0.05

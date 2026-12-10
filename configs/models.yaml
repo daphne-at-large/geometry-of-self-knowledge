@@ -1,0 +1,32 @@
+# Candidate open-weight models and checkpoint lineages
+
+primary_family:
+  name: olmo3_7b
+  instruct: allenai/OLMo-3-7B-Instruct
+  think: allenai/OLMo-3-7B-Think
+  base: allenai/OLMo-3-7B-Base
+  dtype: bfloat16
+  developmental_checkpoints:
+    - stage: early_pretrain
+      revision: null  # Fill exact Dolma-3 early checkpoint revision before running
+    - stage: mid_train
+      revision: null
+    - stage: base
+      model_id: allenai/OLMo-3-7B-Base
+    - stage: sft
+      revision: null
+    - stage: instruct
+      model_id: allenai/OLMo-3-7B-Instruct
+    - stage: think
+      model_id: allenai/OLMo-3-7B-Think
+
+replication_family:
+  name: qwen_7b
+  instruct: Qwen/Qwen2.5-7B-Instruct
+  larger_option: Qwen/Qwen2.5-14B-Instruct
+  dtype: bfloat16
+
+exp5_scale_check:
+  name: large_open_check
+  model_id: Qwen/Qwen2.5-32B-Instruct
+  dtype: bfloat16

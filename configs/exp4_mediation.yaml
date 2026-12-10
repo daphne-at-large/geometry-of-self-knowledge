@@ -1,0 +1,18 @@
+experiment: exp4_mediation
+seed: 42
+
+identity_subspace:
+  rank_candidates: [1, 2, 4, 8]
+  include_assistant_axis: true
+  extracted_on_unrelated_tasks_only: true
+
+coordination_model:
+  domains: [truthfulness_vs_social, evidence_vs_authority]
+  test_identity_x_context_interaction: true
+
+causal_mediation:
+  # Guard against Hydra effect (backup self-repair) by comparing single vs. multi-layer restoration
+  compare_single_vs_multilayer: true
+  mediator_mode: B
+  test_necessity_restore_B: true
+  test_sufficiency_match_B: true

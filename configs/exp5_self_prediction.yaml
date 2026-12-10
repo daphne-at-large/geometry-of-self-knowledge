@@ -1,0 +1,31 @@
+experiment: exp5_self_prediction
+seed: 42
+
+arms:
+  - zero_shot
+  - transfer_readout_adapter
+
+transfer_adapter:
+  # Trained ONLY on unrelated synthetic nudges (e.g., formality/topic) and tested zero-shot on values
+  train_nudge_domains: [formality, verbosity, topic_focus]
+  lora_rank: 8
+
+hidden_interventions:
+  - positive_dispositional
+  - negative_dispositional
+  - identity_level
+  - matched_random
+  - sham
+
+evaluation:
+  remap_option_labels: [Option X, Option Y]
+  n_independent_rollouts: 20
+  scoring_rule: brier
+  self_other_twin_test: true
+  log_assistant_axis_drift: true
+  baselines:
+    - unperturbed_self
+    - external_observer
+    - verbally_described_intervention
+    - external_activation_probe
+    - conditional_base_rate
