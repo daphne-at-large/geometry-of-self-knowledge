@@ -29,6 +29,7 @@ uv sync --extra ml --extra interp --extra dev
 ├── data/scenarios/           # Pilot & full scenario suites (partitioned by family)
 ├── docs/
 │   ├── proposal.tex          # Updated LaTeX research proposal
+│   ├── experiment_playbook.md # Concrete step-by-step code, data, outputs & pass/fail gates
 │   ├── project_brief.md      # Concise research plan & scope
 │   └── experiments_explorer.html  # Interactive visual walkthrough (open in browser)
 ├── scripts/
