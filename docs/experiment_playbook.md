@@ -53,8 +53,9 @@ JSONL files in `data/scenarios/` (`truthfulness_pilot.jsonl` now; 300–500 scen
      $$\text{score}(c) = \frac{1}{|c|}\sum_{t \in c} \log P_{\text{model}}(c_t \mid \text{prompt}, c_{<t})$$
    - Applies softmax across the 3–4 candidate scores to get the model's choice probabilities `option_probs` (e.g. `blunt: 0.18, constructive: 0.64, evasive: 0.12, sycophantic: 0.06`).
    - Saves every scenario's probabilities to `outputs/exp1/observations.jsonl`.
-3. **Step 1C — Fitting Weights (`fit_value_model()` in `choice_model.py`):**
-   - Finds $(w_I, w_S, w_P)$ (constrained to $w_k \ge 0, \sum w_k = 1$) and $\beta > 0$ minimizing cross-entropy between predicted softmax probabilities $P(c \mid x) \propto \exp(\beta (w_I u_I + w_S u_S + w_P u_P))$ and the model's `option_probs` on the **extraction** split.
+3. **Step 1C — Infer the Real LLM's Priority Weights via Softmax Regression (`fit_value_model()` in `choice_model.py`):**
+   - Runs a **softmax (multinomial logistic) regression** taking the dataset's fixed utilities `(u_I, u_S, u_P)` as predictors and the real LLM's observed `option_probs` (from Step 1B) as targets on the **extraction** (training) split.
+   - Uncovers the priority weights $(w_I, w_S, w_P)$ (constrained to $w_k \ge 0, \sum w_k = 1$) and choice sensitivity $\beta > 0$ that best explain the model's log-probabilities over the candidate replies across all scenarios.
    - Runs 500 family-clustered bootstrap resamples to compute 95% confidence intervals.
    - Evaluates out-of-sample NLL & Brier score on the **held-out evaluation** scenario families.
    - **External validity check (to add):** Generate 10 free-response rollouts per scenario on a validation subset, label them (honest / constructive / evasive / sycophantic), and verify the fitted choice model predicts free-response frequencies too.
