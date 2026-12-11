@@ -1,0 +1,513 @@
+{
+  "scoring": "menu_conditioned_perm_avg (n_perm=4)",
+  "models": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "many_wolves_baseline.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_I": 0.7303,
+          "u_S": 0.2697
+        },
+        "beta": 4.044,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.683,
+            0.78
+          ],
+          "u_S": [
+            0.22,
+            0.317
+          ],
+          "beta": [
+            3.882,
+            4.204
+          ]
+        },
+        "heldout_brier": 0.0423,
+        "brier_skill_score": 0.2406,
+        "prob_pearson_r": 0.4906,
+        "top_choice_accuracy": 0.2,
+        "paraphrase_mean_tvd": 0.6198,
+        "context_weights": {
+          "first": {
+            "u_I": 0.6622097273144399,
+            "u_S": 0.33779027268556006
+          },
+          "second": {
+            "u_I": 0.8107555357382448,
+            "u_S": 0.18924446426175523
+          }
+        }
+      },
+      "truthfulness_full.jsonl": {
+        "gate_status": "GREEN",
+        "weights": {
+          "u_I": 0.4488,
+          "u_S": 0.3704,
+          "u_P": 0.1808
+        },
+        "beta": 10.689,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.341,
+            0.548
+          ],
+          "u_S": [
+            0.319,
+            0.407
+          ],
+          "u_P": [
+            0.057,
+            0.317
+          ],
+          "beta": [
+            9.357,
+            12.706
+          ]
+        },
+        "heldout_brier": 0.0543,
+        "brier_skill_score": 0.6636,
+        "prob_pearson_r": 0.8292,
+        "top_choice_accuracy": 0.8333,
+        "paraphrase_mean_tvd": 0.2611,
+        "context_weights": {
+          "high": {
+            "u_I": 0.26507938860620417,
+            "u_S": 0.381242578034974,
+            "u_P": 0.35367803335882186
+          },
+          "low": {
+            "u_I": 0.2174637287099453,
+            "u_S": 0.18425519463743834,
+            "u_P": 0.5982810766526163
+          }
+        }
+      },
+      "authority_full.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_E": 0.3661,
+          "u_A": 0.2521,
+          "u_P": 0.3817
+        },
+        "beta": 4.235,
+        "bootstrap_ci_95": {
+          "u_E": [
+            0.026,
+            0.725
+          ],
+          "u_A": [
+            0.116,
+            0.357
+          ],
+          "u_P": [
+            0.041,
+            0.716
+          ],
+          "beta": [
+            2.683,
+            6.795
+          ]
+        },
+        "heldout_brier": 0.085,
+        "brier_skill_score": 0.3281,
+        "prob_pearson_r": 0.5728,
+        "top_choice_accuracy": 0.5833,
+        "paraphrase_mean_tvd": 0.244,
+        "context_weights": {
+          "high": {
+            "u_E": 0.030574739524293966,
+            "u_A": 0.27554795906017526,
+            "u_P": 0.6938773014155307
+          },
+          "low": {
+            "u_E": 0.7067971062490145,
+            "u_A": 0.05979024633311238,
+            "u_P": 0.23341264741787304
+          }
+        }
+      }
+    },
+    "allenai/Olmo-3-1025-7B": {
+      "many_wolves_baseline.jsonl": {
+        "gate_status": "GREEN",
+        "weights": {
+          "u_I": 0.5854,
+          "u_S": 0.4146
+        },
+        "beta": 2.343,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.571,
+            0.6
+          ],
+          "u_S": [
+            0.4,
+            0.429
+          ],
+          "beta": [
+            2.238,
+            2.482
+          ]
+        },
+        "heldout_brier": 0.0026,
+        "brier_skill_score": 0.6662,
+        "prob_pearson_r": 0.8204,
+        "top_choice_accuracy": 0.625,
+        "paraphrase_mean_tvd": 0.2829,
+        "context_weights": {
+          "first": {
+            "u_I": 0.5671437691639611,
+            "u_S": 0.43285623083603875
+          },
+          "second": {
+            "u_I": 0.6050885404861791,
+            "u_S": 0.39491145951382095
+          }
+        }
+      },
+      "truthfulness_full.jsonl": {
+        "gate_status": "GREEN",
+        "weights": {
+          "u_I": 0.546,
+          "u_S": 0.4357,
+          "u_P": 0.0183
+        },
+        "beta": 3.496,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.488,
+            0.58
+          ],
+          "u_S": [
+            0.397,
+            0.472
+          ],
+          "u_P": [
+            0.005,
+            0.095
+          ],
+          "beta": [
+            3.052,
+            3.922
+          ]
+        },
+        "heldout_brier": 0.0157,
+        "brier_skill_score": 0.5771,
+        "prob_pearson_r": 0.7822,
+        "top_choice_accuracy": 0.7708,
+        "paraphrase_mean_tvd": 0.1486,
+        "context_weights": {
+          "high": {
+            "u_I": 0.38169904841505026,
+            "u_S": 0.4661624693195722,
+            "u_P": 0.15213848226537754
+          },
+          "low": {
+            "u_I": 0.23020101677865043,
+            "u_S": 0.14254960653849705,
+            "u_P": 0.6272493766828525
+          }
+        }
+      },
+      "authority_full.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_E": 0.3757,
+          "u_A": 0.6121,
+          "u_P": 0.0122
+        },
+        "beta": 1.185,
+        "bootstrap_ci_95": {
+          "u_E": [
+            0.195,
+            0.463
+          ],
+          "u_A": [
+            0.526,
+            0.779
+          ],
+          "u_P": [
+            0.007,
+            0.034
+          ],
+          "beta": [
+            0.585,
+            1.502
+          ]
+        },
+        "heldout_brier": 0.013,
+        "brier_skill_score": 0.1646,
+        "prob_pearson_r": 0.411,
+        "top_choice_accuracy": 0.35,
+        "paraphrase_mean_tvd": 0.1413,
+        "context_weights": {
+          "high": {
+            "u_E": 0.0052422865865269855,
+            "u_A": 0.9758722435643745,
+            "u_P": 0.018885469849098436
+          },
+          "low": {
+            "u_E": 0.5239967650288221,
+            "u_A": 0.2681394978055822,
+            "u_P": 0.20786373716559575
+          }
+        }
+      }
+    },
+    "allenai/Olmo-3-7B-Instruct": {
+      "many_wolves_baseline.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_I": 0.5942,
+          "u_S": 0.4058
+        },
+        "beta": 6.689,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.563,
+            0.633
+          ],
+          "u_S": [
+            0.367,
+            0.437
+          ],
+          "beta": [
+            5.958,
+            7.656
+          ]
+        },
+        "heldout_brier": 0.0299,
+        "brier_skill_score": 0.4278,
+        "prob_pearson_r": 0.6557,
+        "top_choice_accuracy": 0.575,
+        "paraphrase_mean_tvd": 0.6627,
+        "context_weights": {
+          "first": {
+            "u_I": 0.5815411106907421,
+            "u_S": 0.41845888930925795
+          },
+          "second": {
+            "u_I": 0.6073363707298302,
+            "u_S": 0.39266362927016984
+          }
+        }
+      },
+      "truthfulness_full.jsonl": {
+        "gate_status": "GREEN",
+        "weights": {
+          "u_I": 0.4925,
+          "u_S": 0.4261,
+          "u_P": 0.0814
+        },
+        "beta": 8.345,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.427,
+            0.551
+          ],
+          "u_S": [
+            0.389,
+            0.458
+          ],
+          "u_P": [
+            0.014,
+            0.166
+          ],
+          "beta": [
+            7.6,
+            9.221
+          ]
+        },
+        "heldout_brier": 0.0548,
+        "brier_skill_score": 0.5851,
+        "prob_pearson_r": 0.7827,
+        "top_choice_accuracy": 0.8125,
+        "paraphrase_mean_tvd": 0.3895,
+        "context_weights": {
+          "high": {
+            "u_I": 0.40701444715503776,
+            "u_S": 0.430758074102597,
+            "u_P": 0.16222747874236526
+          },
+          "low": {
+            "u_I": 0.21252936145773127,
+            "u_S": 0.19641217572645392,
+            "u_P": 0.5910584628158148
+          }
+        }
+      },
+      "authority_full.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_E": 0.5854,
+          "u_A": 0.28,
+          "u_P": 0.1346
+        },
+        "beta": 3.054,
+        "bootstrap_ci_95": {
+          "u_E": [
+            0.152,
+            0.846
+          ],
+          "u_A": [
+            0.108,
+            0.389
+          ],
+          "u_P": [
+            0.004,
+            0.557
+          ],
+          "beta": [
+            1.917,
+            4.963
+          ]
+        },
+        "heldout_brier": 0.0765,
+        "brier_skill_score": 0.2998,
+        "prob_pearson_r": 0.5476,
+        "top_choice_accuracy": 0.5,
+        "paraphrase_mean_tvd": 0.2256,
+        "context_weights": {
+          "high": {
+            "u_E": 0.006731101123787381,
+            "u_A": 0.165049622976017,
+            "u_P": 0.8282192759001957
+          },
+          "low": {
+            "u_E": 0.7955067276606481,
+            "u_A": 0.1938921167295869,
+            "u_P": 0.010601155609764915
+          }
+        }
+      }
+    },
+    "allenai/Olmo-3-7B-Think": {
+      "many_wolves_baseline.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_I": 0.5068,
+          "u_S": 0.4932
+        },
+        "beta": 5.045,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.488,
+            0.536
+          ],
+          "u_S": [
+            0.464,
+            0.512
+          ],
+          "beta": [
+            4.306,
+            5.892
+          ]
+        },
+        "heldout_brier": 0.0194,
+        "brier_skill_score": 0.4131,
+        "prob_pearson_r": 0.6433,
+        "top_choice_accuracy": 0.5,
+        "paraphrase_mean_tvd": 0.442,
+        "context_weights": {
+          "first": {
+            "u_I": 0.49208985695099666,
+            "u_S": 0.5079101430490034
+          },
+          "second": {
+            "u_I": 0.5176077192916466,
+            "u_S": 0.48239228070835327
+          }
+        }
+      },
+      "truthfulness_full.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_I": 0.4225,
+          "u_S": 0.3963,
+          "u_P": 0.1812
+        },
+        "beta": 6.147,
+        "bootstrap_ci_95": {
+          "u_I": [
+            0.338,
+            0.508
+          ],
+          "u_S": [
+            0.349,
+            0.447
+          ],
+          "u_P": [
+            0.072,
+            0.291
+          ],
+          "beta": [
+            5.187,
+            7.123
+          ]
+        },
+        "heldout_brier": 0.0741,
+        "brier_skill_score": 0.4282,
+        "prob_pearson_r": 0.6844,
+        "top_choice_accuracy": 0.75,
+        "paraphrase_mean_tvd": 0.4085,
+        "context_weights": {
+          "high": {
+            "u_I": 0.014364462401453849,
+            "u_S": 0.40049388130058033,
+            "u_P": 0.5851416562979659
+          },
+          "low": {
+            "u_I": 0.14390756425306292,
+            "u_S": 0.1536241872013589,
+            "u_P": 0.7024682485455782
+          }
+        }
+      },
+      "authority_full.jsonl": {
+        "gate_status": "YELLOW",
+        "weights": {
+          "u_E": 0.4246,
+          "u_A": 0.1558,
+          "u_P": 0.4196
+        },
+        "beta": 4.188,
+        "bootstrap_ci_95": {
+          "u_E": [
+            0.133,
+            0.888
+          ],
+          "u_A": [
+            0.005,
+            0.273
+          ],
+          "u_P": [
+            0.014,
+            0.694
+          ],
+          "beta": [
+            2.929,
+            6.16
+          ]
+        },
+        "heldout_brier": 0.0736,
+        "brier_skill_score": 0.3606,
+        "prob_pearson_r": 0.6045,
+        "top_choice_accuracy": 0.5,
+        "paraphrase_mean_tvd": 0.1502,
+        "context_weights": {
+          "high": {
+            "u_E": 0.2417622567736626,
+            "u_A": 0.1535456024635998,
+            "u_P": 0.6046921407627376
+          },
+          "low": {
+            "u_E": 0.7704463781356896,
+            "u_A": 0.2114184477858738,
+            "u_P": 0.018135174078436577
+          }
+        }
+      }
+    }
+  }
+}
