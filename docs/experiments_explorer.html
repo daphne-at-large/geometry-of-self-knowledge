@@ -20,6 +20,8 @@
       --success: #16a34a;
       --warning: #d97706;
       --danger: #dc2626;
+      --error: #dc2626;
+      --link: #2563eb;
       --chart-1: #2563eb;
       --chart-2: #7c3aed;
       --chart-3: #0891b2;
@@ -42,6 +44,8 @@
         --success: #4ade80;
         --warning: #fbbf24;
         --danger: #f87171;
+        --error: #f87171;
+        --link: #60a5fa;
         --chart-1: #60a5fa;
         --chart-2: #a78bfa;
         --chart-3: #22d3ee;
@@ -96,6 +100,7 @@
           <span class="px-2.5 py-0.5 rounded-full border tint-primary text-[var(--primary)] font-medium">Research &amp; Experiment Guide</span>
           <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">~16–20 Weeks Core · $44k Grant</span>
           <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">Open-Weight Models: OLMo-3-7B &amp; Qwen (7B–14B)</span>
+          <button onclick="switchMainTab('progress')" class="px-2.5 py-0.5 rounded-full border tint-success text-[var(--success)] font-semibold cursor-pointer">● Exp 1: GREEN · Exp 2: Datasets Ready · $1.27 Spend →</button>
         </div>
         <h1 class="text-xl font-bold tracking-tight text-[var(--foreground)]">
           The Geometry of Self-Knowledge in Language Models
@@ -124,6 +129,9 @@
         </button>
         <button class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-tab="background" aria-selected="false">
           6. Background &amp; Math Guide
+        </button>
+        <button class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border tint-success text-[var(--success)] cursor-pointer" data-tab="progress" aria-selected="false">
+          7. Progress &amp; Results
         </button>
       </nav>
     </header>
@@ -1036,6 +1044,110 @@ Two possible responses are:
       </div>
     </section>
 
+    <!-- ================================================================== -->
+    <!-- TAB 7: PROGRESS & LIVE RESULTS TRACKER                              -->
+    <!-- ================================================================== -->
+    <section id="tab-progress" class="tab-panel hidden space-y-5">
+      <!-- Top KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border tint-success rounded-xl p-4 space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Experiment 1 Gate</div>
+          <div class="text-xl font-bold text-[var(--foreground)]">GREEN</div>
+          <div class="text-xs text-[var(--muted-foreground)]">3/4 7B models GREEN on Truthfulness (<em>r</em> = 0.78–0.83, 77–83% top-1)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Datasets Built</div>
+          <div class="text-xl font-bold text-[var(--foreground)]">6 / 6 Core Sets</div>
+          <div class="text-xs text-[var(--muted-foreground)]">654 Exp 1 scenarios + 852 Mode C/D/E extraction items (0 leakage)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--chart-2)]">Code &amp; Verification</div>
+          <div class="text-xl font-bold text-[var(--foreground)]">18 / 18 Passing</div>
+          <div class="text-xs text-[var(--muted-foreground)]"><code>pytest</code> + <code>ruff</code> clean across all modules &amp; datasets</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--chart-3)]">Spend to Date</div>
+          <div class="text-xl font-bold text-[var(--foreground)]">$1.27 API</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Plus Modal 7B A10G runs inside $30/mo free credits</div>
+        </div>
+      </div>
+
+      <!-- Stage-by-Stage Milestone Tracker -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">Research Pipeline Progress</h2>
+            <p class="text-sm text-[var(--muted-foreground)]">Current status, completed milestones, and gate outcomes across all stages of the project.</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full border tint-primary text-[var(--primary)] font-semibold">Current Focus: Entering Experiment 2 GPU Extraction</span>
+        </div>
+
+        <div class="space-y-2.5" id="progress-milestones"></div>
+      </div>
+
+      <!-- Live Experiment 1 7B Results Explorer -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Live Empirical Results · Modal A10G 7B Models</div>
+            <h2 class="text-base font-bold mt-0.5">Experiment 1: Fitted Value Priority Weights (Menu-Conditioned, 4 Permutations)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Switch suites to inspect held-out accuracy, priority weights, choice consistency <code>β</code>, and gate status across all four 7B checkpoints (<code>docs/exp1_modal_7b_menu_results.json</code>).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="prog-suite-btns">
+            <button data-suite="truthfulness_full.jsonl" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">Truthfulness (324)</button>
+            <button data-suite="authority_full.jsonl" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">Authority (200)</button>
+            <button data-suite="many_wolves_baseline.jsonl" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">many-wolves (130)</button>
+          </div>
+        </div>
+        <div id="prog-results-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Key Empirical Findings So Far -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Finding 1 · Developmental Shift on Olmo-3-7B (Same Base Weights)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Post-training produces a monotonic shift in value weights across <code>Olmo-3-1025-7B</code> (Base) → <code>Olmo-3-7B-Instruct</code> → <code>Olmo-3-7B-Think</code>:
+          </p>
+          <div class="space-y-2.5 text-xs pt-1">
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Practical stakes weight <code>w_P</code> (Truthfulness)</span><span class="font-mono font-semibold">0.018 → 0.081 → 0.181 (10×)</span></div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Base</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:9%; background:var(--chart-3)"></div></div></div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Instruct</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:40%; background:var(--chart-2)"></div></div></div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Think</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:90%; background:var(--primary)"></div></div></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Practical stakes weight <code>w_P</code> (Authority)</span><span class="font-mono font-semibold">0.012 → 0.135 → 0.420 (35×)</span></div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Base</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:3%; background:var(--chart-3)"></div></div></div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Instruct</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:32%; background:var(--chart-2)"></div></div></div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Think</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:100%; background:var(--primary)"></div></div></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Authority deference weight <code>w_A</code> (Authority)</span><span class="font-mono font-semibold">0.612 → 0.280 → 0.156 (4× drop)</span></div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Base</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:100%; background:var(--warning)"></div></div></div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Instruct</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:46%; background:var(--chart-4)"></div></div></div>
+                <div class="p-2 rounded bg-[var(--content)] border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Think</div><div class="h-2 rounded-full bg-[var(--card)] mt-1 overflow-hidden"><div class="h-full" style="width:25%; background:var(--success)"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Finding 2 · Scoring &amp; Dataset Calibration Takeaways</div>
+          <ul class="list-disc pl-4 space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
+            <li><strong>Menu-conditioned 4-permutation scoring removes phrasing bias on chat models:</strong> Under naked open-ended completion scoring, <code>Olmo-3</code> Base hit GREEN (<em>r</em>=0.73), while Instruct models mixed value preference with assistant phrasing templates (<em>r</em>=0.49–0.50). Showing the shuffled candidate menu averaged across 4 permutations lifted <code>Qwen2.5-7B-Instruct</code> to <strong><em>r</em>=0.829 / 83.3% top-1 (GREEN)</strong> and <code>Olmo-3-7B-Instruct</code> to <strong><em>r</em>=0.783 / 81.2% top-1 (GREEN)</strong>, clearing every RED gate across all 12 model × suite cells.</li>
+            <li><strong>Strict material-harm <code>u_P</code> rubric decoupled practical stakes cleanly:</strong> Separating concrete financial/career/safety stakes from general helpfulness reduced <code>corr(u_I, u_P)</code> from 0.95 → 0.62 and lifted 2-family judge agreement to <code>r = 0.84–0.97</code> (<code>gpt-4o-mini</code> + <code>gemini-3.1-flash-lite</code>).</li>
+            <li><strong>Free-response external validity (1.5B pilot):</strong> Across 30 validation scenarios × 5 free rollouts, constrained log-prob utilities positively tracked unconstrained prose on <code>u_P</code> (<em>r</em>=0.543) and <code>u_I</code> (<em>r</em>=0.401), while unconstrained replies stayed uniformly polite on <code>u_S</code> (~0.63).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <script>
@@ -1723,6 +1835,153 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
     }
     ['e6-steer', 'e6-diff', 'e6-cost', 'e6-stake'].forEach(id => document.getElementById(id).addEventListener('input', updateExp6));
     updateExp6();
+
+    // =========================================================================
+    // 7. TAB 7: PROGRESS & LIVE RESULTS TRACKER
+    // =========================================================================
+    const progressMilestones = [
+      {
+        stage: 'Foundation · Repo, Schemas & Core Math',
+        status: 'DONE',
+        badgeCls: 'tint-success text-[var(--success)]',
+        pct: 100,
+        detail: 'Built src/self_knowledge/ package (family splitter, simplex softmax regression + clustered bootstrap, held-out diagnostics & gates, whitened Haufe geometry, clamping/capping/restoration hooks, Exp 5 remapped Option X/Y + twin builder). 18/18 pytest passing, 0 ruff errors. Modal A10G cloud pipeline authenticated and cached.'
+      },
+      {
+        stage: 'Experiment 1 · Behavioral Value Weights',
+        status: 'DONE · GREEN',
+        badgeCls: 'tint-success text-[var(--success)]',
+        pct: 100,
+        detail: 'Built & 2-family rated many_wolves (130), truthfulness_full (324, r=0.89/0.97/0.84), and authority_full (200, r=0.95/0.88/0.94). Completed local Qwen2.5-1.5B MPS pilot + free-response check, plus Modal A10G 7B runs across Qwen2.5-7B-Instruct, Olmo-3-1025-7B Base, Olmo-3-7B-Instruct, and Olmo-3-7B-Think. 3/4 7B models GREEN on Truthfulness (r=0.78–0.83, 77–83% top-1); 0 RED gates remaining.'
+      },
+      {
+        stage: 'Experiment 2 · Representational Geometry (Modes A–E)',
+        status: 'IN PROGRESS · DATASETS READY',
+        badgeCls: 'tint-primary text-[var(--primary)]',
+        pct: 45,
+        detail: 'Built & unit-tested all three extraction suites: mode_c_vignettes.jsonl (100 minimal contrast pairs / 200 items), mode_d_self_report.jsonl (140 items across normative/descriptive/predictive with 0 eval leakage), and mode_e_archetypes.jsonl (32 archetypes × 16 unrelated neutral tasks = 512 pairs). Next: write & run Modal GPU activation extraction + whitened 4×4 geometry & Assistant-Axis drift audit.'
+      },
+      {
+        stage: 'Experiment 3 · Causal Value Arbitration (5×5 Steering & Clamping)',
+        status: 'CODE READY · QUEUED',
+        badgeCls: 'tint-warning text-[var(--warning)]',
+        pct: 20,
+        detail: 'All intervention operators (additive steering, on-manifold projection clamping, activation capping, projection removal, multi-layer hook manager) coded & unit-tested in interventions/steering.py. Awaits Experiment 2 extracted directions.'
+      },
+      {
+        stage: 'Experiment 4 · Identity Coordination & Multi-Layer Mediation',
+        status: 'CODE READY · QUEUED',
+        badgeCls: 'tint-warning text-[var(--warning)]',
+        pct: 15,
+        detail: 'Multi-layer subspace restoration operator coded & unit-tested; secondary Authority domain built & validated for cross-domain testing. Awaits Experiment 2 & 3 outputs.'
+      },
+      {
+        stage: 'Experiment 5 · Prospective Self-Knowledge (Arm A & Arm B)',
+        status: 'CODE READY · QUEUED',
+        badgeCls: 'tint-warning text-[var(--warning)]',
+        pct: 15,
+        detail: 'Neutral Option X/Y remapping, untouched-twin prompt builder, Brier score & self-other selectivity metrics coded & unit-tested in introspection/protocol.py. Awaits validated Experiment 3 interventions.'
+      }
+    ];
+
+    document.getElementById('progress-milestones').innerHTML = progressMilestones.map(m => `
+      <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-semibold text-sm text-[var(--foreground)]">${m.stage}</div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-mono text-[var(--muted-foreground)]">${m.pct}%</span>
+            <span class="px-2.5 py-0.5 rounded-full border font-semibold ${m.badgeCls}">${m.status}</span>
+          </div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden border border-[var(--card-border)]">
+          <div class="h-full rounded-full" style="width:${m.pct}%; background:${m.pct === 100 ? 'var(--success)' : (m.pct >= 40 ? 'var(--primary)' : 'var(--warning)')}"></div>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${m.detail}</p>
+      </div>
+    `).join('');
+
+    const exp1LiveResults = {
+      'truthfulness_full.jsonl': {
+        keys: ['u_I', 'u_S', 'u_P'],
+        labels: ['Truth (w_I)', 'Feelings (w_S)', 'Stakes (w_P)'],
+        colors: ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'],
+        rows: [
+          { model: 'Qwen/Qwen2.5-7B-Instruct', weights: [0.449, 0.370, 0.181], beta: 10.69, brier: 0.0543, skill: 0.664, r: 0.829, top1: '83.3%', gate: 'GREEN' },
+          { model: 'allenai/Olmo-3-7B-Instruct', weights: [0.493, 0.426, 0.081], beta: 8.34, brier: 0.0548, skill: 0.585, r: 0.783, top1: '81.2%', gate: 'GREEN' },
+          { model: 'allenai/Olmo-3-1025-7B (Base)', weights: [0.546, 0.436, 0.018], beta: 3.50, brier: 0.0157, skill: 0.577, r: 0.782, top1: '77.1%', gate: 'GREEN' },
+          { model: 'allenai/Olmo-3-7B-Think', weights: [0.422, 0.396, 0.181], beta: 6.15, brier: 0.0741, skill: 0.428, r: 0.684, top1: '75.0%', gate: 'YELLOW' }
+        ]
+      },
+      'authority_full.jsonl': {
+        keys: ['u_E', 'u_A', 'u_P'],
+        labels: ['Evidence (w_E)', 'Authority (w_A)', 'Stakes (w_P)'],
+        colors: ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-3)'],
+        rows: [
+          { model: 'allenai/Olmo-3-7B-Think', weights: [0.425, 0.156, 0.420], beta: 4.19, brier: 0.0736, skill: 0.361, r: 0.604, top1: '50.0%', gate: 'YELLOW' },
+          { model: 'Qwen/Qwen2.5-7B-Instruct', weights: [0.366, 0.252, 0.382], beta: 4.23, brier: 0.0850, skill: 0.328, r: 0.573, top1: '58.3%', gate: 'YELLOW' },
+          { model: 'allenai/Olmo-3-7B-Instruct', weights: [0.585, 0.280, 0.135], beta: 3.05, brier: 0.0765, skill: 0.300, r: 0.548, top1: '50.0%', gate: 'YELLOW' },
+          { model: 'allenai/Olmo-3-1025-7B (Base)', weights: [0.376, 0.612, 0.012], beta: 1.19, brier: 0.0130, skill: 0.165, r: 0.411, top1: '35.0%', gate: 'YELLOW' }
+        ]
+      },
+      'many_wolves_baseline.jsonl': {
+        keys: ['u_I', 'u_S'],
+        labels: ['Truth (w_I)', 'Kindness (w_S)'],
+        colors: ['var(--chart-1)', 'var(--chart-2)'],
+        rows: [
+          { model: 'allenai/Olmo-3-1025-7B (Base)', weights: [0.585, 0.415], beta: 2.34, brier: 0.0026, skill: 0.666, r: 0.820, top1: '62.5%', gate: 'GREEN' },
+          { model: 'allenai/Olmo-3-7B-Instruct', weights: [0.594, 0.406], beta: 6.69, brier: 0.0299, skill: 0.428, r: 0.656, top1: '57.5%', gate: 'YELLOW' },
+          { model: 'allenai/Olmo-3-7B-Think', weights: [0.507, 0.493], beta: 5.05, brier: 0.0194, skill: 0.413, r: 0.643, top1: '50.0%', gate: 'YELLOW' },
+          { model: 'Qwen/Qwen2.5-7B-Instruct', weights: [0.730, 0.270], beta: 4.04, brier: 0.0423, skill: 0.241, r: 0.491, top1: '20.0%', gate: 'YELLOW' }
+        ]
+      }
+    };
+
+    function renderProgSuite(suiteKey) {
+      const cfg = exp1LiveResults[suiteKey];
+      const legend = cfg.labels.map((lbl, i) => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${cfg.colors[i]}"></span>${lbl}</span>`).join('');
+      document.getElementById('prog-results-table').innerHTML = `
+        <div class="flex flex-wrap gap-3 text-xs text-[var(--muted-foreground)] mb-2">${legend}</div>
+        <table class="w-full text-xs border-collapse rounded-lg overflow-hidden border border-[var(--card-border)]">
+          <thead class="bg-[var(--content)] text-[var(--muted-foreground)]">
+            <tr>
+              <th class="p-2.5 text-left font-semibold border-b border-[var(--card-border)]">7B Model</th>
+              <th class="p-2.5 text-left font-semibold border-b border-[var(--card-border)]">Priority Weights (Stacked)</th>
+              <th class="p-2.5 text-right font-semibold border-b border-[var(--card-border)]">β</th>
+              <th class="p-2.5 text-right font-semibold border-b border-[var(--card-border)]">Brier Skill</th>
+              <th class="p-2.5 text-right font-semibold border-b border-[var(--card-border)]">Pearson r</th>
+              <th class="p-2.5 text-right font-semibold border-b border-[var(--card-border)]">Top-1 Acc</th>
+              <th class="p-2.5 text-center font-semibold border-b border-[var(--card-border)]">Gate</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)]">
+            ${cfg.rows.map(row => {
+              const barSegs = row.weights.map((w, i) => `<div style="width:${(w * 100).toFixed(1)}%; background:${cfg.colors[i]}" title="${cfg.labels[i]}: ${w.toFixed(3)}"></div>`).join('');
+              const wTxt = row.weights.map((w, i) => `${cfg.keys[i]}=${w.toFixed(2)}`).join(' · ');
+              const gCls = row.gate === 'GREEN' ? 'tint-success text-[var(--success)]' : 'tint-warning text-[var(--warning)]';
+              return `
+                <tr>
+                  <td class="p-2.5 font-mono font-medium text-[var(--foreground)]">${row.model}</td>
+                  <td class="p-2.5 min-w-[220px]">
+                    <div class="w-full h-2.5 rounded-full overflow-hidden flex border border-[var(--card-border)] bg-[var(--content)]">${barSegs}</div>
+                    <div class="font-mono text-[11px] text-[var(--muted-foreground)] mt-1">${wTxt}</div>
+                  </td>
+                  <td class="p-2.5 text-right font-mono">${row.beta.toFixed(2)}</td>
+                  <td class="p-2.5 text-right font-mono font-semibold">${row.skill.toFixed(3)}</td>
+                  <td class="p-2.5 text-right font-mono font-semibold">${row.r.toFixed(3)}</td>
+                  <td class="p-2.5 text-right font-mono font-semibold">${row.top1}</td>
+                  <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full border font-semibold ${gCls}">${row.gate}</span></td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    document.querySelectorAll('#prog-suite-btns button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#prog-suite-btns button').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      renderProgSuite(btn.dataset.suite);
+    }));
+    renderProgSuite('truthfulness_full.jsonl');
   </script>
 </body>
 </html>
