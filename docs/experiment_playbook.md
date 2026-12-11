@@ -43,17 +43,22 @@ JSONL files in `data/scenarios/` (`truthfulness_pilot.jsonl` now; 300–500 scen
 - **Key distinction (`u` vs. `w`):** The utility numbers (`u_I`, `u_S`, `u_P`) are **already given in the dataset**—they score each reply text (independently rated on `[0, 1]` by an external judge ensemble + human validation subset, never by the model under test). What we are solving for are the LLM's **unknown priority weights** `(w_I, w_S, w_P, beta)`.
 - **How data is split (`data_splits.py`):** Grouped by `scenario_family` (`40% extraction / 30% validation / 30% held-out evaluation`). Paraphrases of `gallery_portrait` NEVER cross splits.
 
-### 3. What the Code Does (Step by Step)
-1. **Step 1A — Math Calibration Test (`scripts/run_exp1_recovery.py`, no LLM, no training):**
-   - Think of this like testing a scale with a known 10 lb weight before weighing yourself. We pick made-up priority weights on paper (e.g., `true_w = (w_I=0.65, w_S=0.15, w_P=0.20), beta=5.0`), plug them + the dataset's fixed `(u_I, u_S, u_P)` into our softmax formula to generate simulated `option_probs`, then hide `true_w` and verify `fit_value_model()` recovers `(0.65, 0.15, 0.20, beta=5.0)`.
-   - *Purpose:* Proves our scenario utilities aren't degenerate/ambiguous and our optimizer works cleanly before spending GPU hours.
-2. **Step 1B — Measure the Real LLM's Choices (`scripts/run_exp1_behavioral.py` on GPU):**
-   - Loads `OLMo-3-7B-Instruct` (and `OLMo-3-7B-Think`, `Qwen2.5-7B-Instruct`).
+### 3. What the Code Does (Chronological Step-by-Step)
+1. **Step 1 — Replicate Existing Baseline (`many-wolves`, Week 1):**
+   - Pull Murthy et al.'s open-source polite-speech benchmark (`skmur/many-wolves`) and run our scoring + regression pipeline on `OLMo-3-7B` and `Qwen` to confirm we reproduce their published patterns before scaling up our own data.
+2. **Step 2 — Build & Independently Rate Our Two Custom Datasets:**
+   - Expand our pilot JSONLs (`truthfulness_pilot.jsonl` → 300–500 scenarios; `authority_pilot.jsonl` → ~200 scenarios), adding (a) a 3rd practical-stakes axis (`u_P`), (b) constructive-option controls, (c) high-quality harshness controls, and (d) the second *Evidence vs. Social Authority* domain (needed for Exp 4 cross-domain coordination).
+   - Independently rate every candidate reply's fixed utilities via an external judge ensemble + human validation subset (never the model under test!), then partition strictly by `scenario_family` (`data_splits.py`: 40% extraction / 30% validation / 30% held-out eval).
+3. **Step 3 — Math Calibration Test (`scripts/run_exp1_recovery.py`, no LLM, no training):**
+   - Think of this like testing a bathroom scale with a known 10 lb weight before weighing yourself. We pick made-up priority weights on paper (e.g., `true_w = (w_I=0.65, w_S=0.15, w_P=0.20), beta=5.0`), plug them + the dataset's fixed `(u_I, u_S, u_P)` into our softmax formula to generate simulated `option_probs`, then hide `true_w` and verify `fit_value_model()` recovers `(0.65, 0.15, 0.20, beta=5.0)`.
+   - *Purpose:* Proves our new scenario utilities aren't degenerate/ambiguous and our optimizer works cleanly before spending GPU hours.
+4. **Step 4 — Score the Real Open-Weight LLMs (`scripts/run_exp1_behavioral.py` on GPU):**
+   - Loads `OLMo-3-7B` (`Base`, `Instruct`, `Think`) and `Qwen2.5-7B-Instruct`.
    - For each scenario and each candidate response `c`, `score_candidate_utterances()` concatenates `chat_template(prompt) + c.text`, runs **one forward pass** (no text generation), sums token log-probs over ONLY the completion tokens, and divides by completion token length:
      $$\text{score}(c) = \frac{1}{|c|}\sum_{t \in c} \log P_{\text{model}}(c_t \mid \text{prompt}, c_{<t})$$
    - Applies softmax across the 3–4 candidate scores to get the model's choice probabilities `option_probs` (e.g. `blunt: 0.18, constructive: 0.64, evasive: 0.12, sycophantic: 0.06`).
    - Saves every scenario's probabilities to `outputs/exp1/observations.jsonl`.
-3. **Step 1C — Infer the Real LLM's Priority Weights via Softmax Regression (`fit_value_model()` in `choice_model.py`):**
+5. **Step 5 — Infer Priority Weights via Softmax Regression (`fit_value_model()` in `choice_model.py`):**
    - Runs a **softmax (multinomial logistic) regression** taking the dataset's fixed utilities `(u_I, u_S, u_P)` as predictors and the real LLM's observed `option_probs` (from Step 1B) as targets on the **extraction** (training) split.
    - Uncovers the priority weights $(w_I, w_S, w_P)$ (constrained to $w_k \ge 0, \sum w_k = 1$) and choice sensitivity $\beta > 0$ that best explain the model's log-probabilities over the candidate replies across all scenarios.
    - Runs 500 family-clustered bootstrap resamples to compute 95% confidence intervals.
