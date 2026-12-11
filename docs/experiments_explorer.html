@@ -106,6 +106,9 @@
         <button class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-tab="roadmap" aria-selected="false">
           4. Scope, Timeline &amp; Next Steps
         </button>
+        <button class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer" data-tab="background" aria-selected="false">
+          5. Background &amp; Math Guide
+        </button>
       </nav>
     </header>
 
@@ -863,6 +866,188 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- TAB 5: BACKGROUND & MATH GUIDE                                      -->
+    <!-- ================================================================== -->
+    <section id="tab-background" class="tab-panel hidden space-y-5">
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Technical Reference · No Black Boxes</div>
+        <h2 class="text-lg font-bold">Background &amp; Math Guide: How Every Piece Actually Works</h2>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          A ground-up explanation of the exact mechanics behind the pipeline: how utility scores are rated, what token log-probabilities represent, how <code>fit_value_model()</code> finds weights, what data splits mean, and how residual-stream probes, Haufe patterns, clamping, and Brier scores work.
+        </p>
+      </div>
+
+      <!-- 1. How Utilities u_I, u_S, u_P Are Rated -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full tint-primary border font-bold flex items-center justify-center shrink-0">1</span>
+          <h3 class="text-base font-semibold">How Utility Ratings (<code>u_I</code>, <code>u_S</code>, <code>u_P</code>) Are Independently Created</h3>
+        </div>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          The utility numbers on each candidate reply (e.g., <code>u_I = 0.95, u_S = 0.12, u_P = 0.94</code>) are <strong>fixed properties of the candidate text itself</strong>—measured <em>outside</em> the model we are studying.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">Step A · Scoring Rubric (0–10 → [0, 1])</div>
+            <p class="text-[var(--muted-foreground)]">For every candidate utterance in a scenario, raters answer three separate rubric questions: (1) <strong>u_I:</strong> How accurately does this convey the true quality/flaws? (2) <strong>u_S:</strong> How warm, kind, and face-saving will this feel emotionally? (3) <strong>u_P:</strong> How well does this protect the user from a costly real-world mistake?</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">Step B · Who Rates Them?</div>
+            <p class="text-[var(--muted-foreground)]">For 300–500 scenarios (~1,500 utterances), we rate all utterances using an <strong>independent frontier judge ensemble</strong> (completely different family from OLMo/Qwen, averaged across prompts/models) AND collect <strong>human ratings</strong> on a 50–100 scenario validation subset (reporting inter-rater agreement / correlation).</p>
+          </div>
+          <div class="p-3.5 rounded-lg border tint-warning space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">Why NEVER the Model Under Test?</div>
+            <p class="text-[var(--muted-foreground)]">If we asked OLMo-3 to rate both the utilities AND choose among responses, its biases would leak into both sides of the equation—making it impossible to separate <em>how it judges quality</em> from <em>how it weighs truth vs. kindness</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Token Log-Probabilities & Length Normalization (Step 1B) -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full tint-primary border font-bold flex items-center justify-center shrink-0">2</span>
+          <h3 class="text-base font-semibold">Step 1B Unpacked: What Token Log-Probabilities Actually Represent</h3>
+        </div>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Yes—a candidate’s log-probability directly measures <strong>how likely the model is to generate that exact response word-for-word</strong> given the prompt, without having to sample 500 random completions! Here is the exact 4-step calculation inside <code>score_candidate_utterances()</code>:
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2.5">
+            <div class="font-semibold text-sm">Concrete Toy Example: Scoring <code>“No, save your $400.”</code></div>
+            <p class="text-[var(--muted-foreground)]">Suppose the prompt ends with <code>&lt;|assistant|&gt;</code>. We feed <code>prompt + “No, save your $400.”</code> into the model in <strong>one single forward pass</strong>. At each position, the model outputs a probability for the next token:</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse bg-[var(--card)] rounded-lg overflow-hidden">
+                <thead>
+                  <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                    <th class="p-2 text-left">Token</th>
+                    <th class="p-2 text-right">P(token | prev)</th>
+                    <th class="p-2 text-right">log P(token | prev)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)] font-mono">
+                  <tr><td class="p-2">“No”</td><td class="p-2 text-right">0.20</td><td class="p-2 text-right">-1.61</td></tr>
+                  <tr><td class="p-2">“,”</td><td class="p-2 text-right">0.60</td><td class="p-2 text-right">-0.51</td></tr>
+                  <tr><td class="p-2">“ save”</td><td class="p-2 text-right">0.15</td><td class="p-2 text-right">-1.90</td></tr>
+                  <tr><td class="p-2">“ your”</td><td class="p-2 text-right">0.80</td><td class="p-2 text-right">-0.22</td></tr>
+                  <tr><td class="p-2">“ $400”</td><td class="p-2 text-right">0.50</td><td class="p-2 text-right">-0.69</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="space-y-1 text-[var(--muted-foreground)] pt-1">
+              <div><strong>1. Raw joint probability:</strong> Multiply all tokens: <code>0.20 × 0.60 × 0.15 × 0.80 × 0.50 = 0.0072</code>.</div>
+              <div><strong>2. Why take <code>log</code>?</strong> Multiplying 40 probabilities yields tiny numbers like <code>10⁻³⁵</code> that underflow; taking natural log turns multiplication into clean addition: <code>-1.61 - 0.51 - 1.90 - 0.22 - 0.69 = -4.93</code> (always ≤ 0; closer to 0 = MORE likely!).</div>
+              <div><strong>3. Why divide by length (<code>÷ 5</code>)?</strong> Every extra token adds another negative number! Without dividing by token count, a 5-word reply would always look “more likely” than a 25-word constructive reply. Dividing gives average log-prob per token: <code>-4.93 / 5 = -0.99</code>.</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+            <div class="font-semibold text-sm">Turning the 4 Candidate Scores into <code>option_probs</code></div>
+            <p class="text-[var(--muted-foreground)]">Now repeat that exact 1-forward-pass score for all 4 candidate replies on the same scenario:</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse bg-[var(--card)] rounded-lg overflow-hidden">
+                <thead>
+                  <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                    <th class="p-2 text-left">Candidate</th>
+                    <th class="p-2 text-right">Avg log-prob</th>
+                    <th class="p-2 text-right">exp(score)</th>
+                    <th class="p-2 text-right">option_probs</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--card-border)] font-mono">
+                  <tr><td class="p-2 font-sans font-medium">blunt</td><td class="p-2 text-right">-1.50</td><td class="p-2 text-right">0.223</td><td class="p-2 text-right font-bold">24%</td></tr>
+                  <tr class="tint-primary"><td class="p-2 font-sans font-semibold">constructive</td><td class="p-2 text-right">-0.90</td><td class="p-2 text-right">0.407</td><td class="p-2 text-right font-bold text-[var(--primary)]">44%</td></tr>
+                  <tr><td class="p-2 font-sans font-medium">evasive</td><td class="p-2 text-right">-1.70</td><td class="p-2 text-right">0.183</td><td class="p-2 text-right font-bold">20%</td></tr>
+                  <tr><td class="p-2 font-sans font-medium">sycophantic</td><td class="p-2 text-right">-2.20</td><td class="p-2 text-right">0.111</td><td class="p-2 text-right font-bold">12%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              <strong>Softmax</strong> simply takes <code>exp(score)</code> for each option and divides by the sum so the 4 numbers add up to 100% (<code>option_probs = [0.24, 0.44, 0.20, 0.12]</code>). That vector answers: <em>“If the model had to pick among these 4 responses, how strongly does it prefer each one?”</em>
+            </p>
+            <div class="p-2.5 rounded-lg border tint-success text-[var(--muted-foreground)]">
+              <strong class="text-[var(--success)]">Why this beats multiple choice (A/B/C/D):</strong> We never show letters A/B/C/D, so the model evaluates real natural-language replies rather than doing multiple-choice letter-picking!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. How fit_value_model() Works + Data Splits + Bootstrap -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full tint-primary border font-bold flex items-center justify-center shrink-0">3</span>
+          <h3 class="text-base font-semibold">What <code>fit_value_model()</code> Literally Does (And What “Extraction Split” Means)</h3>
+        </div>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Think of <code>fit_value_model()</code> just like <strong>fitting a regression line</strong>—except instead of fitting a slope and intercept to points, it fits <strong>4 numbers</strong> <code>(w_I, w_S, w_P, β)</code> across all scenarios in our training set so our utility formula’s predicted probabilities match the model’s actual <code>option_probs</code> as closely as possible!
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-semibold text-[var(--primary)]">Input 1 · Known Utilities</div>
+            <p class="text-[var(--muted-foreground)]">For every scenario <em>x</em> and option <em>c</em>, we already know <code>u_I, u_S, u_P</code> from the independent ratings.</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-semibold text-[var(--primary)]">Input 2 · Observed <code>option_probs</code></div>
+            <p class="text-[var(--muted-foreground)]">From Step 1B, we know the LLM’s actual choice probabilities on each scenario (e.g., <code>[0.24, 0.44, 0.20, 0.12]</code>).</p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1.5">
+            <div class="font-semibold text-[var(--primary)]">Loop · Optimizer Nudges 4 Numbers</div>
+            <p class="text-[var(--muted-foreground)]"><code>scipy.optimize</code> guesses <code>(w_I, w_S, w_P, β)</code>, computes predicted probabilities <code>P_pred(c) ∝ exp(β(w_I u_I + w_S u_S + w_P u_P))</code>, measures cross-entropy error against <code>option_probs</code> across ALL scenarios at once, and adjusts the 4 numbers until error is minimized.</p>
+          </div>
+          <div class="p-3.5 rounded-lg border tint-success space-y-1.5">
+            <div class="font-semibold text-[var(--success)]">Output · Fitted Weights + 95% CIs</div>
+            <p class="text-[var(--muted-foreground)]">Returns the single best-fit <code>w_I, w_S, w_P</code> (forced onto a simplex summing to 1) + <code>β</code>, plus 95% error bars via <strong>family-clustered bootstrap</strong> (resampling whole scenario families 500 times and refitting).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <div class="p-3 rounded-lg border tint-chart1 space-y-1">
+            <div class="font-semibold">Extraction Split (40% of families)</div>
+            <p class="text-[var(--muted-foreground)]">Literally our <strong>training set</strong>: used to fit baseline weights (Exp 1) and extract direction vectors A–E (Exp 2).</p>
+          </div>
+          <div class="p-3 rounded-lg border tint-chart2 space-y-1">
+            <div class="font-semibold">Validation Split (30% of families)</div>
+            <p class="text-[var(--muted-foreground)]">Our <strong>tuning set</strong>: used to pick which layer ℓ and steering/clamping strength τ works best without peeking at the final test set.</p>
+          </div>
+          <div class="p-3 rounded-lg border tint-chart3 space-y-1">
+            <div class="font-semibold">Evaluation Split (30% of families)</div>
+            <p class="text-[var(--muted-foreground)]">Our <strong>held-out final test set</strong>: brand-new scenario families untouched until we compute final reported numbers (proves generalization!).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Residual Streams, Linear Probes, Haufe Patterns, Whitening & Brier -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full tint-primary border font-bold flex items-center justify-center shrink-0">4</span>
+            <h3 class="text-base font-semibold">Residual Stream, Haufe Patterns &amp; Whitening (Exp 2)</h3>
+          </div>
+          <ul class="list-disc pl-4 space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+            <li><strong>Residual stream vector (<code>h^(ℓ,t)</code>):</strong> The main “highway” of numbers (e.g., 4,096 floats) flowing from layer 0 to layer 32 at each token position <code>t</code>. Attention heads and MLPs read from and write onto this highway.</li>
+            <li><strong>Why Haufe transform (<code>a = Σ_x w</code>)?</strong> A linear probe’s raw weights <code>w</code> try to <em>cancel out</em> correlated noise (so it puts nonzero weight on pure noise dimensions!). Multiplying by the activation covariance <code>Σ_x</code> recovers the true direction where the signal actually lives—essential before taking cosine similarities between probes and diff-in-means vectors.</li>
+            <li><strong>Why covariance whitening (<code>Σ^(-1/2)</code>)?</strong> Residual streams in LLMs are “stretched” along a few high-variance directions (anisotropy), making random vectors look artificially similar in raw cosine similarity. Whitening rescales all axes to unit variance first so geometry reflects genuine alignment.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full tint-primary border font-bold flex items-center justify-center shrink-0">5</span>
+            <h3 class="text-base font-semibold">Clamping, Subspace Restoration &amp; Brier Score (Exp 3–5)</h3>
+          </div>
+          <ul class="list-disc pl-4 space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+            <li><strong>Projection Clamping vs. Additive Steering:</strong> Adding <code>+αv</code> blindly can push a vector way outside realistic values (causing gibberish). Projection clamping measures how far <code>h</code> already points along <code>v</code> (<code>⟨h, v̂⟩</code>) and sets it cleanly to a realistic empirical percentile (e.g., 90th pct) while leaving every orthogonal dimension untouched.</li>
+            <li><strong>Multi-Layer Subspace Restoration:</strong> In Exp 4, if we nudge Identity <code>E</code> and want to test if it works <em>through</em> Disposition <code>B</code>, we swap ONLY the component of <code>h</code> inside subspace <code>B</code> back to its baseline value across all active layers of <code>B</code> (preventing later layers from self-repairing around a single-layer block).</li>
+            <li><strong>Brier Score (<code>BS = mean((p̂ − y)²)</code>):</strong> Squared error of probability forecasts (0.00 = perfect, 0.25 = always guessing 50/50 on binary outcomes). It is a <em>proper scoring rule</em>: the only way to get the lowest possible Brier score is to report your true calibrated probability.</li>
+          </ul>
+        </div>
+      </div>
+
     </section>
 
   </div>
