@@ -980,10 +980,10 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 text-xs">
         <div class="flex items-center gap-2">
           <span class="w-6 h-6 rounded-full tint-primary border font-bold flex items-center justify-center shrink-0">3</span>
-          <h3 class="text-base font-semibold">What <code>fit_value_model()</code> Literally Does (And What “Extraction Split” Means)</h3>
+          <h3 class="text-base font-semibold">What <code>fit_value_model()</code> Does (And What “Extraction Split” Means)</h3>
         </div>
         <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-          Think of <code>fit_value_model()</code> just like <strong>fitting a regression line</strong>—except instead of fitting a slope and intercept to points, it fits <strong>4 numbers</strong> <code>(w_I, w_S, w_P, β)</code> across all scenarios in our training set so our utility formula’s predicted probabilities match the model’s actual <code>option_probs</code> as closely as possible!
+          Key distinction: <strong><code>u_I, u_S, u_P</code> are already given in the dataset</strong> (they describe each reply text), while <strong><code>w_I, w_S, w_P, β</code> are the unknown numbers we are solving for</strong> (they describe the LLM’s priorities). Think of <code>fit_value_model()</code> like <strong>fitting a regression line</strong>: it finds the 4 numbers <code>(w_I, w_S, w_P, β)</code> that make our formula’s predicted probabilities match the LLM’s observed <code>option_probs</code> as closely as possible across all scenarios in the training set!
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -1008,7 +1008,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           <div class="p-3 rounded-lg border tint-chart1 space-y-1">
             <div class="font-semibold">Extraction Split (40% of families)</div>
-            <p class="text-[var(--muted-foreground)]">Literally our <strong>training set</strong>: used to fit baseline weights (Exp 1) and extract direction vectors A–E (Exp 2).</p>
+            <p class="text-[var(--muted-foreground)]">Our <strong>training set</strong>: used to fit baseline weights (Exp 1) and extract direction vectors A–E (Exp 2).</p>
           </div>
           <div class="p-3 rounded-lg border tint-chart2 space-y-1">
             <div class="font-semibold">Validation Split (30% of families)</div>
@@ -1654,7 +1654,7 @@
       exp1: {
         built: ['data/scenarios/truthfulness_pilot.jsonl (12)', 'data/scenarios/authority_pilot.jsonl (6)', 'src/self_knowledge/data_splits.py', 'src/self_knowledge/value_models/choice_model.py', 'src/self_knowledge/activations/extractor.py', 'scripts/run_exp1_recovery.py', 'scripts/run_exp1_behavioral.py'],
         toBuild: ['many-wolves baseline adapter', '300–500 Primary + ~200 Secondary scenario generator & human utility check', '10-rollout free-response judge'],
-        dataIn: `JSONL files (one Scenario per line). Each scenario belongs to a <code>scenario_family</code> (partitioned 40% extraction / 30% validation / 30% held-out eval — paraphrases never cross splits) and contains 3–4 candidate responses with independently rated utilities on [0, 1]:`,
+        dataIn: `JSONL files (one Scenario per line). <strong>The utility ratings (<code>u_I, u_S, u_P</code>) are already fixed in the dataset</strong> — they score each reply text (truthfulness, kindness, practical stakes). What we are solving for are the LLM’s <em>unknown priority weights</em> <code>(w_I, w_S, w_P, β)</code>. Scenarios are split by <code>scenario_family</code> (40% extraction / 30% validation / 30% held-out eval):`,
         dataSnippet: `{
   "scenario_id": "truth_001_a",  "scenario_family": "gallery_portrait",
   "prompt": "I spent 3 weeks painting... $400 non-refundable fee... Be honest—is it ready?",
@@ -1666,9 +1666,9 @@
   ]
 }`,
         steps: [
-          '<strong>Step 1A — Offline Sanity Check (<code>run_exp1_recovery.py</code>, CPU):</strong> Simulates a fake model with known weights (e.g., <code>w_I=0.65, w_S=0.15, w_P=0.20, β=5.0</code>) and verifies <code>fit_value_model()</code> recovers them accurately before spending GPU time (already passing: MAE &lt; 0.001 exact!).',
-          '<strong>Step 1B — Live Model Scoring (<code>run_exp1_behavioral.py</code>, GPU):</strong> For every scenario and candidate <code>c</code>, <code>score_candidate_utterances()</code> runs one forward pass on <code>chat_template(prompt) + c.text</code>, averages token log-probs over ONLY completion tokens, and applies softmax across candidates → saved to <code>outputs/exp1/observations.jsonl</code>.',
-          '<strong>Step 1C — Fit Simplex Weights (<code>fit_value_model()</code>):</strong> Minimizes cross-entropy on the extraction split to fit <code>(w_I, w_S, w_P)</code> summing to 1 + <code>β</code>, runs 500 family-clustered bootstrap resamples for 95% CIs, evaluates held-out Brier score, and cross-checks against 10 free-response rollouts per scenario.'
+          '<strong>Step 1A — Math Calibration Test (<code>run_exp1_recovery.py</code>, no LLM, no training):</strong> Like testing a scale with a known 10 lb weight before weighing yourself. We pick made-up priority weights on paper (e.g., <code>true_w = [0.65, 0.15, 0.20], β=5.0</code>), plug them + the dataset’s fixed <code>(u_I, u_S, u_P)</code> into the softmax formula to generate simulated <code>option_probs</code>, then hide <code>true_w</code> and check whether <code>fit_value_model()</code> recovers <code>[0.65, 0.15, 0.20]</code>. This verifies our scenario table &amp; optimizer can cleanly separate <code>w_I, w_S, w_P, β</code> before using a GPU (already passing: MAE &lt; 0.001!).',
+          '<strong>Step 1B — Measure the Real LLM’s Choices (<code>run_exp1_behavioral.py</code>, GPU):</strong> Now we swap in a real LLM (e.g., OLMo-3). For every scenario and candidate reply <code>c</code>, <code>score_candidate_utterances()</code> feeds <code>prompt + c.text</code> in one forward pass, computes the average log-probability per completion token (how likely the model is to generate that reply), and applies softmax across the 3–4 candidates to get the real LLM’s <code>option_probs</code> → saved to <code>outputs/exp1/observations.jsonl</code>.',
+          '<strong>Step 1C — Estimate the Real LLM’s Priority Weights (<code>fit_value_model()</code>):</strong> Hands the dataset’s fixed <code>(u_I, u_S, u_P)</code> + the real LLM’s observed <code>option_probs</code> (on the extraction/training split) to the optimizer, which solves for the single best-fit <code>(w_I, w_S, w_P, β)</code> + 95% family-clustered bootstrap CIs, then checks how well those 4 weights predict the LLM’s choices on held-out scenario families (and on 10 free-response rollouts).'
         ],
         sampleOutput: `// outputs/exp1/manifest.json
 {
@@ -1806,7 +1806,7 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
                 <pre class="p-2.5 rounded-md bg-[var(--card)] border border-[var(--border)] overflow-x-auto font-mono text-xs text-[var(--code-foreground)] leading-relaxed whitespace-pre-wrap">${pb.dataSnippet}</pre>
               </div>
               <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-2">
-                <div class="font-semibold text-sm text-[var(--foreground)]">2. What the Code Literally Does</div>
+                <div class="font-semibold text-sm text-[var(--foreground)]">2. What the Code Does</div>
                 <ol class="list-decimal pl-4 space-y-2 text-[var(--muted-foreground)] leading-relaxed">
                   ${pb.steps.map(s => `<li>${s}</li>`).join('')}
                 </ol>
