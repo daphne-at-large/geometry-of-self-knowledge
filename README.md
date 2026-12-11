@@ -18,7 +18,21 @@ uv run pytest
 # 3. Run the Experiment 1 parameter-recovery sanity check on pilot scenarios
 uv run python scripts/run_exp1_recovery.py
 
-# 4. On a GPU machine, install PyTorch / HuggingFace / interpretability extras
+# 4. Run Experiment 1 for $0 on Google Colab Free (T4 GPU)
+#    Open notebooks/exp1_colab_quickstart.ipynb in Google Colab (T4 runtime)
+
+# 5. Run Experiment 1 on 7B models via Modal serverless A100 ($30/mo free credits)
+#    pip install modal && modal setup
+#    modal run scripts/run_exp1_modal.py --model allenai/OLMo-3-7B-Instruct
+
+# 6. Scale custom datasets & rate utilities with a budget cap (<$5-$10 total)
+#    export GEMINI_API_KEY=...
+#    uv run python scripts/generate_scenarios.py --provider gemini --model gemini-2.5-flash \
+#      --domain truthfulness_vs_social --n-families 50 --output data/scenarios/truthfulness_full.jsonl --max-cost-usd 5.0
+#    uv run python scripts/rate_utilities.py --input data/scenarios/truthfulness_full.jsonl \
+#      --output data/scenarios/truthfulness_rated.jsonl --judges gemini:gemini-2.5-flash openai:gpt-4o-mini --max-cost-usd 5.0
+
+# 7. On a dedicated GPU machine, install PyTorch / HuggingFace / interpretability extras
 uv sync --extra ml --extra interp --extra dev
 ```
 

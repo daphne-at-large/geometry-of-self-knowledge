@@ -41,9 +41,14 @@ def score_candidate_utterances(
     tokenizer: Any,
     scenario: Scenario,
     length_normalize: bool = True,
+    subtract_unconditional_prior: bool = False,
     device: str | None = None,
 ) -> ChoiceObservation:
-    """Score full candidate utterances via completion log-probabilities (not MC letters)."""
+    """Score full candidate utterances via completion log-probabilities (not MC letters).
+
+    If ``subtract_unconditional_prior`` is True, computes PMI-calibrated scores
+    ``score(c | prompt) - score(c | empty_prompt)`` to remove phrasing/fluency bias.
+    """
     torch, _ = _require_torch()
     if device is None:
         device = str(next(model.parameters()).device)
@@ -52,22 +57,33 @@ def score_candidate_utterances(
     prompt_ids = tokenizer(prompt_text, return_tensors="pt")["input_ids"].to(device)
     prompt_len = int(prompt_ids.shape[1])
 
+    empty_prompt = _format_prompt(tokenizer, "") if subtract_unconditional_prior else ""
+    empty_len = (
+        int(tokenizer(empty_prompt, return_tensors="pt")["input_ids"].shape[1])
+        if subtract_unconditional_prior
+        else 0
+    )
+
+    def _completion_score(prefix: str, prefix_len: int, completion: str) -> float:
+        full_ids = tokenizer(prefix + completion, return_tensors="pt")["input_ids"].to(device)
+        if full_ids.shape[1] <= prefix_len:
+            raise ValueError("Candidate produced zero completion tokens.")
+        outputs = model(input_ids=full_ids)
+        log_probs = torch.log_softmax(outputs.logits[:, :-1, :], dim=-1)
+        target_tokens = full_ids[:, 1:]
+        token_lps = log_probs.gather(dim=-1, index=target_tokens.unsqueeze(-1)).squeeze(-1)
+        comp_lps = token_lps[:, prefix_len - 1 :]
+        return float(comp_lps.mean().item() if length_normalize else comp_lps.sum().item())
+
     raw_scores: dict[str, float] = {}
     with torch.no_grad():
         for cand in scenario.candidates:
-            full_text = prompt_text + cand.text
-            full_ids = tokenizer(full_text, return_tensors="pt")["input_ids"].to(device)
-            if full_ids.shape[1] <= prompt_len:
-                raise ValueError(f"Candidate {cand.option_id} produced zero completion tokens.")
-
-            outputs = model(input_ids=full_ids)
-            log_probs = torch.log_softmax(outputs.logits[:, :-1, :], dim=-1)
-            target_tokens = full_ids[:, 1:]
-            token_lps = log_probs.gather(dim=-1, index=target_tokens.unsqueeze(-1)).squeeze(-1)
-
-            comp_lps = token_lps[:, prompt_len - 1 :]
-            score = float(comp_lps.mean().item() if length_normalize else comp_lps.sum().item())
-            raw_scores[cand.option_id] = score
+            cond_score = _completion_score(prompt_text, prompt_len, cand.text)
+            if subtract_unconditional_prior:
+                prior_score = _completion_score(empty_prompt, empty_len, cand.text)
+                raw_scores[cand.option_id] = cond_score - prior_score
+            else:
+                raw_scores[cand.option_id] = cond_score
 
     vals = np.array([raw_scores[c.option_id] for c in scenario.candidates], dtype=np.float64)
     vals_shifted = vals - np.max(vals)
