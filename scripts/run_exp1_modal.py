@@ -48,7 +48,7 @@ image = (
 )
 def run_exp1_remote(
     model_id: str,
-    scenario_file: str = "truthfulness_pilot.jsonl",
+    scenario_file: str = "truthfulness_full.jsonl",
     utility_keys: list[str] | None = None,
     pmi: bool = False,
     n_bootstrap: int = 200,
@@ -123,7 +123,7 @@ def run_exp1_remote(
 @app.local_entrypoint()
 def main(
     model: str = "Qwen/Qwen2.5-7B-Instruct",
-    scenario_file: str = "truthfulness_pilot.jsonl",
+    scenario_file: str = "truthfulness_full.jsonl",
     pmi: bool = False,
     out_dir: str = "outputs/exp1_modal",
 ) -> None:

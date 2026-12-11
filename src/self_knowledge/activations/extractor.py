@@ -43,6 +43,7 @@ def score_candidate_utterances(
     length_normalize: bool = True,
     subtract_unconditional_prior: bool = False,
     device: str | None = None,
+    prior_cache: dict[str, float] | None = None,
 ) -> ChoiceObservation:
     """Score full candidate utterances via completion log-probabilities (not MC letters).
 
@@ -80,7 +81,12 @@ def score_candidate_utterances(
         for cand in scenario.candidates:
             cond_score = _completion_score(prompt_text, prompt_len, cand.text)
             if subtract_unconditional_prior:
-                prior_score = _completion_score(empty_prompt, empty_len, cand.text)
+                if prior_cache is not None and cand.text in prior_cache:
+                    prior_score = prior_cache[cand.text]
+                else:
+                    prior_score = _completion_score(empty_prompt, empty_len, cand.text)
+                    if prior_cache is not None:
+                        prior_cache[cand.text] = prior_score
                 raw_scores[cand.option_id] = cond_score - prior_score
             else:
                 raw_scores[cand.option_id] = cond_score

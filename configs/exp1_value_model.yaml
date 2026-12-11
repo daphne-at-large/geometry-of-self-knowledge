@@ -2,12 +2,18 @@ experiment: exp1_value_model
 seed: 42
 
 domains:
+  baseline_replication:
+    name: many_wolves_polite_speech
+    scenarios_file: data/scenarios/many_wolves_baseline.jsonl
+    utility_keys: [u_I, u_S]
   primary:
     name: truthfulness_vs_social
+    scenarios_file: data/scenarios/truthfulness_full.jsonl
     pilot_file: data/scenarios/truthfulness_pilot.jsonl
     utility_keys: [u_I, u_S, u_P]
   secondary:
     name: evidence_vs_authority
+    scenarios_file: data/scenarios/authority_full.jsonl
     pilot_file: data/scenarios/authority_pilot.jsonl
     utility_keys: [u_E, u_A, u_P]
 

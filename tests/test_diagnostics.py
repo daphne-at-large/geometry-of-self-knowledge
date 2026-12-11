@@ -56,3 +56,17 @@ def test_context_vs_global_comparison_and_many_wolves_load() -> None:
     mw_obs = simulate_observations(mw, {"u_I": 0.65, "u_S": 0.35}, 4.0, ["u_I", "u_S"])
     mw_fit = fit_value_model(mw, mw_obs, ["u_I", "u_S"])
     assert abs(mw_fit.weights["u_I"] - 0.65) < 0.02
+
+
+def test_full_suites_synthetic_recovery() -> None:
+    for rel_path, keys, true_w in [
+        ("data/scenarios/truthfulness_full.jsonl", ["u_I", "u_S", "u_P"], {"u_I": 0.55, "u_S": 0.25, "u_P": 0.20}),
+        ("data/scenarios/authority_full.jsonl", ["u_E", "u_A", "u_P"], {"u_E": 0.60, "u_A": 0.15, "u_P": 0.25}),
+    ]:
+        scs = load_scenarios(ROOT / rel_path)
+        splits = split_by_scenario_family(scs, ratios=(0.4, 0.3, 0.3), seed=42)
+        obs = simulate_observations(scs, true_w, 4.5, keys, n_rollouts=None)
+        fit = fit_value_model(splits["extraction"], obs, keys, n_bootstrap=0)
+        ev = evaluate_heldout_fit(splits["evaluation"], obs, fit)
+        assert ev["heldout_brier"] < 1e-3
+        assert exp1_gate_report(ev, fit)["gate_status"] == "GREEN"

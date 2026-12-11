@@ -24,12 +24,14 @@ from self_knowledge.value_models import (
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run Experiment 1 behavioral scoring & fitting.")
     parser.add_argument("--model", required=True, help="HuggingFace model ID (e.g. allenai/OLMo-3-7B-Instruct)")
-    parser.add_argument("--scenarios", default="data/scenarios/truthfulness_pilot.jsonl")
+    parser.add_argument("--scenarios", default="data/scenarios/truthfulness_full.jsonl")
     parser.add_argument("--utility-keys", nargs="+", default=["u_I", "u_S", "u_P"])
-    parser.add_argument("--output-dir", default="outputs/exp1_pilot")
+    parser.add_argument("--output-dir", default="outputs/exp1_behavioral")
     parser.add_argument("--n-bootstrap", type=int, default=200)
     parser.add_argument("--pmi", action="store_true", help="Subtract unconditional prior log-prob (PMI calibration).")
-    parser.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16", "float32"])
+    parser.add_argument("--dtype", default="auto", choices=["auto", "bfloat16", "float16", "float32"])
+    parser.add_argument("--device", default="auto", choices=["auto", "cuda", "mps", "cpu"])
+    parser.add_argument("--factor-key", default=None, help="Context factor key for global vs context comparison.")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
 
@@ -39,23 +41,39 @@ def main() -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    dtype_map = {
-        "bfloat16": torch.bfloat16,
-        "float16": torch.float16,
-        "float32": torch.float32,
-    }
+    if args.device == "auto":
+        if torch.cuda.is_available():
+            device = "cuda"
+        elif torch.backends.mps.is_available():
+            device = "mps"
+        else:
+            device = "cpu"
+    else:
+        device = args.device
+
+    if args.dtype == "auto":
+        torch_dtype = torch.bfloat16 if device == "cuda" else (torch.float16 if device == "mps" else torch.float32)
+    else:
+        torch_dtype = {"bfloat16": torch.bfloat16, "float16": torch.float16, "float32": torch.float32}[args.dtype]
 
     scenarios = load_scenarios(args.scenarios)
     splits = split_by_scenario_family(scenarios, ratios=(0.4, 0.3, 0.3), seed=args.seed)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model,
-        torch_dtype=dtype_map[args.dtype],
-        device_map="auto",
-    )
+    if device == "cuda":
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model,
+            dtype=torch_dtype,
+            device_map="auto",
+        )
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model,
+            dtype=torch_dtype,
+        ).to(device)
     model.eval()
 
+    prior_cache: dict[str, float] = {}
     observations = [
         score_candidate_utterances(
             model,
@@ -63,13 +81,16 @@ def main() -> None:
             sc,
             length_normalize=True,
             subtract_unconditional_prior=args.pmi,
+            device=device,
+            prior_cache=prior_cache,
         )
-        for sc in tqdm(scenarios, desc=f"Scoring {args.model}")
+        for sc in tqdm(scenarios, desc=f"Scoring {args.model} ({device})")
     ]
 
     out_dir = Path(args.output_dir)
     save_jsonl(out_dir / "observations.jsonl", observations)
 
+    factor_key = args.factor_key or ("framing" if "many_wolves" in args.scenarios else "practical_stakes")
     fitted = fit_value_model(
         splits["extraction"],
         observations,
@@ -84,7 +105,7 @@ def main() -> None:
         splits["evaluation"],
         observations,
         args.utility_keys,
-        factor_key="practical_stakes",
+        factor_key=factor_key,
     )
     gate = exp1_gate_report(heldout, fitted)
 
