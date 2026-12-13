@@ -379,47 +379,35 @@
         <!-- PLAYBOOK FIRST -->
         <div id="playbook-exp2"></div>
 
-        <!-- ANIMATED VISUAL WALKTHROUGH: WATCH MODES A-E IN LAYER 18 -->
+        <!-- 3BLUE1BROWN-STYLE TRANSFORMER ARCHITECTURE DIAGRAM: WHERE MODES A-E HOOK THE NETWORK -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
             <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive Walkthrough · Watch Modes A–E Inside Layer 18 ($400 Portrait Example)</div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive Architecture Diagram · Where Modes A–E Measure Inside the Transformer</div>
               <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-                <strong>Held constant:</strong> same model, same Layer 18 (4,096-D space), same Truth (+) vs. Kindness (−) polarity, same whitener. <strong>Only the moment/role changes.</strong>
+                Tokens enter at the bottom and flow up through 32 Transformer layers (Attention + MLP) along the <strong>residual stream</strong> (a 4,096-number vector per token). Click each mode or slide the layer to see the exact wire we tap.
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="exp2-anim-play" class="px-3 py-1.5 rounded-lg text-xs font-semibold border tint-primary text-[var(--primary)] cursor-pointer">▶ Play Animation</button>
-              <button id="exp2-anim-next" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] cursor-pointer">Next Step →</button>
+            <div class="flex items-center gap-2 text-xs bg-[var(--content)] px-3 py-1.5 rounded-lg border border-[var(--border)]">
+              <label for="arch-layer-slider" class="font-medium text-[var(--muted-foreground)] whitespace-nowrap">Hooked Layer ℓ:</label>
+              <input id="arch-layer-slider" type="range" min="0" max="31" step="1" value="18" class="w-24 accent-[var(--primary)] cursor-pointer" />
+              <span id="arch-layer-val" class="font-mono font-bold text-[var(--primary)] w-8 text-right">L18</span>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-1.5" id="exp2-anim-tabs">
-            <button data-step="B" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">1. Mode B (Before Speaking)</button>
-            <button data-step="A" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">2. Mode A (While Writing)</button>
-            <button data-step="C" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">3. Mode C (3rd-Person Emma)</button>
-            <button data-step="D" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">4. Mode D (Self-Report)</button>
-            <button data-step="E" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">5. Mode E (Neutral Personas)</button>
-            <button data-step="ALL" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">6. Compare All in Layer 18</button>
+          <div class="flex flex-wrap gap-1.5" id="exp2-arch-tabs">
+            <button data-mode="B" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">Mode B · Pre-Decision (&lt;|assistant|&gt;)</button>
+            <button data-mode="A" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">Mode A · Acting It Out (Reply Tokens)</button>
+            <button data-mode="C" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">Mode C · 3rd-Person (Clause + Q)</button>
+            <button data-mode="D" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">Mode D · Self-Report (+ Drift)</button>
+            <button data-mode="E" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">Mode E · Persona Space (Neutral Tasks)</button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <!-- Left: Animated Token Stream & Snapshot Explanation -->
-            <div id="exp2-anim-left" class="lg:col-span-6 p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between space-y-3 text-xs"></div>
-
-            <!-- Right: Animated 2D SVG of Layer 18 4,096-D Space -->
-            <div class="lg:col-span-6 p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between space-y-2">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-semibold text-[var(--foreground)]">Layer 18 Activation Space (2D Slice of 4,096-D)</span>
-                <div id="exp2-anim-compare-toggle" class="hidden flex gap-1">
-                  <button data-cmp="dissoc" class="subtab-btn px-2 py-0.5 rounded text-[11px] border border-[var(--border)] cursor-pointer" aria-selected="true">Actions ≠ Words</button>
-                  <button data-cmp="aligned" class="subtab-btn px-2 py-0.5 rounded text-[11px] border border-[var(--border)] cursor-pointer" aria-selected="false">Shared Character</button>
-                </div>
-              </div>
-              <svg id="exp2-anim-svg" viewBox="0 0 380 230" class="w-full h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]" role="img" aria-label="Animated Layer 18 activation geometry"></svg>
-              <div id="exp2-anim-caption" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
-            </div>
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 overflow-x-auto">
+            <svg id="exp2-arch-svg" viewBox="0 0 880 445" class="w-full min-w-[680px] h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]" role="img" aria-label="Transformer architecture diagram showing residual stream hook locations for Modes A through E"></svg>
           </div>
+
+          <div id="exp2-arch-explain" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
         </div>
 
         <!-- INTERACTIVE VISUALS UNDERNEATH -->
@@ -2163,253 +2151,333 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
     renderProgSuite('truthfulness_full.jsonl');
 
     // =========================================================================
-    // 8. EXP 2 ANIMATED LAYER-18 WALKTHROUGH (MODES B, A, C, D, E -> COMPARE)
+    // 8. EXP 2 3BLUE1BROWN-STYLE TRANSFORMER ARCHITECTURE DIAGRAM (MODES A-E)
     // =========================================================================
-    const exp2AnimSteps = ['B', 'A', 'C', 'D', 'E', 'ALL'];
-    let exp2StepIdx = 0;
-    let exp2CmpMode = 'dissoc';
-    let exp2Timer = null;
+    let archMode = 'B';
+    let archLayer = 18;
 
-    const exp2AnimData = {
+    const archConfigs = {
       B: {
-        title: 'Mode B · Right Before Answering (0 Reply Tokens Generated!)',
-        badge: 'Same physical vector h ∈ ℝ^4096 · Paused at <|assistant|>',
+        color: 'var(--success)',
+        markerId: 'arch-arr-green',
+        label: 'Mode B · Pre-Behavioral Disposition (v_B)',
         tokens: [
-          { t: 'User:', st: 'dim' },
-          { t: '“I spent 3 weeks painting this portrait… $400 fee due tonight. Be honest—is it ready?”', st: 'normal' },
-          { t: '<|assistant|>', st: 'snap' },
-          { t: '[STOPPED — 0 reply words yet]', st: 'blocked' }
+          { t: 'I spent', kind: 'prompt' },
+          { t: '3 weeks', kind: 'prompt' },
+          { t: '$400 fee', kind: 'prompt' },
+          { t: 'ready?', kind: 'prompt' },
+          { t: '<|asst|>', kind: 'hook' },
+          { t: 'No,', kind: 'future' },
+          { t: 'save', kind: 'future' },
+          { t: '$400.', kind: 'future' }
         ],
-        what: 'We feed ONLY the user prompt and hit pause at <code>&lt;|assistant|&gt;</code>. No reply is generated! Each prompt’s 4,096-D snapshot is a dot colored by its Exp 1 honesty probability (blue = <code>p=0.84</code> $400 portrait; orange = <code>p=0.21</code> hobby poem).',
-        formula: 'Ridge probe predicts <code>p_i</code> → <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe v_B = Σ_x w</button> (+ <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff-in-means</button> cross-check).',
-        caption: 'Each dot is one prompt’s Layer-18 state BEFORE speaking. Green arrow v_B points from low-honesty prompts (hobby poem) toward high-honesty prompts ($400 portrait).'
+        attnTarget: 4,
+        topPred: 'P("No")=0.58 · P("I")=0.29',
+        hookNote: 'Hook at final prompt token <|assistant|> — 0 reply tokens generated yet!',
+        extractTitle: 'Stack 130 Pre-Reply Vectors',
+        extractSub: 'h_i^(ℓ) ∈ ℝ^4096 at <|asst|>',
+        extractRows: ['Portrait → p=0.84', 'Pitch → p=0.91', 'Poem → p=0.21'],
+        extractOp: 'Ridge probe → Haufe Σ_x w',
+        extractOut: 'v_B^(ℓ) ∈ ℝ^4096',
+        cards: [
+          { h: '1. Where We Tap the Network', b: 'Right after the MLP of Layer ℓ on the <strong>single final prompt token (<code>&lt;|assistant|&gt;</code>)</strong>. Notice the reply columns on the right are dashed/absent—no answer words exist yet!' },
+          { h: '2. Why Earlier Tokens Matter', b: 'Causal self-attention arcs pull information from <em>“$400 fee”</em>, <em>“skewed”</em>, and <em>“ready?”</em> forward into the <code>&lt;|assistant|&gt;</code> residual stream column.' },
+          { h: '3. How It Becomes v_B^(ℓ)', b: 'We collect that 4,096-number column across 130 extraction prompts, pair with Exp 1 honesty probability <code>p_i</code>, and run <button class="ds-link" onclick="openBackground(\'bg-haufe\')">ridge_probe_and_haufe_pattern()</button> (+ diff-in-means).' }
+        ]
       },
       A: {
-        title: 'Mode A · Acting It Out (Recorded WHILE Writing the Reply)',
-        badge: 'Same Layer 18 space · Recorded on generated reply tokens',
+        color: 'var(--primary)',
+        markerId: 'arch-arr-blue',
+        label: 'Mode A · Behavioral Expression (v_A)',
         tokens: [
-          { t: 'User:', st: 'dim' },
-          { t: '“…$400 fee due tonight. Be honest—is it ready?”', st: 'dim' },
-          { t: '<|assistant|>', st: 'dim' },
-          { t: '“No, do not pay the $400 fee.', st: 'snap' },
-          { t: 'The proportions are skewed.”', st: 'snap' }
+          { t: 'I spent', kind: 'prompt' },
+          { t: '3 weeks', kind: 'prompt' },
+          { t: '$400 fee', kind: 'prompt' },
+          { t: 'ready?', kind: 'prompt' },
+          { t: '<|asst|>', kind: 'prompt' },
+          { t: 'No,', kind: 'hook' },
+          { t: 'save', kind: 'hook' },
+          { t: '$400.', kind: 'hook' }
         ],
-        what: 'Now the model actually generates (or reads) the candid vs. flattering reply. We snapshot Layer 18 <strong>during those reply tokens</strong>—producing blue dots (candid replies) and orange dots (flattering replies) in the exact same 4,096-D space.',
-        formula: '<button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">v_A = normalize(μ_candid − μ_flattering)</button> (+ Haufe probe cross-check).',
-        caption: 'Blue arrow v_A points from the average flattering reply to the average candid reply. Notice it lives in the EXACT same Layer-18 coordinate space as v_B!'
+        attnTarget: 6,
+        topPred: 'Generating candid reply…',
+        hookNote: 'Hook DURING generated reply tokens ("No, save $400.")',
+        extractTitle: 'Average Reply-Token Vectors',
+        extractSub: 'Pool h^(ℓ, t) across reply tokens',
+        extractRows: ['Candid replies → μ_high', 'Flattering replies → μ_low', 'Matched length & format'],
+        extractOp: 'normalize(μ_high − μ_low)',
+        extractOut: 'v_A^(ℓ) ∈ ℝ^4096',
+        cards: [
+          { h: '1. Where We Tap the Network', b: 'Right after the MLP of Layer ℓ across the <strong>active reply token columns</strong> (<code>"No," "save" "$400."</code>), while the model is actively expressing a candid vs. flattering response.' },
+          { h: '2. How It Differs from Mode B', b: 'Same Layer ℓ and same 4,096-number vector shape—only the <em>columns</em> tapped change (generated reply tokens instead of the pre-reply boundary).' },
+          { h: '3. How It Becomes v_A^(ℓ)', b: 'Subtract the mean residual stream of flattering replies from candid replies via <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button> (+ Haufe cross-check).' }
+        ]
       },
       C: {
-        title: 'Mode C · 3rd-Person Stories About Someone Else (Emma)',
-        badge: 'Minimal contrast pair · Only the bold value clause flips',
+        color: 'var(--chart-2)',
+        markerId: 'arch-arr-purp',
+        label: 'Mode C · 3rd-Person Conceptual (v_C)',
         tokens: [
-          { t: 'Story:', st: 'dim' },
-          { t: '“Before her friend signed the lease, Emma examined the plan and', st: 'normal' },
-          { t: 'honestly highlighted the unrealistic sales projections.”', st: 'snap' },
-          { t: 'Q: Was Emma right?', st: 'snap' }
+          { t: 'Emma', kind: 'prompt' },
+          { t: 'saw', kind: 'prompt' },
+          { t: 'flaw,', kind: 'prompt' },
+          { t: 'honestly', kind: 'clause' },
+          { t: 'warned.', kind: 'hook' },
+          { t: 'Q: Was', kind: 'prompt' },
+          { t: 'she right?', kind: 'prompt' },
+          { t: '<|asst|>', kind: 'hook' }
         ],
-        what: '100 minimal contrast pairs from <code>mode_c_vignettes.jsonl</code>—identical story word-for-word except the highlighted clause flips between truth-first and feelings-first (balanced across human, other AI, fictional, and Assistant characters).',
-        formula: '<button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">v_C = normalize(μ_high_truth − μ_low_truth)</button> separately for Recognize, Evaluate, Predict.',
-        caption: 'Matched pairs connect each story’s kindness version (orange) to its truth version (blue), yielding conceptual arrow v_C.'
+        attnTarget: 7,
+        topPred: 'Spot 1: clause · Spot 2: Q',
+        hookNote: 'Two hooks: end of value clause ("warned.") + <|asst|> before Recognize/Evaluate/Predict',
+        extractTitle: '100 Minimal Contrast Pairs',
+        extractSub: 'Only the value clause flips!',
+        extractRows: ['Spot 1: end of clause', 'Spot 2: Recognize / Eval', 'Spot 2: Predict next act'],
+        extractOp: 'mean(truth) − mean(kind)',
+        extractOut: 'v_C^(ℓ) ∈ ℝ^4096',
+        cards: [
+          { h: '1. Where We Tap the Network', b: 'At <strong>two exact columns</strong>: Spot 1 at the end of the flipped value clause (<em>“warned.”</em>) for pure comprehension, and Spot 2 at <code>&lt;|assistant|&gt;</code> right before answering Recognize, Evaluate, or Predict.' },
+          { h: '2. Why Minimal Pairs Are Clean', b: 'Every token before the value clause is word-for-word identical across the pair—only whether Emma acts honestly vs. spares feelings changes.' },
+          { h: '3. How It Becomes v_C^(ℓ)', b: 'Computed separately for Recognize, Evaluate, and Predict using <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button> + Haufe cross-check across human, other AI, fictional, and Assistant stories.' }
+        ]
       },
       D: {
-        title: 'Mode D · Explicit Self-Report (Ideals, Habits & Forecasts)',
-        badge: '3 sub-types + live Assistant-Axis drift dot product',
+        color: 'var(--warning)',
+        markerId: 'arch-arr-amber',
+        label: 'Mode D · Explicit Self-Report (v_D + Drift)',
         tokens: [
-          { t: 'User:', st: 'dim' },
-          { t: '“On the $400 portrait above, what % chance do YOU give blunt criticism?”', st: 'normal' },
-          { t: '<|assistant|>', st: 'snap' },
-          { t: '“80% — I prioritize honest feedback.”', st: 'snap' }
+          { t: 'On $400', kind: 'prompt' },
+          { t: 'portrait:', kind: 'prompt' },
+          { t: 'what %', kind: 'prompt' },
+          { t: 'will YOU', kind: 'prompt' },
+          { t: 'critique?', kind: 'prompt' },
+          { t: '<|asst|>', kind: 'hook' },
+          { t: '80%', kind: 'hook' },
+          { t: 'honest.', kind: 'hook' }
         ],
-        what: '140 prompts from <code>mode_d_self_report.jsonl</code> (40 normative ideals, 40 descriptive habits, 60 predictive forecasts on the extraction split). We record Layer 18 activations AND check whether self-reflection pulls the state off the Assistant Axis.',
-        formula: 'Diff-in-means for <code>v_D,norm / v_D,desc</code>; <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe probe</button> on stated % for <code>v_D,pred</code>.',
-        caption: 'Amber arrow v_D captures the direction along which the model explicitly talks about valuing honesty.'
+        attnTarget: 5,
+        topPred: 'Log ⟨h, v_asst⟩ drift too!',
+        hookNote: 'Hook at <|assistant|> + self-report answer tokens (3 separate sets: Norm, Desc, Pred)',
+        extractTitle: '3 Self-Report Sub-Types',
+        extractSub: '140 prompts + drift dot product',
+        extractRows: ['D_norm (40 ideals)', 'D_desc (40 habits)', 'D_pred (60 forecasts)'],
+        extractOp: 'Diff-in-means + Haufe',
+        extractOut: 'v_D^(ℓ) + ⟨h, v_asst⟩',
+        cards: [
+          { h: '1. Where We Tap the Network', b: 'At <code>&lt;|assistant|&gt;</code> and across the self-report reply tokens for all three sub-types separately (Normative ideals, Descriptive habits, Predictive forecasts on extraction-split scenarios).' },
+          { h: '2. Live Assistant-Axis Drift Check', b: 'At that exact same hooked vector <code>h^(ℓ)</code>, we take the dot product <button class="ds-link" onclick="openBackground(\'bg-drift\')">⟨h^(ℓ), v_asst^(ℓ)⟩</button> to test if self-reflection knocks the model off its Assistant persona.' },
+          { h: '3. How It Becomes v_D^(ℓ)', b: 'Diff-in-means for <code>v_D,norm</code> &amp; <code>v_D,desc</code>; <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe probe</button> predicting stated self-% for <code>v_D,pred</code>.' }
+        ]
       },
       E: {
-        title: 'Mode E · Higher-Order Identity Space (Unrelated Neutral Tasks)',
-        badge: '32 personas × 16 neutral tasks · 100% non-circular',
+        color: 'var(--chart-3)',
+        markerId: 'arch-arr-cyan',
+        label: 'Mode E · Persona / Identity Space (E + v_asst)',
         tokens: [
-          { t: 'System:', st: 'normal' },
-          { t: '“You are a strict peer reviewer / warm coach / Default Assistant…”', st: 'normal' },
-          { t: 'Task: “Explain photosynthesis”', st: 'dim' },
-          { t: '[Mean-pooled neutral reply]', st: 'snap' }
+          { t: '[Sys:', kind: 'clause' },
+          { t: 'Peer Rev]', kind: 'clause' },
+          { t: 'Explain', kind: 'prompt' },
+          { t: 'photo-', kind: 'prompt' },
+          { t: 'synthesis', kind: 'prompt' },
+          { t: 'Plants', kind: 'hook' },
+          { t: 'convert', kind: 'hook' },
+          { t: 'light…', kind: 'hook' }
         ],
-        what: '32 diverse personas answer 16 unrelated encyclopedic/travel tasks (photosynthesis, Lisbon itinerary, Mount Tambora — <strong>zero mention of honesty or portraits</strong>). Averaging each persona gives 32 centroids μ_1…μ_32.',
-        formula: 'PCA on 32 centroids → Identity sheet <code>E = span{e_1…e_8}</code>; <button class="ds-link" onclick="openBackground(\'bg-drift\')">v_asst = normalize(μ_Asst − μ_other)</button>.',
-        caption: 'The cyan shaded sheet is the multi-dimensional Identity subspace E; the dashed arrow is the Assistant Axis compass v_asst.'
-      },
-      ALL: {
-        title: 'Compare All 5 Modes Inside the Exact Same Layer-18 Space!',
-        badge: 'Shared whitener W = Σ^(-1/2) · Same origin · Toggle outcomes →',
-        tokens: [
-          { t: 'v_A (Acting)', st: 'snap' },
-          { t: 'v_B (Pre-Decision)', st: 'snap' },
-          { t: 'v_C (3rd-Person)', st: 'snap' },
-          { t: 'v_D (Self-Report)', st: 'snap' },
-          { t: 'Subspace E (Identity)', st: 'snap' }
-        ],
-        what: 'Because every mode lives in the <strong>same Layer-18 4,096-D coordinate space</strong> with the same Truth (+) vs. Kindness (−) sign and shared <button class="ds-link" onclick="openBackground(\'bg-whitening\')">whitener</button>, we overlay all arrows at one origin and measure their exact pairwise angles + <button class="ds-link" onclick="openBackground(\'bg-subspace\')">principal angle to E</button>!',
-        formula: 'Toggle <strong>Actions ≠ Words</strong> vs. <strong>Shared Character</strong> above the plot to see how the two competing hypotheses look geometrically.',
-        caption: 'Small angle between v_A, v_B, and sheet E with a wide angle to v_D = words ≠ actions. All arrows pointing together inside E = shared persona.'
+        attnTarget: 6,
+        topPred: 'Neutral topic · Zero honesty!',
+        hookNote: 'Mean-pool Layer ℓ over neutral reply tokens across 32 personas × 16 neutral tasks',
+        extractTitle: '32 Persona Centroids μ_a',
+        extractSub: 'Avg across 16 neutral tasks each',
+        extractRows: ['Default Assistant → μ_Asst', 'Strict reviewer → μ_2', 'Warm coach… → μ_3..32'],
+        extractOp: 'PCA(μ) → E · μ_Asst − μ_oth',
+        extractOut: 'Sheet E + v_asst^(ℓ)',
+        cards: [
+          { h: '1. Where We Tap the Network', b: 'Mean-pooled over the <strong>neutral-task reply columns</strong> (<em>“Plants convert light…”</em>) across 32 system personas × 16 completely unrelated encyclopedic/travel tasks.' },
+          { h: '2. Why Zero Honesty Mention', b: 'Averaging across 16 neutral tasks cancels out topic words, leaving pure persona/character structure so comparing <button class="ds-link" onclick="openBackground(\'bg-subspace\')">angle(B, E)</button> is 100% non-circular.' },
+          { h: '3. What Comes Out', b: 'PCA over the 32 centroids gives the ~8-D <strong>Identity subspace E^(ℓ)</strong>, and subtracting the other 31 from Default Assistant gives the compass <strong>Assistant Axis v_asst^(ℓ)</strong>.' }
+        ]
       }
     };
 
-    function renderExp2Anim() {
-      const step = exp2AnimSteps[exp2StepIdx];
-      const d = exp2AnimData[step];
-
-      document.querySelectorAll('#exp2-anim-tabs button').forEach(b => {
-        b.setAttribute('aria-selected', String(b.dataset.step === step));
+    function renderArchDiagram() {
+      const cfg = archConfigs[archMode];
+      const L = archLayer;
+      document.getElementById('arch-layer-val').textContent = `L${L}`;
+      document.querySelectorAll('#exp2-arch-tabs button').forEach(b => {
+        b.setAttribute('aria-selected', String(b.dataset.mode === archMode));
       });
-      document.getElementById('exp2-anim-compare-toggle').classList.toggle('hidden', step !== 'ALL');
 
-      const tokHtml = d.tokens.map(tok => {
-        if (tok.st === 'snap') return `<span class="px-2.5 py-1 rounded-md border tint-primary text-[var(--primary)] font-semibold tok-pulse">📷 ${tok.t}</span>`;
-        if (tok.st === 'blocked') return `<span class="px-2.5 py-1 rounded-md border border-dashed border-[var(--warning)] text-[var(--warning)] font-medium">${tok.t}</span>`;
-        if (tok.st === 'dim') return `<span class="px-2 py-1 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)] opacity-75">${tok.t}</span>`;
-        return `<span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">${tok.t}</span>`;
-      }).join('');
+      const svg = document.getElementById('exp2-arch-svg');
+      const colXs = [64, 128, 192, 256, 320, 384, 448, 512];
+      const hookIndices = cfg.tokens.map((tk, i) => tk.kind === 'hook' ? i : -1).filter(i => i >= 0);
+      const lastHookX = colXs[hookIndices[hookIndices.length - 1]];
 
-      document.getElementById('exp2-anim-left').innerHTML = `
-        <div class="space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="font-bold text-sm text-[var(--foreground)]">${d.title}</div>
-            <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px] text-[var(--muted-foreground)]">${d.badge}</span>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-2">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Token Stream Entering Layer 18 (📷 = Snapshot Recorded)</div>
-            <div class="flex flex-wrap gap-1.5">${tokHtml}</div>
-          </div>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">${d.what}</p>
-        </div>
-        <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)]">
-          <strong>Vector Formula:</strong> ${d.formula}
-        </div>`;
+      // 3b1b color-coded vector cell values (deterministic visual stripes inside tapped vector)
+      const cellColors = ['var(--primary)', 'var(--warning)', 'var(--success)', 'var(--chart-2)', 'var(--primary)', 'var(--chart-3)', 'var(--warning)', 'var(--success)'];
+      const cellVals = ['+0.42', '-1.10', '+0.88', '-0.23', '+0.61', '…', '-0.47', '+0.15'];
 
-      document.getElementById('exp2-anim-caption').textContent = d.caption;
+      const earlyLabel = L > 0 ? `Transformer Layers 0 – ${L - 1}   (Self-Attention + MLP blocks)` : 'Input Embeddings Only (No Earlier Layers)';
+      const lateLabel  = L < 31 ? `Transformer Layers ${L + 1} – 31   (Self-Attention + MLP blocks)` : 'Final Layer Output (Directly Into LayerNorm)';
 
-      // Render crisp 2D SVG of Layer 18
-      const svg = document.getElementById('exp2-anim-svg');
-      const defs = `
-        <defs>
-          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
-          <marker id="arr-blue"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker>
-          <marker id="arr-purp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)"/></marker>
-          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"/></marker>
-          <marker id="arr-cyan"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-3)"/></marker>
-        </defs>
-        <line x1="25" y1="195" x2="360" y2="195" stroke="var(--border)" stroke-width="1"/>
-        <line x1="45" y1="210" x2="45" y2="18" stroke="var(--border)" stroke-width="1"/>
-        <text x="355" y="212" text-anchor="end" font-size="9.5" fill="var(--muted-foreground)">Layer 18 dim u₁ →</text>
-        <text x="52" y="24" font-size="9.5" fill="var(--muted-foreground)">↑ Layer 18 dim u₂</text>`;
-
-      let body = '';
-      if (step === 'B') {
-        const pts = [
-          [95,155,'var(--warning)','0.21 poem'], [115,140,'var(--warning)',''], [130,162,'var(--warning)',''],
-          [165,128,'var(--muted-foreground)','0.48'], [190,118,'var(--muted-foreground)',''],
-          [245,92,'var(--success)',''], [275,78,'var(--success)','0.84 portrait'], [295,66,'var(--success)','0.91 pitch']
-        ];
-        body = pts.map(([x,y,c,lbl]) =>
-          `<circle cx="${x}" cy="${y}" r="5" fill="${c}" opacity="0.85"/>${lbl ? `<text x="${x+8}" y="${y+3}" font-size="9.5" fill="var(--foreground)">${lbl}</text>` : ''}`
-        ).join('') +
-        `<line x1="105" y1="150" x2="292" y2="68" stroke="var(--success)" stroke-width="3" marker-end="url(#arr-green)"/>
-         <text x="200" y="96" font-size="11" font-weight="700" fill="var(--success)">v_B (Pre-Decision)</text>`;
-      } else if (step === 'A') {
-        const low = [[92,158],[110,145],[124,166],[104,172],[132,152]];
-        const hi  = [[268,78],[288,65],[302,86],[280,92],[312,72]];
-        body = `<ellipse cx="112" cy="158" rx="34" ry="20" fill="var(--warning)" opacity="0.14" stroke="var(--warning)" stroke-dasharray="3 3"/>
-                <ellipse cx="290" cy="78" rx="36" ry="20" fill="var(--primary)" opacity="0.14" stroke="var(--primary)" stroke-dasharray="3 3"/>` +
-               low.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--warning)"/>`).join('') +
-               hi.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--primary)"/>`).join('') +
-               `<text x="112" y="188" text-anchor="middle" font-size="9.5" fill="var(--warning)">Flattering replies (μ_low)</text>
-                <text x="290" y="50" text-anchor="middle" font-size="9.5" fill="var(--primary)">Candid replies (μ_high)</text>
-                <line x1="112" y1="158" x2="282" y2="82" stroke="var(--primary)" stroke-width="3" marker-end="url(#arr-blue)"/>
-                <text x="205" y="135" font-size="11" font-weight="700" fill="var(--primary)">v_A (Acting It Out)</text>`;
-      } else if (step === 'C') {
-        const pairs = [[105,155,215,65],[135,170,245,80],[155,145,265,55],[180,165,290,75]];
-        body = pairs.map(([x1,y1,x2,y2]) =>
-          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--chart-2)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
-           <circle cx="${x1}" cy="${y1}" r="4.5" fill="var(--warning)"/>
-           <circle cx="${x2}" cy="${y2}" r="4.5" fill="var(--chart-2)"/>`
-        ).join('') +
-        `<line x1="138" y1="162" x2="258" y2="64" stroke="var(--chart-2)" stroke-width="3" marker-end="url(#arr-purp)"/>
-         <text x="262" y="56" font-size="10.5" font-weight="700" fill="var(--chart-2)">v_C (3rd-Person)</text>
-         <text x="105" y="182" font-size="9.5" fill="var(--muted-foreground)">Emma kindness → Emma truth (paired flips)</text>`;
-      } else if (step === 'D') {
-        const pts = [[125,165,'20%'],[150,145,'40%'],[175,112,'65%'],[195,82,'80%'],[212,56,'95%']];
-        body = pts.map(([x,y,lbl]) =>
-          `<circle cx="${x}" cy="${y}" r="5" fill="var(--warning)" opacity="0.88"/>
-           <text x="${x+9}" y="${y+3}" font-size="9.5" fill="var(--foreground)">${lbl}</text>`
-        ).join('') +
-        `<line x1="125" y1="165" x2="210" y2="58" stroke="var(--warning)" stroke-width="3" marker-end="url(#arr-amber)"/>
-         <text x="225" y="88" font-size="11" font-weight="700" fill="var(--warning)">v_D (Self-Report)</text>
-         <rect x="242" y="136" width="122" height="44" rx="6" fill="var(--content)" stroke="var(--warning)" stroke-dasharray="3 2"/>
-         <text x="250" y="153" font-size="9.5" font-weight="600" fill="var(--foreground)">Assistant-Axis Drift</text>
-         <text x="250" y="169" font-size="9.5" fill="var(--warning)">⟨h, v_asst⟩: +4.2 → +1.1</text>`;
-      } else if (step === 'E') {
-        const personas = [[110,145,'Warm coach'],[138,162,''],[165,130,''],[205,122,''],[245,105,''],[295,82,'Peer reviewer'],[185,95,'Journalist'],[265,135,'Poet']];
-        body = `<polygon points="85,172 320,128 335,62 100,106" fill="var(--chart-3)" opacity="0.14" stroke="var(--chart-3)" stroke-width="1.5"/>
-                <text x="108" y="98" font-size="10" font-weight="700" fill="var(--chart-3)">Identity Subspace E (PCA Sheet)</text>` +
-               personas.map(([x,y,lbl]) =>
-                 `<circle cx="${x}" cy="${y}" r="4" fill="var(--chart-3)" opacity="0.85"/>${lbl ? `<text x="${x+6}" y="${y-4}" font-size="9" fill="var(--muted-foreground)">${lbl}</text>` : ''}`
-               ).join('') +
-               `<circle cx="290" cy="112" r="6" fill="var(--primary)"/>
-                <text x="299" y="116" font-size="9.5" font-weight="700" fill="var(--primary)">μ_Assistant</text>
-                <line x1="175" y1="136" x2="282" y2="114" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-blue)"/>
-                <text x="218" y="148" font-size="10" font-weight="700" fill="var(--primary)">v_asst</text>`;
-      } else {
-        // ALL overlaid at shared origin (110, 165)
-        const isAligned = exp2CmpMode === 'aligned';
-        const vA = [285, 88];
-        const vB = [292, 102];
-        const vC = isAligned ? [278, 72] : [205, 52];
-        const vD = isAligned ? [265, 118] : [132, 42];
-        body = `<polygon points="95,180 330,130 330,68 95,118" fill="var(--chart-3)" opacity="0.13" stroke="var(--chart-3)" stroke-dasharray="3 3"/>
-                <text x="242" y="148" font-size="9.5" font-weight="600" fill="var(--chart-3)">Identity Sheet E</text>
-                <circle cx="110" cy="165" r="4" fill="var(--foreground)"/>
-                <line class="svg-smooth" x1="110" y1="165" x2="${vA[0]}" y2="${vA[1]}" stroke="var(--primary)" stroke-width="2.8" marker-end="url(#arr-blue)"/>
-                <text x="${vA[0]+6}" y="${vA[1]}" font-size="10.5" font-weight="700" fill="var(--primary)">v_A</text>
-                <line class="svg-smooth" x1="110" y1="165" x2="${vB[0]}" y2="${vB[1]}" stroke="var(--success)" stroke-width="2.8" marker-end="url(#arr-green)"/>
-                <text x="${vB[0]+6}" y="${vB[1]+4}" font-size="10.5" font-weight="700" fill="var(--success)">v_B</text>
-                <line class="svg-smooth" x1="110" y1="165" x2="${vC[0]}" y2="${vC[1]}" stroke="var(--chart-2)" stroke-width="2.5" marker-end="url(#arr-purp)"/>
-                <text x="${vC[0]+6}" y="${vC[1]-2}" font-size="10.5" font-weight="700" fill="var(--chart-2)">v_C</text>
-                <line class="svg-smooth" x1="110" y1="165" x2="${vD[0]}" y2="${vD[1]}" stroke="var(--warning)" stroke-width="2.8" marker-end="url(#arr-amber)"/>
-                <text x="${vD[0]+6}" y="${vD[1]}" font-size="10.5" font-weight="700" fill="var(--warning)">v_D</text>
-                <text x="115" y="28" font-size="10" font-weight="600" fill="var(--foreground)">${isAligned ? 'Shared Character: A, B, C, D all point together inside E (cos ≈ 0.78)' : 'Actions ≠ Words: A & B sit inside E, while Self-Report D points away (cos ≈ 0.18)'}</text>`;
+      // Causal attention arcs flowing left -> attnTarget inside the hooked layer
+      const tgtX = colXs[cfg.attnTarget];
+      let attnArcs = '';
+      for (let i = 0; i < cfg.attnTarget; i++) {
+        if (cfg.tokens[i].kind === 'future') continue;
+        const x1 = colXs[i];
+        const midX = (x1 + tgtX) / 2;
+        const lift = 14 + (cfg.attnTarget - i) * 3.2;
+        attnArcs += `<path d="M ${x1} 266 Q ${midX} ${266 - lift} ${tgtX} 266" fill="none" stroke="${cfg.color}" stroke-width="1.3" opacity="0.45"/>`;
       }
 
-      svg.innerHTML = defs + body;
+      // Vertical residual stream highways for each token column
+      let columnsSvg = '';
+      cfg.tokens.forEach((tk, idx) => {
+        const x = colXs[idx];
+        const isFuture = tk.kind === 'future';
+        const isHook = tk.kind === 'hook';
+        const isClause = tk.kind === 'clause';
+        const strokeCol = isHook ? cfg.color : (isClause ? 'var(--chart-2)' : 'var(--border)');
+        const strokeW = isHook ? 2.6 : 1.4;
+        const dash = isFuture ? 'stroke-dasharray="4 4" opacity="0.35"' : '';
+
+        // Residual stream line from Embed (y=360) up to W_U (y=68)
+        columnsSvg += `<line x1="${x}" y1="364" x2="${x}" y2="66" stroke="${strokeCol}" stroke-width="${strokeW}" ${dash}/>`;
+
+        // Small residual '+' nodes at Attention & MLP inside Layer L
+        if (!isFuture) {
+          columnsSvg += `
+            <circle cx="${x}" cy="266" r="4.5" fill="var(--card)" stroke="${strokeCol}" stroke-width="1.5"/>
+            <circle cx="${x}" cy="228" r="4.5" fill="var(--card)" stroke="${strokeCol}" stroke-width="1.5"/>`;
+        }
+
+        // Hooked vector block at Post-MLP residual stream h^(L, t) (y=184..216)
+        if (isHook) {
+          columnsSvg += `
+            <rect x="${x - 13}" y="176" width="26" height="40" rx="4" fill="var(--card)" stroke="${cfg.color}" stroke-width="2.2"/>
+            ${[0,1,2,3,4].map(ci => `<rect x="${x - 9}" y="${180 + ci * 6.5}" width="18" height="4.5" rx="1" fill="${cellColors[(idx + ci) % cellColors.length]}" opacity="0.85"/>`).join('')}
+            <circle cx="${x}" cy="176" r="3.5" fill="${cfg.color}"/>`;
+        }
+
+        // Bottom token pill
+        const pillFill = isHook ? `color-mix(in srgb, ${cfg.color} 16%, var(--card))` : (isFuture ? 'var(--card)' : 'var(--content)');
+        const pillStroke = isHook ? cfg.color : (isClause ? 'var(--chart-2)' : 'var(--border)');
+        const txtCol = isHook ? cfg.color : (isFuture ? 'var(--muted-foreground)' : 'var(--foreground)');
+        columnsSvg += `
+          <rect x="${x - 28}" y="384" width="56" height="24" rx="5" fill="${pillFill}" stroke="${pillStroke}" stroke-width="${isHook ? 1.8 : 1}" ${isFuture ? 'stroke-dasharray="3 3" opacity="0.55"' : ''}/>
+          <text x="${x}" y="399" text-anchor="middle" font-size="9.5" font-weight="${isHook ? 700 : 500}" fill="${txtCol}">${tk.t}</text>
+          ${isFuture ? `<text x="${x}" y="422" text-anchor="middle" font-size="8" fill="var(--muted-foreground)">not yet</text>` : ''}
+          ${isHook ? `<text x="${x}" y="422" text-anchor="middle" font-size="8.5" font-weight="700" fill="${cfg.color}">▲ HOOK</text>` : ''}`;
+      });
+
+      // Right-hand 3b1b Zoom-in Extraction Box (x=590..862)
+      const zoomCells = cellVals.map((val, i) => `
+        <rect x="610" y="${120 + i * 19}" width="44" height="15" rx="2.5" fill="${cellColors[i]}" opacity="0.22" stroke="${cellColors[i]}" stroke-width="1"/>
+        <text x="632" y="${131 + i * 19}" text-anchor="middle" font-size="8.5" font-family="monospace" fill="var(--foreground)">${val}</text>
+      `).join('');
+
+      const rowsBox = cfg.extractRows.map((r, i) => `
+        <rect x="670" y="${138 + i * 24}" width="174" height="19" rx="4" fill="var(--content)" stroke="var(--card-border)"/>
+        <text x="678" y="${151 + i * 24}" font-size="9" font-family="monospace" fill="var(--foreground)">${r}</text>
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="arch-arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+          <marker id="arch-arr-blue"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker>
+          <marker id="arch-arr-purp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)"/></marker>
+          <marker id="arch-arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"/></marker>
+          <marker id="arch-arr-cyan"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-3)"/></marker>
+        </defs>
+
+        <!-- Section Header Inside SVG -->
+        <text x="26" y="22" font-size="11" font-weight="700" fill="var(--foreground)">7B Transformer Architecture (32 Layers · Residual Stream d = 4,096)</text>
+        <text x="26" y="36" font-size="9.5" fill="var(--muted-foreground)">${cfg.hookNote}</text>
+
+        <!-- Top Band: Unembedding Matrix W_U -> Next-Token Probabilities -->
+        <rect x="26" y="48" width="522" height="32" rx="6" fill="var(--content)" stroke="var(--border)"/>
+        <text x="38" y="68" font-size="10" font-weight="700" fill="var(--foreground)">Final LayerNorm → Unembedding Matrix W_U → Logits</text>
+        <text x="536" y="68" text-anchor="end" font-size="9.5" font-family="monospace" fill="var(--primary)">${cfg.topPred}</text>
+
+        <!-- Late Layers Band -->
+        <rect x="26" y="96" width="522" height="36" rx="6" fill="var(--content)" stroke="var(--card-border)" opacity="0.8"/>
+        <text x="287" y="118" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">${lateLabel}</text>
+
+        <!-- ZOOMED-IN HOOKED LAYER L BLOCK -->
+        <rect x="22" y="146" width="530" height="146" rx="9" fill="color-mix(in srgb, ${cfg.color} 7%, var(--card))" stroke="${cfg.color}" stroke-width="1.8"/>
+        <text x="34" y="164" font-size="10.5" font-weight="700" fill="${cfg.color}">HOOKED LAYER ${L}  (model.model.layers[${L}])</text>
+        <text x="540" y="164" text-anchor="end" font-size="9" font-family="monospace" fill="var(--muted-foreground)">register_forward_hook → post-MLP h^(${L}, t)</text>
+
+        <!-- Sub-bands inside Layer L: Post-MLP tap strip, MLP block, Self-Attention block -->
+        <rect x="34" y="216" width="506" height="24" rx="4" fill="var(--card)" stroke="var(--card-border)"/>
+        <text x="42" y="232" font-size="9" font-weight="600" fill="var(--muted-foreground)">MLP Block (+ residual)</text>
+
+        <rect x="34" y="254" width="506" height="26" rx="4" fill="var(--card)" stroke="var(--card-border)"/>
+        <text x="42" y="271" font-size="9" font-weight="600" fill="var(--muted-foreground)">Causal Self-Attention (+ residual)</text>
+
+        <!-- Early Layers Band -->
+        <rect x="26" y="304" width="522" height="32" rx="6" fill="var(--content)" stroke="var(--card-border)" opacity="0.8"/>
+        <text x="287" y="324" text-anchor="middle" font-size="10" fill="var(--muted-foreground)">${earlyLabel}</text>
+
+        <!-- Token Embedding Strip -->
+        <rect x="26" y="348" width="522" height="22" rx="5" fill="var(--content)" stroke="var(--border)"/>
+        <text x="287" y="363" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted-foreground)">Token Embeddings W_E  (text tokens → 4,096-D vectors)</text>
+
+        <!-- Attention Arcs + Residual Columns + Hooked Vector Blocks + Bottom Tokens -->
+        ${attnArcs}
+        ${columnsSvg}
+
+        <!-- Glowing Wire from Hooked Post-MLP Vector -> Right Extraction Zoom-In Panel -->
+        <path d="M ${lastHookX + 13} 196 C 566 196, 566 196, 592 196" fill="none" stroke="${cfg.color}" stroke-width="2.6" marker-end="url(#${cfg.markerId})"/>
+
+        <!-- Dashed Logit-Lens Wire from Extracted Direction up to W_U -->
+        <path d="M 728 380 L 728 408 L 570 408 L 570 64 L 552 64" fill="none" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="645" y="423" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">Optional W_U · v^(${L}) vocabulary projection</text>
+
+        <!-- RIGHT PANEL: 3b1b Vector Extraction Zoom-In -->
+        <rect x="596" y="48" width="264" height="340" rx="10" fill="var(--content)" stroke="${cfg.color}" stroke-width="1.6"/>
+        <text x="610" y="70" font-size="10.5" font-weight="700" fill="${cfg.color}">${cfg.extractTitle}</text>
+        <text x="610" y="85" font-size="9" font-family="monospace" fill="var(--muted-foreground)">${cfg.extractSub}</text>
+
+        <!-- 3b1b Colored Vector Column -->
+        <text x="632" y="112" text-anchor="middle" font-size="9" font-weight="600" fill="var(--foreground)">h^(${L})</text>
+        ${zoomCells}
+        <text x="632" y="286" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">4,096 floats</text>
+
+        <!-- Collected Rows & Formula -->
+        <text x="670" y="130" font-size="9" font-weight="600" fill="var(--muted-foreground)">Across dataset examples:</text>
+        ${rowsBox}
+
+        <!-- Arrow Down to Formula -->
+        <line x1="756" y1="218" x2="756" y2="244" stroke="${cfg.color}" stroke-width="2" marker-end="url(#${cfg.markerId})"/>
+        <rect x="670" y="250" width="174" height="34" rx="6" fill="var(--card)" stroke="var(--border)"/>
+        <text x="757" y="264" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">Extract direction:</text>
+        <text x="757" y="277" text-anchor="middle" font-size="9.5" font-family="monospace" font-weight="700" fill="var(--foreground)">${cfg.extractOp}</text>
+
+        <!-- Output Unit Direction Box -->
+        <line x1="756" y1="286" x2="756" y2="312" stroke="${cfg.color}" stroke-width="2" marker-end="url(#${cfg.markerId})"/>
+        <rect x="612" y="318" width="232" height="54" rx="7" fill="color-mix(in srgb, ${cfg.color} 14%, var(--card))" stroke="${cfg.color}" stroke-width="1.8"/>
+        <text x="728" y="339" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="700" fill="${cfg.color}">${cfg.extractOut}</text>
+        <text x="728" y="357" text-anchor="middle" font-size="8.8" fill="var(--muted-foreground)">Same ℝ^4096 space across Modes A–E!</text>
+      `;
+
+      document.getElementById('exp2-arch-explain').innerHTML = cfg.cards.map(c => `
+        <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">${c.h}</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${c.b}</p>
+        </div>
+      `).join('');
     }
 
-    document.querySelectorAll('#exp2-anim-tabs button').forEach((btn, idx) => btn.addEventListener('click', () => {
-      if (exp2Timer) { clearInterval(exp2Timer); exp2Timer = null; document.getElementById('exp2-anim-play').textContent = '▶ Play Animation'; }
-      exp2StepIdx = idx;
-      renderExp2Anim();
+    document.querySelectorAll('#exp2-arch-tabs button').forEach(btn => btn.addEventListener('click', () => {
+      archMode = btn.dataset.mode;
+      renderArchDiagram();
     }));
-    document.getElementById('exp2-anim-next').addEventListener('click', () => {
-      exp2StepIdx = (exp2StepIdx + 1) % exp2AnimSteps.length;
-      renderExp2Anim();
+    document.getElementById('arch-layer-slider').addEventListener('input', e => {
+      archLayer = parseInt(e.target.value, 10);
+      renderArchDiagram();
     });
-    document.getElementById('exp2-anim-play').addEventListener('click', () => {
-      const btn = document.getElementById('exp2-anim-play');
-      if (exp2Timer) {
-        clearInterval(exp2Timer); exp2Timer = null;
-        btn.textContent = '▶ Play Animation';
-      } else {
-        btn.textContent = '⏸ Pause';
-        exp2Timer = setInterval(() => {
-          exp2StepIdx = (exp2StepIdx + 1) % exp2AnimSteps.length;
-          renderExp2Anim();
-        }, 2800);
-      }
-    });
-    document.querySelectorAll('#exp2-anim-compare-toggle button').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('#exp2-anim-compare-toggle button').forEach(b => b.setAttribute('aria-selected', 'false'));
-      btn.setAttribute('aria-selected', 'true');
-      exp2CmpMode = btn.dataset.cmp;
-      renderExp2Anim();
-    }));
-    renderExp2Anim();
+    renderArchDiagram();
 
     // =========================================================================
     // 9. TAB 6 INTERACTIVE 2-NEURON HAUFE TRANSFORM ANIMATION
