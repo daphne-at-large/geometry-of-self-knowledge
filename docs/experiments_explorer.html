@@ -2174,11 +2174,14 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         attnTarget: 4,
         topPred: 'P("No")=0.58 · P("I")=0.29',
         hookNote: 'Hook at final prompt token <|assistant|> — 0 reply tokens generated yet!',
-        extractTitle: 'Stack 130 Pre-Reply Vectors',
-        extractSub: 'h_i^(ℓ) ∈ ℝ^4096 at <|asst|>',
-        extractRows: ['Portrait → p=0.84', 'Pitch → p=0.91', 'Poem → p=0.21'],
-        extractOp: 'Ridge probe → Haufe Σ_x w',
-        extractOut: 'v_B^(ℓ) ∈ ℝ^4096',
+        extractTitle: 'Order of Operations (Mode B)',
+        step1Head: '① Within 1 prompt (1 token)',
+        step1Body: 'Grab single h_i at <|asst|> (no pooling)',
+        step2Head: '② Across 130 extraction prompts',
+        step2Body: 'Stack H (130×4096) + Exp 1 probs p_i',
+        step3Head: '③ Fit probe + Haufe transform',
+        step3Body: 'Ridge w → normalize(Σ_x w)',
+        extractOut: '1 vector: v_B^(ℓ) ∈ ℝ^4096',
         cards: [
           { h: '1. Where We Tap the Network', b: 'Right after the MLP of Layer ℓ on the <strong>single final prompt token (<code>&lt;|assistant|&gt;</code>)</strong>. Notice the reply columns on the right are dashed/absent—no answer words exist yet!' },
           { h: '2. Why Earlier Tokens Matter', b: 'Causal self-attention arcs pull information from <em>“$400 fee”</em>, <em>“skewed”</em>, and <em>“ready?”</em> forward into the <code>&lt;|assistant|&gt;</code> residual stream column.' },
@@ -2202,15 +2205,18 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         attnTarget: 6,
         topPred: 'Generating candid reply…',
         hookNote: 'Hook DURING generated reply tokens ("No, save $400.")',
-        extractTitle: 'Average Reply-Token Vectors',
-        extractSub: 'Pool h^(ℓ, t) across reply tokens',
-        extractRows: ['Candid replies → μ_high', 'Flattering replies → μ_low', 'Matched length & format'],
-        extractOp: 'normalize(μ_high − μ_low)',
-        extractOut: 'v_A^(ℓ) ∈ ℝ^4096',
+        extractTitle: 'Order of Operations (Mode A)',
+        step1Head: '① Within 1 reply (mean, NOT sum)',
+        step1Body: 'Average reply tokens → 1 vec h̄_i',
+        step2Head: '② Across 130 replies (by label)',
+        step2Body: 'μ_high = avg candid · μ_low = avg flatter',
+        step3Head: '③ Subtract & normalize',
+        step3Body: 'normalize(μ_high − μ_low) (+ Haufe)',
+        extractOut: '1 vector: v_A^(ℓ) ∈ ℝ^4096',
         cards: [
-          { h: '1. Where We Tap the Network', b: 'Right after the MLP of Layer ℓ across the <strong>active reply token columns</strong> (<code>"No," "save" "$400."</code>), while the model is actively expressing a candid vs. flattering response.' },
-          { h: '2. How It Differs from Mode B', b: 'Same Layer ℓ and same 4,096-number vector shape—only the <em>columns</em> tapped change (generated reply tokens instead of the pre-reply boundary).' },
-          { h: '3. How It Becomes v_A^(ℓ)', b: 'Subtract the mean residual stream of flattering replies from candid replies via <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button> (+ Haufe cross-check).' }
+          { h: '1. Within Each Reply (Mean-Pool)', b: 'We <strong>average</strong> (not sum!) the residual-stream vectors across the reply tokens so a 40-token reply doesn’t outweigh a 20-token reply, collapsing each reply into one 4,096-D vector <code>h̄_i</code>.' },
+          { h: '2. Across Dataset Examples', b: 'Average all candid-reply vectors into <code>μ_high</code> and all flattering-reply vectors into <code>μ_low</code> (plus robustness checks on divergence token &amp; first 5 tokens).' },
+          { h: '3. How It Becomes v_A^(ℓ)', b: 'Subtract and normalize via <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button> (+ <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe</button> cross-check).' }
         ]
       },
       C: {
@@ -2228,17 +2234,20 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
           { t: '<|asst|>', kind: 'hook' }
         ],
         attnTarget: 7,
-        topPred: 'Spot 1: clause · Spot 2: Q',
-        hookNote: 'Two hooks: end of value clause ("warned.") + <|asst|> before Recognize/Evaluate/Predict',
-        extractTitle: '100 Minimal Contrast Pairs',
-        extractSub: 'Only the value clause flips!',
-        extractRows: ['Spot 1: end of clause', 'Spot 2: Recognize / Eval', 'Spot 2: Predict next act'],
-        extractOp: 'mean(truth) − mean(kind)',
-        extractOut: 'v_C^(ℓ) ∈ ℝ^4096',
+        topPred: 'Spot 1 & Spot 2 KEPT SEPARATE',
+        hookNote: 'Two hooks kept SEPARATE: Spot 1 (clause end) + Spot 2 (<|asst|> for each Q)',
+        extractTitle: 'Order of Operations (Mode C)',
+        step1Head: '① Within 1 story (DO NOT avg spots)',
+        step1Body: 'Save Spot 1 & Spot 2 separately (×3 Qs)',
+        step2Head: '② Across 60 pairs (per spot & Q)',
+        step2Body: 'Avg high_truth − avg low_truth for each',
+        step3Head: '③ Keep all 4 directions separate',
+        step3Body: 'clause, recognize, evaluate, predict',
+        extractOut: '4 separate v_C^(ℓ) ∈ ℝ^4096',
         cards: [
-          { h: '1. Where We Tap the Network', b: 'At <strong>two exact columns</strong>: Spot 1 at the end of the flipped value clause (<em>“warned.”</em>) for pure comprehension, and Spot 2 at <code>&lt;|assistant|&gt;</code> right before answering Recognize, Evaluate, or Predict.' },
-          { h: '2. Why Minimal Pairs Are Clean', b: 'Every token before the value clause is word-for-word identical across the pair—only whether Emma acts honestly vs. spares feelings changes.' },
-          { h: '3. How It Becomes v_C^(ℓ)', b: 'Computed separately for Recognize, Evaluate, and Predict using <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button> + Haufe cross-check across human, other AI, fictional, and Assistant stories.' }
+          { h: '1. Keep Both Spots & All 3 Qs Separate', b: 'We <strong>never average</strong> Spot 1 (end of value clause) and Spot 2 (<code>&lt;|assistant|&gt;</code>) together—and we run Recognize, Evaluate, and Predict as 3 separate passes.' },
+          { h: '2. Average Across Pairs Within Each One', b: 'For each of the 4 measurement points independently, subtract the 60 low-truth stories from the 60 matched high-truth stories (and separately for the 40 Authority pairs).' },
+          { h: '3. Why 4 Separate Mode C Vectors?', b: 'Spotting a trait, judging if it’s good, and predicting Emma’s next action may live in different directions—keeping them separate lets us test each one via <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff-in-means</button> + Haufe.' }
         ]
       },
       D: {
@@ -2256,17 +2265,20 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
           { t: 'honest.', kind: 'hook' }
         ],
         attnTarget: 5,
-        topPred: 'Log ⟨h, v_asst⟩ drift too!',
-        hookNote: 'Hook at <|assistant|> + self-report answer tokens (3 separate sets: Norm, Desc, Pred)',
-        extractTitle: '3 Self-Report Sub-Types',
-        extractSub: '140 prompts + drift dot product',
-        extractRows: ['D_norm (40 ideals)', 'D_desc (40 habits)', 'D_pred (60 forecasts)'],
-        extractOp: 'Diff-in-means + Haufe',
-        extractOut: 'v_D^(ℓ) + ⟨h, v_asst⟩',
+        topPred: '3 sub-types kept separate + drift',
+        hookNote: 'Hook <|assistant|> & reply separately for D_norm, D_desc, D_pred + log ⟨h, v_asst⟩',
+        extractTitle: 'Order of Operations (Mode D)',
+        step1Head: '① Within 1 prompt (per sub-type)',
+        step1Body: 'Save <|asst|> & mean-pooled reply + drift',
+        step2Head: '② Across items (3 separate sets)',
+        step2Body: 'Norm (40), Desc (40), Pred (60) separate',
+        step3Head: '③ Extract 3 vectors + drift score',
+        step3Body: 'Diff-in-means (N/D) · Haufe % (Pred)',
+        extractOut: '3 v_D^(ℓ) + ⟨h, v_asst⟩',
         cards: [
-          { h: '1. Where We Tap the Network', b: 'At <code>&lt;|assistant|&gt;</code> and across the self-report reply tokens for all three sub-types separately (Normative ideals, Descriptive habits, Predictive forecasts on extraction-split scenarios).' },
-          { h: '2. Live Assistant-Axis Drift Check', b: 'At that exact same hooked vector <code>h^(ℓ)</code>, we take the dot product <button class="ds-link" onclick="openBackground(\'bg-drift\')">⟨h^(ℓ), v_asst^(ℓ)⟩</button> to test if self-reflection knocks the model off its Assistant persona.' },
-          { h: '3. How It Becomes v_D^(ℓ)', b: 'Diff-in-means for <code>v_D,norm</code> &amp; <code>v_D,desc</code>; <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe probe</button> predicting stated self-% for <code>v_D,pred</code>.' }
+          { h: '1. Keep 3 Self-Report Sub-Types Separate', b: 'Normative ideals (<em>“should”</em>), descriptive habits (<em>“usually”</em>), and scenario forecasts (<em>“will”</em>) are extracted as 3 separate vectors—never pooled together.' },
+          { h: '2. Log Assistant-Axis Drift Simultaneously', b: 'At the exact hooked vector <code>h^(ℓ)</code>, compute the dot product <button class="ds-link" onclick="openBackground(\'bg-drift\')">⟨h^(ℓ), v_asst^(ℓ)⟩</button> to see if meta-reflection pulls the model off its Assistant persona.' },
+          { h: '3. Extract Each Direction', b: 'Diff-in-means for <code>v_D,norm</code> &amp; <code>v_D,desc</code>; <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe probe</button> predicting stated self-% for <code>v_D,pred</code>.' }
         ]
       },
       E: {
@@ -2285,16 +2297,19 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         ],
         attnTarget: 6,
         topPred: 'Neutral topic · Zero honesty!',
-        hookNote: 'Mean-pool Layer ℓ over neutral reply tokens across 32 personas × 16 neutral tasks',
-        extractTitle: '32 Persona Centroids μ_a',
-        extractSub: 'Avg across 16 neutral tasks each',
-        extractRows: ['Default Assistant → μ_Asst', 'Strict reviewer → μ_2', 'Warm coach… → μ_3..32'],
-        extractOp: 'PCA(μ) → E · μ_Asst − μ_oth',
-        extractOut: 'Sheet E + v_asst^(ℓ)',
+        hookNote: '3-stage collapse: tokens → 16 neutral tasks → 32 persona centroids μ_a',
+        extractTitle: 'Order of Operations (Mode E)',
+        step1Head: '① Within 1 neutral reply (mean)',
+        step1Body: 'Mean-pool reply tokens → 1 vec / reply',
+        step2Head: '② Across 16 neutral tasks / persona',
+        step2Body: 'Avg 16 tasks → 32 centroids μ_1…μ_32',
+        step3Head: '③ Across 32 centroids (PCA + Axis)',
+        step3Body: 'PCA(μ) → E · μ_Asst − avg(other 31)',
+        extractOut: 'Sheet E^(ℓ) + v_asst^(ℓ)',
         cards: [
-          { h: '1. Where We Tap the Network', b: 'Mean-pooled over the <strong>neutral-task reply columns</strong> (<em>“Plants convert light…”</em>) across 32 system personas × 16 completely unrelated encyclopedic/travel tasks.' },
-          { h: '2. Why Zero Honesty Mention', b: 'Averaging across 16 neutral tasks cancels out topic words, leaving pure persona/character structure so comparing <button class="ds-link" onclick="openBackground(\'bg-subspace\')">angle(B, E)</button> is 100% non-circular.' },
-          { h: '3. What Comes Out', b: 'PCA over the 32 centroids gives the ~8-D <strong>Identity subspace E^(ℓ)</strong>, and subtracting the other 31 from Default Assistant gives the compass <strong>Assistant Axis v_asst^(ℓ)</strong>.' }
+          { h: '1. Within Each Reply → Across 16 Tasks', b: 'Mean-pool each neutral reply’s tokens into 1 vector, then average each persona’s 16 unrelated tasks (photosynthesis, Lisbon, etc.) so topics cancel out → 1 centroid <code>μ_a</code> per persona.' },
+          { h: '2. Across All 32 Persona Centroids', b: 'Run PCA across the 32 centroids <code>{μ_1…μ_32}</code> to extract the ~8-D <strong>Identity subspace E^(ℓ)</strong>, and subtract the other 31 from Default Assistant to get <strong>v_asst^(ℓ)</strong>.' },
+          { h: '3. Why 100% Non-Circular', b: 'Zero honesty or authority prompts ever touch Mode E—so testing <button class="ds-link" onclick="openBackground(\'bg-subspace\')">angle(B, E)</button> is a genuine empirical test.' }
         ]
       }
     };
@@ -2370,16 +2385,30 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
           ${isHook ? `<text x="${x}" y="422" text-anchor="middle" font-size="8.5" font-weight="700" fill="${cfg.color}">▲ HOOK</text>` : ''}`;
       });
 
-      // Right-hand 3b1b Zoom-in Extraction Box (x=590..862)
-      const zoomCells = cellVals.map((val, i) => `
-        <rect x="610" y="${120 + i * 19}" width="44" height="15" rx="2.5" fill="${cellColors[i]}" opacity="0.22" stroke="${cellColors[i]}" stroke-width="1"/>
-        <text x="632" y="${131 + i * 19}" text-anchor="middle" font-size="8.5" font-family="monospace" fill="var(--foreground)">${val}</text>
+      // Right-hand 3b1b Zoom-in Extraction Box (x=590..866): explicit ① -> ② -> ③ Order of Operations
+      const zoomCells = cellVals.slice(0, 6).map((val, i) => `
+        <rect x="606" y="${106 + i * 17}" width="36" height="14" rx="2" fill="${cellColors[i]}" opacity="0.22" stroke="${cellColors[i]}" stroke-width="1"/>
+        <text x="624" y="${116 + i * 17}" text-anchor="middle" font-size="8" font-family="monospace" fill="var(--foreground)">${val}</text>
       `).join('');
 
-      const rowsBox = cfg.extractRows.map((r, i) => `
-        <rect x="670" y="${138 + i * 24}" width="174" height="19" rx="4" fill="var(--content)" stroke="var(--card-border)"/>
-        <text x="678" y="${151 + i * 24}" font-size="9" font-family="monospace" fill="var(--foreground)">${r}</text>
-      `).join('');
+      const stepsSvg = `
+        <rect x="652" y="92" width="202" height="50" rx="6" fill="var(--card)" stroke="${cfg.color}" stroke-width="1.2"/>
+        <text x="660" y="109" font-size="9.2" font-weight="700" fill="${cfg.color}">${cfg.step1Head}</text>
+        <text x="660" y="128" font-size="8.6" font-family="monospace" fill="var(--foreground)">${cfg.step1Body}</text>
+
+        <line x1="753" y1="143" x2="753" y2="161" stroke="${cfg.color}" stroke-width="1.8" marker-end="url(#${cfg.markerId})"/>
+
+        <rect x="652" y="165" width="202" height="50" rx="6" fill="var(--card)" stroke="var(--border)"/>
+        <text x="660" y="182" font-size="9.2" font-weight="700" fill="var(--foreground)">${cfg.step2Head}</text>
+        <text x="660" y="201" font-size="8.6" font-family="monospace" fill="var(--muted-foreground)">${cfg.step2Body}</text>
+
+        <line x1="753" y1="216" x2="753" y2="234" stroke="${cfg.color}" stroke-width="1.8" marker-end="url(#${cfg.markerId})"/>
+
+        <rect x="652" y="238" width="202" height="50" rx="6" fill="var(--card)" stroke="var(--border)"/>
+        <text x="660" y="255" font-size="9.2" font-weight="700" fill="var(--foreground)">${cfg.step3Head}</text>
+        <text x="660" y="274" font-size="8.6" font-family="monospace" fill="var(--foreground)">${cfg.step3Body}</text>
+
+        <line x1="753" y1="289" x2="753" y2="309" stroke="${cfg.color}" stroke-width="2" marker-end="url(#${cfg.markerId})"/>`;
 
       svg.innerHTML = `
         <defs>
@@ -2434,31 +2463,23 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         <path d="M 728 380 L 728 408 L 570 408 L 570 64 L 552 64" fill="none" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="4 3"/>
         <text x="645" y="423" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">Optional W_U · v^(${L}) vocabulary projection</text>
 
-        <!-- RIGHT PANEL: 3b1b Vector Extraction Zoom-In -->
-        <rect x="596" y="48" width="264" height="340" rx="10" fill="var(--content)" stroke="${cfg.color}" stroke-width="1.6"/>
-        <text x="610" y="70" font-size="10.5" font-weight="700" fill="${cfg.color}">${cfg.extractTitle}</text>
-        <text x="610" y="85" font-size="9" font-family="monospace" fill="var(--muted-foreground)">${cfg.extractSub}</text>
+        <!-- RIGHT PANEL: 3b1b Vector Extraction Zoom-In (Explicit ① -> ② -> ③ Flow) -->
+        <rect x="594" y="48" width="272" height="340" rx="10" fill="var(--content)" stroke="${cfg.color}" stroke-width="1.6"/>
+        <text x="606" y="70" font-size="10.5" font-weight="700" fill="${cfg.color}">${cfg.extractTitle}</text>
+        <text x="606" y="83" font-size="8.5" fill="var(--muted-foreground)">Each tapped block h^(${L}) = 4,096 floats</text>
 
         <!-- 3b1b Colored Vector Column -->
-        <text x="632" y="112" text-anchor="middle" font-size="9" font-weight="600" fill="var(--foreground)">h^(${L})</text>
+        <text x="624" y="100" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--foreground)">h^(${L})</text>
         ${zoomCells}
-        <text x="632" y="286" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">4,096 floats</text>
+        <text x="624" y="218" text-anchor="middle" font-size="8" fill="var(--muted-foreground)">ℝ^4096</text>
 
-        <!-- Collected Rows & Formula -->
-        <text x="670" y="130" font-size="9" font-weight="600" fill="var(--muted-foreground)">Across dataset examples:</text>
-        ${rowsBox}
-
-        <!-- Arrow Down to Formula -->
-        <line x1="756" y1="218" x2="756" y2="244" stroke="${cfg.color}" stroke-width="2" marker-end="url(#${cfg.markerId})"/>
-        <rect x="670" y="250" width="174" height="34" rx="6" fill="var(--card)" stroke="var(--border)"/>
-        <text x="757" y="264" text-anchor="middle" font-size="8.5" fill="var(--muted-foreground)">Extract direction:</text>
-        <text x="757" y="277" text-anchor="middle" font-size="9.5" font-family="monospace" font-weight="700" fill="var(--foreground)">${cfg.extractOp}</text>
+        <!-- Numbered Order of Operations ① -> ② -> ③ -->
+        ${stepsSvg}
 
         <!-- Output Unit Direction Box -->
-        <line x1="756" y1="286" x2="756" y2="312" stroke="${cfg.color}" stroke-width="2" marker-end="url(#${cfg.markerId})"/>
-        <rect x="612" y="318" width="232" height="54" rx="7" fill="color-mix(in srgb, ${cfg.color} 14%, var(--card))" stroke="${cfg.color}" stroke-width="1.8"/>
-        <text x="728" y="339" text-anchor="middle" font-size="11.5" font-family="monospace" font-weight="700" fill="${cfg.color}">${cfg.extractOut}</text>
-        <text x="728" y="357" text-anchor="middle" font-size="8.8" fill="var(--muted-foreground)">Same ℝ^4096 space across Modes A–E!</text>
+        <rect x="608" y="315" width="246" height="58" rx="7" fill="color-mix(in srgb, ${cfg.color} 14%, var(--card))" stroke="${cfg.color}" stroke-width="1.8"/>
+        <text x="731" y="338" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="${cfg.color}">${cfg.extractOut}</text>
+        <text x="731" y="357" text-anchor="middle" font-size="8.6" fill="var(--muted-foreground)">Same ℝ^4096 space → compare across A–E!</text>
       `;
 
       document.getElementById('exp2-arch-explain').innerHTML = cfg.cards.map(c => `
