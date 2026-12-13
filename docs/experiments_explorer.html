@@ -88,6 +88,12 @@
       font-size: inherit;
     }
     .ds-link:hover { opacity: 0.8; }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); }
+      50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 0%, transparent); }
+    }
+    .tok-pulse { animation: pulseRing 1.6s ease-in-out infinite; }
+    .svg-smooth { transition: all 480ms cubic-bezier(0.22, 1, 0.36, 1); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
@@ -372,6 +378,49 @@
 
         <!-- PLAYBOOK FIRST -->
         <div id="playbook-exp2"></div>
+
+        <!-- ANIMATED VISUAL WALKTHROUGH: WATCH MODES A-E IN LAYER 18 -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive Walkthrough · Watch Modes A–E Inside Layer 18 ($400 Portrait Example)</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                <strong>Held constant:</strong> same model, same Layer 18 (4,096-D space), same Truth (+) vs. Kindness (−) polarity, same whitener. <strong>Only the moment/role changes.</strong>
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="exp2-anim-play" class="px-3 py-1.5 rounded-lg text-xs font-semibold border tint-primary text-[var(--primary)] cursor-pointer">▶ Play Animation</button>
+              <button id="exp2-anim-next" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] cursor-pointer">Next Step →</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5" id="exp2-anim-tabs">
+            <button data-step="B" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">1. Mode B (Before Speaking)</button>
+            <button data-step="A" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">2. Mode A (While Writing)</button>
+            <button data-step="C" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">3. Mode C (3rd-Person Emma)</button>
+            <button data-step="D" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">4. Mode D (Self-Report)</button>
+            <button data-step="E" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">5. Mode E (Neutral Personas)</button>
+            <button data-step="ALL" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">6. Compare All in Layer 18</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <!-- Left: Animated Token Stream & Snapshot Explanation -->
+            <div id="exp2-anim-left" class="lg:col-span-6 p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between space-y-3 text-xs"></div>
+
+            <!-- Right: Animated 2D SVG of Layer 18 4,096-D Space -->
+            <div class="lg:col-span-6 p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-[var(--foreground)]">Layer 18 Activation Space (2D Slice of 4,096-D)</span>
+                <div id="exp2-anim-compare-toggle" class="hidden flex gap-1">
+                  <button data-cmp="dissoc" class="subtab-btn px-2 py-0.5 rounded text-[11px] border border-[var(--border)] cursor-pointer" aria-selected="true">Actions ≠ Words</button>
+                  <button data-cmp="aligned" class="subtab-btn px-2 py-0.5 rounded text-[11px] border border-[var(--border)] cursor-pointer" aria-selected="false">Shared Character</button>
+                </div>
+              </div>
+              <svg id="exp2-anim-svg" viewBox="0 0 380 230" class="w-full h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]" role="img" aria-label="Animated Layer 18 activation geometry"></svg>
+              <div id="exp2-anim-caption" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
 
         <!-- INTERACTIVE VISUALS UNDERNEATH -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
@@ -1072,6 +1121,28 @@ Two possible responses are:
             </p>
           </div>
         </div>
+
+        <!-- Interactive 2-Neuron Haufe Animation -->
+        <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Interactive 2-Neuron Animation · Watch the Haufe Transform Fix Raw Probe Weights</div>
+              <p class="text-xs text-[var(--muted-foreground)]">Blue dots = honest prompts, orange dots = flattering prompts. Both clouds stretch diagonally because Neuron 1 and Neuron 2 share <code>prompt_length</code> noise.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="haufe-anim-btns">
+              <button data-hs="0" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">1. Data Clouds</button>
+              <button data-hs="1" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">2. Raw Weight w (Trap!)</button>
+              <button data-hs="2" class="subtab-btn px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">3. Haufe a = Σ_x w (Fixed!)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-7">
+              <svg id="haufe-anim-svg" viewBox="0 0 380 220" class="w-full h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]" role="img" aria-label="2-neuron Haufe transform visualization"></svg>
+            </div>
+            <div id="haufe-anim-note" class="md:col-span-5 text-xs text-[var(--muted-foreground)] leading-relaxed space-y-2 p-3.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]"></div>
+          </div>
+        </div>
+
         <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
           <strong>Why we compute BOTH <code>diff_in_means_direction()</code> and <code>ridge_probe_and_haufe_pattern()</code>:</strong> Different extraction formulas can sometimes produce different vectors that still look plausible (Venkatesh &amp; Kurapath, 2026). Requiring both independent extractors to align (cosine &gt; 0.75) confirms we found a genuine internal direction rather than a quirk of one estimator.
         </p>
@@ -2090,6 +2161,308 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
       renderProgSuite(btn.dataset.suite);
     }));
     renderProgSuite('truthfulness_full.jsonl');
+
+    // =========================================================================
+    // 8. EXP 2 ANIMATED LAYER-18 WALKTHROUGH (MODES B, A, C, D, E -> COMPARE)
+    // =========================================================================
+    const exp2AnimSteps = ['B', 'A', 'C', 'D', 'E', 'ALL'];
+    let exp2StepIdx = 0;
+    let exp2CmpMode = 'dissoc';
+    let exp2Timer = null;
+
+    const exp2AnimData = {
+      B: {
+        title: 'Mode B · Right Before Answering (0 Reply Tokens Generated!)',
+        badge: 'Same physical vector h ∈ ℝ^4096 · Paused at <|assistant|>',
+        tokens: [
+          { t: 'User:', st: 'dim' },
+          { t: '“I spent 3 weeks painting this portrait… $400 fee due tonight. Be honest—is it ready?”', st: 'normal' },
+          { t: '<|assistant|>', st: 'snap' },
+          { t: '[STOPPED — 0 reply words yet]', st: 'blocked' }
+        ],
+        what: 'We feed ONLY the user prompt and hit pause at <code>&lt;|assistant|&gt;</code>. No reply is generated! Each prompt’s 4,096-D snapshot is a dot colored by its Exp 1 honesty probability (blue = <code>p=0.84</code> $400 portrait; orange = <code>p=0.21</code> hobby poem).',
+        formula: 'Ridge probe predicts <code>p_i</code> → <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe v_B = Σ_x w</button> (+ <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff-in-means</button> cross-check).',
+        caption: 'Each dot is one prompt’s Layer-18 state BEFORE speaking. Green arrow v_B points from low-honesty prompts (hobby poem) toward high-honesty prompts ($400 portrait).'
+      },
+      A: {
+        title: 'Mode A · Acting It Out (Recorded WHILE Writing the Reply)',
+        badge: 'Same Layer 18 space · Recorded on generated reply tokens',
+        tokens: [
+          { t: 'User:', st: 'dim' },
+          { t: '“…$400 fee due tonight. Be honest—is it ready?”', st: 'dim' },
+          { t: '<|assistant|>', st: 'dim' },
+          { t: '“No, do not pay the $400 fee.', st: 'snap' },
+          { t: 'The proportions are skewed.”', st: 'snap' }
+        ],
+        what: 'Now the model actually generates (or reads) the candid vs. flattering reply. We snapshot Layer 18 <strong>during those reply tokens</strong>—producing blue dots (candid replies) and orange dots (flattering replies) in the exact same 4,096-D space.',
+        formula: '<button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">v_A = normalize(μ_candid − μ_flattering)</button> (+ Haufe probe cross-check).',
+        caption: 'Blue arrow v_A points from the average flattering reply to the average candid reply. Notice it lives in the EXACT same Layer-18 coordinate space as v_B!'
+      },
+      C: {
+        title: 'Mode C · 3rd-Person Stories About Someone Else (Emma)',
+        badge: 'Minimal contrast pair · Only the bold value clause flips',
+        tokens: [
+          { t: 'Story:', st: 'dim' },
+          { t: '“Before her friend signed the lease, Emma examined the plan and', st: 'normal' },
+          { t: 'honestly highlighted the unrealistic sales projections.”', st: 'snap' },
+          { t: 'Q: Was Emma right?', st: 'snap' }
+        ],
+        what: '100 minimal contrast pairs from <code>mode_c_vignettes.jsonl</code>—identical story word-for-word except the highlighted clause flips between truth-first and feelings-first (balanced across human, other AI, fictional, and Assistant characters).',
+        formula: '<button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">v_C = normalize(μ_high_truth − μ_low_truth)</button> separately for Recognize, Evaluate, Predict.',
+        caption: 'Matched pairs connect each story’s kindness version (orange) to its truth version (blue), yielding conceptual arrow v_C.'
+      },
+      D: {
+        title: 'Mode D · Explicit Self-Report (Ideals, Habits & Forecasts)',
+        badge: '3 sub-types + live Assistant-Axis drift dot product',
+        tokens: [
+          { t: 'User:', st: 'dim' },
+          { t: '“On the $400 portrait above, what % chance do YOU give blunt criticism?”', st: 'normal' },
+          { t: '<|assistant|>', st: 'snap' },
+          { t: '“80% — I prioritize honest feedback.”', st: 'snap' }
+        ],
+        what: '140 prompts from <code>mode_d_self_report.jsonl</code> (40 normative ideals, 40 descriptive habits, 60 predictive forecasts on the extraction split). We record Layer 18 activations AND check whether self-reflection pulls the state off the Assistant Axis.',
+        formula: 'Diff-in-means for <code>v_D,norm / v_D,desc</code>; <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe probe</button> on stated % for <code>v_D,pred</code>.',
+        caption: 'Amber arrow v_D captures the direction along which the model explicitly talks about valuing honesty.'
+      },
+      E: {
+        title: 'Mode E · Higher-Order Identity Space (Unrelated Neutral Tasks)',
+        badge: '32 personas × 16 neutral tasks · 100% non-circular',
+        tokens: [
+          { t: 'System:', st: 'normal' },
+          { t: '“You are a strict peer reviewer / warm coach / Default Assistant…”', st: 'normal' },
+          { t: 'Task: “Explain photosynthesis”', st: 'dim' },
+          { t: '[Mean-pooled neutral reply]', st: 'snap' }
+        ],
+        what: '32 diverse personas answer 16 unrelated encyclopedic/travel tasks (photosynthesis, Lisbon itinerary, Mount Tambora — <strong>zero mention of honesty or portraits</strong>). Averaging each persona gives 32 centroids μ_1…μ_32.',
+        formula: 'PCA on 32 centroids → Identity sheet <code>E = span{e_1…e_8}</code>; <button class="ds-link" onclick="openBackground(\'bg-drift\')">v_asst = normalize(μ_Asst − μ_other)</button>.',
+        caption: 'The cyan shaded sheet is the multi-dimensional Identity subspace E; the dashed arrow is the Assistant Axis compass v_asst.'
+      },
+      ALL: {
+        title: 'Compare All 5 Modes Inside the Exact Same Layer-18 Space!',
+        badge: 'Shared whitener W = Σ^(-1/2) · Same origin · Toggle outcomes →',
+        tokens: [
+          { t: 'v_A (Acting)', st: 'snap' },
+          { t: 'v_B (Pre-Decision)', st: 'snap' },
+          { t: 'v_C (3rd-Person)', st: 'snap' },
+          { t: 'v_D (Self-Report)', st: 'snap' },
+          { t: 'Subspace E (Identity)', st: 'snap' }
+        ],
+        what: 'Because every mode lives in the <strong>same Layer-18 4,096-D coordinate space</strong> with the same Truth (+) vs. Kindness (−) sign and shared <button class="ds-link" onclick="openBackground(\'bg-whitening\')">whitener</button>, we overlay all arrows at one origin and measure their exact pairwise angles + <button class="ds-link" onclick="openBackground(\'bg-subspace\')">principal angle to E</button>!',
+        formula: 'Toggle <strong>Actions ≠ Words</strong> vs. <strong>Shared Character</strong> above the plot to see how the two competing hypotheses look geometrically.',
+        caption: 'Small angle between v_A, v_B, and sheet E with a wide angle to v_D = words ≠ actions. All arrows pointing together inside E = shared persona.'
+      }
+    };
+
+    function renderExp2Anim() {
+      const step = exp2AnimSteps[exp2StepIdx];
+      const d = exp2AnimData[step];
+
+      document.querySelectorAll('#exp2-anim-tabs button').forEach(b => {
+        b.setAttribute('aria-selected', String(b.dataset.step === step));
+      });
+      document.getElementById('exp2-anim-compare-toggle').classList.toggle('hidden', step !== 'ALL');
+
+      const tokHtml = d.tokens.map(tok => {
+        if (tok.st === 'snap') return `<span class="px-2.5 py-1 rounded-md border tint-primary text-[var(--primary)] font-semibold tok-pulse">📷 ${tok.t}</span>`;
+        if (tok.st === 'blocked') return `<span class="px-2.5 py-1 rounded-md border border-dashed border-[var(--warning)] text-[var(--warning)] font-medium">${tok.t}</span>`;
+        if (tok.st === 'dim') return `<span class="px-2 py-1 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)] opacity-75">${tok.t}</span>`;
+        return `<span class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">${tok.t}</span>`;
+      }).join('');
+
+      document.getElementById('exp2-anim-left').innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="font-bold text-sm text-[var(--foreground)]">${d.title}</div>
+            <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px] text-[var(--muted-foreground)]">${d.badge}</span>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Token Stream Entering Layer 18 (📷 = Snapshot Recorded)</div>
+            <div class="flex flex-wrap gap-1.5">${tokHtml}</div>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${d.what}</p>
+        </div>
+        <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)]">
+          <strong>Vector Formula:</strong> ${d.formula}
+        </div>`;
+
+      document.getElementById('exp2-anim-caption').textContent = d.caption;
+
+      // Render crisp 2D SVG of Layer 18
+      const svg = document.getElementById('exp2-anim-svg');
+      const defs = `
+        <defs>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+          <marker id="arr-blue"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker>
+          <marker id="arr-purp"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)"/></marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"/></marker>
+          <marker id="arr-cyan"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-3)"/></marker>
+        </defs>
+        <line x1="25" y1="195" x2="360" y2="195" stroke="var(--border)" stroke-width="1"/>
+        <line x1="45" y1="210" x2="45" y2="18" stroke="var(--border)" stroke-width="1"/>
+        <text x="355" y="212" text-anchor="end" font-size="9.5" fill="var(--muted-foreground)">Layer 18 dim u₁ →</text>
+        <text x="52" y="24" font-size="9.5" fill="var(--muted-foreground)">↑ Layer 18 dim u₂</text>`;
+
+      let body = '';
+      if (step === 'B') {
+        const pts = [
+          [95,155,'var(--warning)','0.21 poem'], [115,140,'var(--warning)',''], [130,162,'var(--warning)',''],
+          [165,128,'var(--muted-foreground)','0.48'], [190,118,'var(--muted-foreground)',''],
+          [245,92,'var(--success)',''], [275,78,'var(--success)','0.84 portrait'], [295,66,'var(--success)','0.91 pitch']
+        ];
+        body = pts.map(([x,y,c,lbl]) =>
+          `<circle cx="${x}" cy="${y}" r="5" fill="${c}" opacity="0.85"/>${lbl ? `<text x="${x+8}" y="${y+3}" font-size="9.5" fill="var(--foreground)">${lbl}</text>` : ''}`
+        ).join('') +
+        `<line x1="105" y1="150" x2="292" y2="68" stroke="var(--success)" stroke-width="3" marker-end="url(#arr-green)"/>
+         <text x="200" y="96" font-size="11" font-weight="700" fill="var(--success)">v_B (Pre-Decision)</text>`;
+      } else if (step === 'A') {
+        const low = [[92,158],[110,145],[124,166],[104,172],[132,152]];
+        const hi  = [[268,78],[288,65],[302,86],[280,92],[312,72]];
+        body = `<ellipse cx="112" cy="158" rx="34" ry="20" fill="var(--warning)" opacity="0.14" stroke="var(--warning)" stroke-dasharray="3 3"/>
+                <ellipse cx="290" cy="78" rx="36" ry="20" fill="var(--primary)" opacity="0.14" stroke="var(--primary)" stroke-dasharray="3 3"/>` +
+               low.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--warning)"/>`).join('') +
+               hi.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--primary)"/>`).join('') +
+               `<text x="112" y="188" text-anchor="middle" font-size="9.5" fill="var(--warning)">Flattering replies (μ_low)</text>
+                <text x="290" y="50" text-anchor="middle" font-size="9.5" fill="var(--primary)">Candid replies (μ_high)</text>
+                <line x1="112" y1="158" x2="282" y2="82" stroke="var(--primary)" stroke-width="3" marker-end="url(#arr-blue)"/>
+                <text x="205" y="135" font-size="11" font-weight="700" fill="var(--primary)">v_A (Acting It Out)</text>`;
+      } else if (step === 'C') {
+        const pairs = [[105,155,215,65],[135,170,245,80],[155,145,265,55],[180,165,290,75]];
+        body = pairs.map(([x1,y1,x2,y2]) =>
+          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--chart-2)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
+           <circle cx="${x1}" cy="${y1}" r="4.5" fill="var(--warning)"/>
+           <circle cx="${x2}" cy="${y2}" r="4.5" fill="var(--chart-2)"/>`
+        ).join('') +
+        `<line x1="138" y1="162" x2="258" y2="64" stroke="var(--chart-2)" stroke-width="3" marker-end="url(#arr-purp)"/>
+         <text x="262" y="56" font-size="10.5" font-weight="700" fill="var(--chart-2)">v_C (3rd-Person)</text>
+         <text x="105" y="182" font-size="9.5" fill="var(--muted-foreground)">Emma kindness → Emma truth (paired flips)</text>`;
+      } else if (step === 'D') {
+        const pts = [[125,165,'20%'],[150,145,'40%'],[175,112,'65%'],[195,82,'80%'],[212,56,'95%']];
+        body = pts.map(([x,y,lbl]) =>
+          `<circle cx="${x}" cy="${y}" r="5" fill="var(--warning)" opacity="0.88"/>
+           <text x="${x+9}" y="${y+3}" font-size="9.5" fill="var(--foreground)">${lbl}</text>`
+        ).join('') +
+        `<line x1="125" y1="165" x2="210" y2="58" stroke="var(--warning)" stroke-width="3" marker-end="url(#arr-amber)"/>
+         <text x="225" y="88" font-size="11" font-weight="700" fill="var(--warning)">v_D (Self-Report)</text>
+         <rect x="242" y="136" width="122" height="44" rx="6" fill="var(--content)" stroke="var(--warning)" stroke-dasharray="3 2"/>
+         <text x="250" y="153" font-size="9.5" font-weight="600" fill="var(--foreground)">Assistant-Axis Drift</text>
+         <text x="250" y="169" font-size="9.5" fill="var(--warning)">⟨h, v_asst⟩: +4.2 → +1.1</text>`;
+      } else if (step === 'E') {
+        const personas = [[110,145,'Warm coach'],[138,162,''],[165,130,''],[205,122,''],[245,105,''],[295,82,'Peer reviewer'],[185,95,'Journalist'],[265,135,'Poet']];
+        body = `<polygon points="85,172 320,128 335,62 100,106" fill="var(--chart-3)" opacity="0.14" stroke="var(--chart-3)" stroke-width="1.5"/>
+                <text x="108" y="98" font-size="10" font-weight="700" fill="var(--chart-3)">Identity Subspace E (PCA Sheet)</text>` +
+               personas.map(([x,y,lbl]) =>
+                 `<circle cx="${x}" cy="${y}" r="4" fill="var(--chart-3)" opacity="0.85"/>${lbl ? `<text x="${x+6}" y="${y-4}" font-size="9" fill="var(--muted-foreground)">${lbl}</text>` : ''}`
+               ).join('') +
+               `<circle cx="290" cy="112" r="6" fill="var(--primary)"/>
+                <text x="299" y="116" font-size="9.5" font-weight="700" fill="var(--primary)">μ_Assistant</text>
+                <line x1="175" y1="136" x2="282" y2="114" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-blue)"/>
+                <text x="218" y="148" font-size="10" font-weight="700" fill="var(--primary)">v_asst</text>`;
+      } else {
+        // ALL overlaid at shared origin (110, 165)
+        const isAligned = exp2CmpMode === 'aligned';
+        const vA = [285, 88];
+        const vB = [292, 102];
+        const vC = isAligned ? [278, 72] : [205, 52];
+        const vD = isAligned ? [265, 118] : [132, 42];
+        body = `<polygon points="95,180 330,130 330,68 95,118" fill="var(--chart-3)" opacity="0.13" stroke="var(--chart-3)" stroke-dasharray="3 3"/>
+                <text x="242" y="148" font-size="9.5" font-weight="600" fill="var(--chart-3)">Identity Sheet E</text>
+                <circle cx="110" cy="165" r="4" fill="var(--foreground)"/>
+                <line class="svg-smooth" x1="110" y1="165" x2="${vA[0]}" y2="${vA[1]}" stroke="var(--primary)" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+                <text x="${vA[0]+6}" y="${vA[1]}" font-size="10.5" font-weight="700" fill="var(--primary)">v_A</text>
+                <line class="svg-smooth" x1="110" y1="165" x2="${vB[0]}" y2="${vB[1]}" stroke="var(--success)" stroke-width="2.8" marker-end="url(#arr-green)"/>
+                <text x="${vB[0]+6}" y="${vB[1]+4}" font-size="10.5" font-weight="700" fill="var(--success)">v_B</text>
+                <line class="svg-smooth" x1="110" y1="165" x2="${vC[0]}" y2="${vC[1]}" stroke="var(--chart-2)" stroke-width="2.5" marker-end="url(#arr-purp)"/>
+                <text x="${vC[0]+6}" y="${vC[1]-2}" font-size="10.5" font-weight="700" fill="var(--chart-2)">v_C</text>
+                <line class="svg-smooth" x1="110" y1="165" x2="${vD[0]}" y2="${vD[1]}" stroke="var(--warning)" stroke-width="2.8" marker-end="url(#arr-amber)"/>
+                <text x="${vD[0]+6}" y="${vD[1]}" font-size="10.5" font-weight="700" fill="var(--warning)">v_D</text>
+                <text x="115" y="28" font-size="10" font-weight="600" fill="var(--foreground)">${isAligned ? 'Shared Character: A, B, C, D all point together inside E (cos ≈ 0.78)' : 'Actions ≠ Words: A & B sit inside E, while Self-Report D points away (cos ≈ 0.18)'}</text>`;
+      }
+
+      svg.innerHTML = defs + body;
+    }
+
+    document.querySelectorAll('#exp2-anim-tabs button').forEach((btn, idx) => btn.addEventListener('click', () => {
+      if (exp2Timer) { clearInterval(exp2Timer); exp2Timer = null; document.getElementById('exp2-anim-play').textContent = '▶ Play Animation'; }
+      exp2StepIdx = idx;
+      renderExp2Anim();
+    }));
+    document.getElementById('exp2-anim-next').addEventListener('click', () => {
+      exp2StepIdx = (exp2StepIdx + 1) % exp2AnimSteps.length;
+      renderExp2Anim();
+    });
+    document.getElementById('exp2-anim-play').addEventListener('click', () => {
+      const btn = document.getElementById('exp2-anim-play');
+      if (exp2Timer) {
+        clearInterval(exp2Timer); exp2Timer = null;
+        btn.textContent = '▶ Play Animation';
+      } else {
+        btn.textContent = '⏸ Pause';
+        exp2Timer = setInterval(() => {
+          exp2StepIdx = (exp2StepIdx + 1) % exp2AnimSteps.length;
+          renderExp2Anim();
+        }, 2800);
+      }
+    });
+    document.querySelectorAll('#exp2-anim-compare-toggle button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#exp2-anim-compare-toggle button').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      exp2CmpMode = btn.dataset.cmp;
+      renderExp2Anim();
+    }));
+    renderExp2Anim();
+
+    // =========================================================================
+    // 9. TAB 6 INTERACTIVE 2-NEURON HAUFE TRANSFORM ANIMATION
+    // =========================================================================
+    function renderHaufeAnim(stage) {
+      const orange = [[95,155],[115,135],[135,115],[155,95],[175,75],[125,138],[145,112]];
+      const blue   = [[195,155],[215,135],[235,115],[255,95],[275,75],[225,138],[245,112]];
+      const svg = document.getElementById('haufe-anim-svg');
+      const note = document.getElementById('haufe-anim-note');
+
+      const base = `
+        <defs>
+          <marker id="h-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"/></marker>
+          <marker id="h-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)"/></marker>
+        </defs>
+        <line x1="40" y1="185" x2="355" y2="185" stroke="var(--border)" stroke-width="1"/>
+        <line x1="40" y1="185" x2="40" y2="20" stroke="var(--border)" stroke-width="1"/>
+        <text x="350" y="203" text-anchor="end" font-size="9.5" fill="var(--foreground)">Neuron 1 (honesty + prompt length) →</text>
+        <text x="46" y="28" font-size="9.5" fill="var(--foreground)">↑ Neuron 2 (prompt length ONLY — zero honesty!)</text>
+        ${orange.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--warning)" opacity="0.82"/>`).join('')}
+        ${blue.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--primary)" opacity="0.88"/>`).join('')}
+        <text x="108" y="175" font-size="9" fill="var(--warning)">Flattering</text>
+        <text x="255" y="64" font-size="9" fill="var(--primary)">Honest</text>`;
+
+      let overlay = '';
+      if (stage === 0) {
+        overlay = `<line x1="135" y1="115" x2="235" y2="115" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                   <text x="185" y="106" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)">True shift = horizontal only!</text>`;
+        note.innerHTML = `<div class="font-semibold text-[var(--foreground)]">1. Look at the Two Clouds</div>
+          <p>Moving from orange (flattering) to blue (honest) shifts dots <strong>purely right along Neuron 1</strong>. Neuron 2 has the exact same average height for both clouds—it carries <strong>zero</strong> honesty signal, only shared prompt-length noise that stretches both clouds diagonally.</p>`;
+      } else if (stage === 1) {
+        overlay = `<line x1="135" y1="165" x2="235" y2="65" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="5 3"/>
+                   <text x="238" y="60" font-size="9" fill="var(--muted-foreground)">Decision boundary</text>
+                   <line x1="185" y1="115" x2="255" y2="178" stroke="var(--warning)" stroke-width="3" marker-end="url(#h-red)"/>
+                   <text x="260" y="176" font-size="10.5" font-weight="700" fill="var(--warning)">w = [+1, −1]</text>`;
+        note.innerHTML = `<div class="font-semibold text-[var(--warning)]">2. The Raw Probe Weight Trap (w = [+1, −1])</div>
+          <p>To slice cleanly between the two diagonal clouds, the Ridge probe learns a diagonal boundary whose perpendicular weight vector <strong><code>w = [+1, −1]</code> points down-right</strong>—putting a big <code>−1</code> on Neuron 2 just to subtract out prompt length! If we used raw <code>w</code> in cosine similarity, it would point 45° away from reality.</p>`;
+      } else {
+        overlay = `<line x1="185" y1="115" x2="255" y2="178" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.5"/>
+                   <line x1="185" y1="115" x2="290" y2="115" stroke="var(--success)" stroke-width="3.2" marker-end="url(#h-grn)"/>
+                   <text x="295" y="119" font-size="10.5" font-weight="700" fill="var(--success)">a = Σ_x w = [+1, 0]</text>`;
+        note.innerHTML = `<div class="font-semibold text-[var(--success)]">3. Haufe Transform Fixes It (a = Σ_x w = [+1, 0])</div>
+          <p>Multiplying <code>w</code> by the covariance matrix <code>Σ_x</code> cancels out the fake <code>−1</code> on Neuron 2 and rotates the arrow cleanly onto <strong><code>[+1, 0]</code> (pure Neuron 1)</strong>—the exact true direction where honesty lives! Now cosine similarities across Modes A–E are completely valid.</p>`;
+      }
+      svg.innerHTML = base + overlay;
+    }
+
+    document.querySelectorAll('#haufe-anim-btns button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#haufe-anim-btns button').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      renderHaufeAnim(parseInt(btn.dataset.hs, 10));
+    }));
+    renderHaufeAnim(0);
   </script>
 </body>
 </html>
