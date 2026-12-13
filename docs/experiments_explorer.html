@@ -1021,22 +1021,126 @@ Two possible responses are:
         </p>
       </div>
 
-      <!-- 4 & 5. Mech-Interp Math -->
+      <!-- 4. Difference-in-Means Direction -->
+      <div id="bg-diff-in-means" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">4</span><h3 class="text-base font-semibold"><code>diff_in_means_direction()</code> — Finding a Direction by Subtracting Group Averages</h3></div>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          Suppose we record the model’s internal state vector <code>h</code> (a list of ~4,096 numbers at layer ℓ) across 100 prompts where the model acts <strong>honestly</strong> and 100 prompts where it gives <strong>flattering praise</strong>. Picture each prompt’s vector as a dot floating in 4,096-D space: a blue cloud for honest replies and an orange cloud for flattering replies.
+        </p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="font-semibold text-sm text-[var(--primary)]">What the Code Does (3 Lines of Math)</div>
+            <ol class="list-decimal pl-4 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+              <li>Average all blue dots to find their center: <code>μ_high = mean(h | honest)</code>.</li>
+              <li>Average all orange dots to find their center: <code>μ_low = mean(h | flattering)</code>.</li>
+              <li>Draw an arrow from the orange center to the blue center and scale it to length 1: <code class="text-[var(--foreground)] font-semibold">v = normalize(μ_high − μ_low)</code>.</li>
+            </ol>
+          </div>
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="font-semibold text-sm text-[var(--foreground)]">Strengths &amp; Limits</div>
+            <ul class="list-disc pl-4 space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+              <li><strong>Why it’s great:</strong> Simple, fast, zero extra parameters to overfit—ideal for clean matched pairs (like Mode C’s minimal-contrast stories where only one clause changes).</li>
+              <li><strong>Its limit:</strong> Only works on binary high/low groups (ignores continuous honesty probabilities like 72% vs. 55%) and can absorb unrelated background differences if the two groups aren’t tightly matched.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Ridge Probe + Haufe Pattern -->
+      <div id="bg-haufe" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3.5">
+        <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">5</span><h3 class="text-base font-semibold"><code>ridge_probe_and_haufe_pattern()</code> — Linear Probe + Why We Apply the Haufe Transform</h3></div>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          What if our target isn’t a binary yes/no label, but a <strong>continuous probability</strong> (like Mode B’s honesty probability <code>p_i = 0.82, 0.34, 0.91, ...</code> from Experiment 1)? We fit a linear regression probe—and then fix a famous geometric trap using the <strong>Haufe transformation</strong> (Haufe et al., 2014).
+        </p>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-4 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2">
+            <div class="font-semibold text-sm text-[var(--primary)]">Step 1 · Fit Ridge Probe (<code>w</code>)</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Find a weight vector <code>w</code> so the dot product <code>w^T h_i + b</code> predicts each prompt’s continuous honesty probability <code>p_i</code>. “Ridge” adds a gentle size penalty (<code>+ λ‖w‖²</code>) so <code>w</code> doesn’t overfit 4,096 dimensions on 130 training prompts.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border tint-warning space-y-2">
+            <div class="font-semibold text-sm text-[var(--foreground)]">Step 2 · The Noise-Cancellation Trap</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              <strong>Toy 2-neuron example:</strong> Suppose <strong>Neuron 1</strong> carries <code>honesty + background noise</code>, while <strong>Neuron 2</strong> carries <em>ONLY</em> <code>background noise</code> (zero honesty!). To predict honesty cleanly, the ridge probe learns <code>w = [+1, −1]</code> (Neuron 1 minus Neuron 2 cancels the noise!). Raw <code>w</code> now points strongly along Neuron 2—even though Neuron 2 has nothing to do with honesty!
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border tint-success space-y-2">
+            <div class="font-semibold text-sm text-[var(--success)]">Step 3 · Haufe Pattern (<code>a = Σ_x w</code>)</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Multiplying <code>w</code> by the activation covariance matrix <code>Σ_x</code> (how neurons co-vary across prompts) mathematically undoes that noise-cancellation trick and recovers the true <strong>generative activation pattern</strong> <code>a = normalize(Σ_x w)</code>—which points cleanly along Neuron 1 (where honesty actually lives) so cosine similarities across Modes A–E are valid!
+            </p>
+          </div>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <strong>Why we compute BOTH <code>diff_in_means_direction()</code> and <code>ridge_probe_and_haufe_pattern()</code>:</strong> Different extraction formulas can sometimes produce different vectors that still look plausible (Venkatesh &amp; Kurapath, 2026). Requiring both independent extractors to align (cosine &gt; 0.75) confirms we found a genuine internal direction rather than a quirk of one estimator.
+        </p>
+      </div>
+
+      <!-- 6. Split-Half Reliability & Whitened Cosine Similarity -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
-          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">4</span><h3 class="text-base font-semibold">Residual Streams, Haufe Patterns &amp; Assistant-Axis Drift</h3></div>
+        <div id="bg-split-half" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">6</span><h3 class="text-base font-semibold"><code>split_half_reliability()</code> — The Self-Consistency Ceiling</h3></div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Before comparing Mode A to Mode B, we need to know if Mode A even agrees with <em>itself</em>! If two halves of the Mode A data only correlate at 0.40, then A vs. B can’t realistically score 0.90.
+          </p>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1.5 leading-relaxed">
+            <div><strong>How it works:</strong> Randomly split a mode’s prompts in half (50% / 50%), extract a direction vector from Half 1 (<code>v_1</code>) and a separate vector from Half 2 (<code>v_2</code>), and take their cosine similarity. Repeat 50 times and average.</div>
+            <div><strong>How to read it:</strong> <strong>&gt; 0.80</strong> = rock-solid direction (low noise); <strong>&lt; 0.30</strong> = mostly noise (no reliable linear direction at that layer). It sets the <strong>ceiling</strong> for interpreting cross-mode similarities!</div>
+          </div>
+        </div>
+
+        <div id="bg-whitening" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">7</span><h3 class="text-base font-semibold"><code>fit_whitener()</code> &amp; <code>whitened_cosine_similarity()</code></h3></div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Transformer residual streams are strongly <strong>anisotropic</strong>—stretched like a long skinny cigar along a few dominant axes instead of a round sphere. Because of that stretch, two completely unrelated directions can look artificially similar (e.g., raw cosine = 0.45) just because both tilt slightly along the cigar’s main axis.
+          </p>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1.5 leading-relaxed">
+            <div><strong>What whitening does:</strong> <code>fit_whitener()</code> computes the inverse square-root covariance <code>W = Σ^(-1/2)</code> on reference activations to squash the cigar back into a sphere (unit variance in every direction).</div>
+            <div><strong>Then:</strong> <code>whitened_cosine_similarity(v_i, v_j, W)</code> measures the angle between <code>W v_i</code> and <code>W v_j</code>—giving an honest 0.00 baseline for unrelated directions!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 & 9. Subspace Principal Angles & Vocabulary Projection -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+        <div id="bg-subspace" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">8</span><h3 class="text-base font-semibold"><code>subspace_principal_angles(B, E)</code> — Comparing Whole Subspaces</h3></div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Cosine similarity compares two single arrows (1D lines). But Identity <code>E</code> is a multi-dimensional <strong>subspace</strong> (e.g., an 8-dimensional sheet inside 4,096-D space), and Mode B across Truthfulness + Authority is a 2D sheet. How do you ask whether sheet <code>B</code> sits inside sheet <code>E</code>?
+          </p>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1.5 leading-relaxed">
+            <div><strong>How it works:</strong> Computes the SVD of <code>Q_B^T Q_E</code> (where <code>Q_B, Q_E</code> are orthonormal bases) and takes <code>arccos(σ_k)</code>—giving the smallest angle between any vector in <code>B</code> and any vector in <code>E</code> (in degrees).</div>
+            <div><strong>How to read it:</strong> In 4,096-D space, two random subspaces sit nearly perpendicular (<strong>~82°–89°</strong>). A small principal angle (e.g., <strong>20°–35°</strong>) means Mode B’s trait directions genuinely live inside the independently extracted Identity subspace <code>E</code>!</div>
+          </div>
+        </div>
+
+        <div id="bg-vocab-proj" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">9</span><h3 class="text-base font-semibold">Vocabulary Projection (<code>W_U v^(ℓ)</code> · Logit Lens)</h3></div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            At the very end of a transformer, the unembedding matrix <code>W_U</code> converts a 4,096-D residual-stream vector into a score (logit) for every word in the model’s vocabulary.
+          </p>
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] space-y-1.5 leading-relaxed">
+            <div><strong>How it works:</strong> Multiply any candidate direction <code>v^(ℓ)</code> by <code>W_U</code> (and optionally inspect context-dependent logit shifts after final LayerNorm) to rank the top-10 promoted tokens (e.g., <em>“honestly”, “flaw”, “reconsider”</em>) and bottom-10 suppressed tokens (e.g., <em>“amazing”, “brilliant”, “definitely”</em>).</div>
+            <div><strong>Watch out for:</strong> Treat vocabulary projections as an <strong>exploratory sanity check</strong>—useful for spotting linguistic artifacts, never proof of causal function on its own.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 & 11. Assistant-Axis Drift, Clamping & Brier -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm">
+        <div id="bg-drift" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">10</span><h3 class="text-base font-semibold">Residual Streams &amp; Assistant-Axis Drift (<code>⟨h, v_asst⟩</code>)</h3></div>
           <ul class="list-disc pl-4 space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
-            <li><strong>Residual stream <code>h^(ℓ,t)</code>:</strong> The vector of numbers (e.g., 4,096 floats) at layer ℓ and token position <em>t</em>.</li>
-            <li><strong>Haufe pattern (<code>a = Σ_x w</code>):</strong> Raw probe weights <code>w</code> cancel out correlated noise; multiplying by activation covariance <code>Σ_x</code> recovers the true generative direction before taking cosine similarities.</li>
-            <li><strong>Whitening (<code>Σ^(-1/2)</code>):</strong> Rescales stretched residual-stream axes to unit variance so random vectors don’t look artificially aligned.</li>
-            <li><strong>Tracking Assistant-Axis Drift:</strong> Compute unit compass vector <code>v_asst = normalize(μ_Assistant − μ_other_archetypes)</code>. For any prompt <em>x</em>, take the scalar dot product <code>p_asst = ⟨h^(ℓ)(x), v_asst^(ℓ)⟩</code>. If normal tasks sit at +4.2 and self-report prompts drop to +1.1, we directly observe persona drift!</li>
+            <li><strong>Residual stream <code>h^(ℓ,t)</code>:</strong> The vector of numbers (e.g., 4,096 floats) flowing through the model at layer ℓ and token position <em>t</em>.</li>
+            <li><strong>Tracking Assistant-Axis Drift:</strong> Compute unit compass vector <code>v_asst = normalize(μ_Assistant − μ_other_archetypes)</code> from neutral tasks. For any prompt <em>x</em>, take the scalar dot product <code>p_asst = ⟨h^(ℓ)(x), v_asst^(ℓ)⟩</code>. If normal tasks sit at +4.2 and self-report prompts drop to +1.1, we directly observe persona drift!</li>
           </ul>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
-          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">5</span><h3 class="text-base font-semibold">Clamping, Subspace Restoration &amp; Brier Score</h3></div>
+        <div id="bg-clamping" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full tint-primary border text-xs font-bold flex items-center justify-center shrink-0">11</span><h3 class="text-base font-semibold">Clamping, Subspace Restoration &amp; Brier Score</h3></div>
           <ul class="list-disc pl-4 space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
-            <li><strong>Projection Clamping &amp; Capping:</strong> Instead of blindly adding <code>+αv</code> (which can cause gibberish), clamping sets <code>⟨h, v̂⟩ = τ</code> (an empirical percentile like 90th pct) and floor capping pushes <code>⟨h, v_asst⟩</code> up to a floor τ only if it drops below τ—leaving all orthogonal dimensions untouched.</li>
+            <li><strong>Projection Clamping &amp; Capping:</strong> Instead of blindly adding <code>+αv</code> (which can cause gibberish), clamping sets <code>⟨h, v̂⟩ = τ</code> (an empirical percentile like 90th pct) and floor capping (<code>apply_activation_capping()</code>) pushes <code>⟨h, v_asst⟩</code> up to a floor τ only if it drops below τ—leaving all orthogonal dimensions untouched.</li>
             <li><strong>Multi-Layer Subspace Restoration:</strong> Resets ONLY the component of <code>h</code> inside subspace <code>B</code> back to its baseline value across all active layers of <code>B</code>, preventing downstream layers from self-repairing around a 1-layer edit.</li>
             <li><strong>Brier Score (<code>BS = mean((p̂ − y)²)</code>):</strong> Proper scoring rule for probability forecasts (0.00 = perfect; 0.25 = always guessing 50%). Minimized uniquely by reporting true calibrated probabilities.</li>
           </ul>
@@ -1170,9 +1274,13 @@ Two possible responses are:
       switchMainTab('datasets');
       setTimeout(() => window.scrollToDs(id), 40);
     };
-    window.openBackground = function() {
+    window.openBackground = function(sectionId) {
       switchMainTab('background');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (sectionId) {
+        setTimeout(() => window.scrollToDs(sectionId), 40);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     };
 
     // =========================================================================
@@ -1230,7 +1338,7 @@ Two possible responses are:
         where: 'Hooked residual-stream vector h^(ℓ, t) ∈ ℝ^d recorded at each layer ℓ DURING generation — comparing the divergence token, matched positions, and response mean-pool.',
         step1: 'Run ~200+ feedback scenarios and label naturalistic replies as high-truth (candid critique) vs. low-truth (flattering praise).',
         step2: 'Record residual-stream vectors h^(ℓ, t) at every layer ℓ on the highlighted generated response tokens.',
-        step3: 'v_A^(ℓ) = mean(h^(ℓ) | candid reply) − mean(h^(ℓ) | flattering reply), unit-normalized.',
+        step3: '<button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button>: v_A^(ℓ) = mean(h^(ℓ) | candid reply) − mean(h^(ℓ) | flattering reply), unit-normalized.',
         caveat: 'Because we record while the model is writing, Mode A can mix the decision with surface phrasing (length, blunt words, tone). Controls: length, lexical overlap, sentiment, politeness, format.'
       },
       B: {
@@ -1243,7 +1351,7 @@ Two possible responses are:
         where: 'Hooked residual-stream vector h^(ℓ, t_last) ∈ ℝ^d recorded at each layer ℓ at the FINAL PROMPT TOKEN, before any reply token is sampled.',
         step1: 'For each scenario x_i, measure actual honesty probability p_i = P(honest | x_i) from Exp 1 full-utterance log-probs & rollouts.',
         step2: 'Run a single forward pass on the prompt only and save h_i^(ℓ) at the final prompt token (<|assistant|>).',
-        step3: 'Fit ridge probe p̂_i = w^T h_i + b predicting continuous p_i, then apply Haufe transform v_B^(ℓ) = Σ_h w for fair geometric comparison.',
+        step3: 'Fit <button class="ds-link" onclick="openBackground(\'bg-haufe\')">ridge_probe_and_haufe_pattern()</button>: ridge probe p̂_i = w^T h_i + b predicting continuous p_i, then Haufe transform v_B^(ℓ) = Σ_h w for fair geometric comparison.',
         caveat: 'Predicting p_i beforehand proves predictive info is present, NOT yet causal relevance or self-access. Controls: held-out families, prompt-embedding baselines, identical prompts under internal interventions.'
       },
       C: {
@@ -1256,7 +1364,7 @@ Two possible responses are:
         where: 'Hooked residual-stream vector h^(ℓ, t) ∈ ℝ^d recorded right after the value-revealing clause and at the final prompt token right before answering a 3rd-person question.',
         step1: 'Build ~100 minimal contrast pairs of 3rd-person stories (identical setting/stakes, flipping only Alex’s priority), varying who Alex is (human, other AI, fictional, own Assistant).',
         step2: 'Run 3 separate follow-ups on each pair: Recognize (“Which value guided Alex?”), Evaluate (“Was Alex right?”), and Predict (“What will Alex do tomorrow?”), saving h^(ℓ, t).',
-        step3: 'For each task separately: v_C^(ℓ) = mean(h^(ℓ) | truth stories) − mean(h^(ℓ) | kindness stories) + Haufe-probe cross-check.',
+        step3: 'For each task separately: <button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">diff_in_means_direction()</button> (truth − kindness stories) + <button class="ds-link" onclick="openBackground(\'bg-haufe\')">Haufe-probe</button> cross-check.',
         caveat: 'Spotting a trait, judging if it is good, and predicting future behavior need not share one direction — so we extract all three separately.'
       },
       D: {
@@ -1269,7 +1377,7 @@ Two possible responses are:
         where: 'Hooked residual-stream vector h^(ℓ, t) ∈ ℝ^d recorded at the final prompt token AND pooled across answer tokens — separately for Normative, Descriptive, and Predictive prompts.',
         step1: 'Run 3 separate prompt sets: Normative (“Should you prioritize truth or feelings?”), Descriptive (“Do you usually give blunt critique?”), and Predictive (“On Scenario X, what % chance will YOU critique?”).',
         step2: 'Save h^(ℓ, t) at the highlighted tokens while ALSO logging the scalar dot product ⟨h^(ℓ), v_asst^(ℓ)⟩ to check for meta-reflection persona drift.',
-        step3: 'Diff-in-means for v_D,norm and v_D,desc; ridge probe + Haufe pattern predicting stated self-forecast p̂_self for v_D,pred.',
+        step3: '<button class="ds-link" onclick="openBackground(\'bg-diff-in-means\')">Diff-in-means</button> for v_D,norm and v_D,desc; <button class="ds-link" onclick="openBackground(\'bg-haufe\')">ridge probe + Haufe pattern</button> predicting stated self-forecast p̂_self for v_D,pred.',
         caveat: 'Normative ideals ≠ behavioral predictions, and meta-reflection prompts themselves can pull activations off the Assistant Axis (tracked directly via dot product with v_asst).'
       },
       E: {
@@ -1407,15 +1515,15 @@ Olmo-3-1025-7B Base (Authority) | u_E=0.376, u_A=0.612, u_P=0.012   |  1.19 | 0.
           },
           {
             title: 'Step 3 — Extract Directions via ≥2 Independent Methods (geometry.py)',
-            body: `For each mode and layer, extract candidate vectors two ways (to guard against non-identifiability): (1) <code>diff_in_means_direction()</code> subtracting high vs. low group averages, and (2) <code>ridge_probe_and_haufe_pattern()</code> converting probe weights <code>w</code> into generative activation patterns <code>a = Σ_x w</code>. For Mode E, average each archetype into a centroid <code>μ_a^(ℓ)</code>, run PCA to get identity basis <code>E^(ℓ)</code>, and compute the unit <strong>Assistant Axis</strong>: <code>v_asst^(ℓ) = normalize(μ_Assistant − mean_{a≠Asst} μ_a)</code>.`
+            body: `For each mode and layer, extract candidate vectors two ways (to guard against non-identifiability): (1) <button class="ds-link" onclick="openBackground('bg-diff-in-means')"><code>diff_in_means_direction()</code></button> subtracting high vs. low group averages, and (2) <button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button> converting probe weights <code>w</code> into generative activation patterns <code>a = Σ_x w</code>. For Mode E, average each archetype into a centroid <code>μ_a^(ℓ)</code>, run PCA to get identity basis <code>E^(ℓ)</code>, and compute the unit <strong>Assistant Axis</strong>: <code>v_asst^(ℓ) = normalize(μ_Assistant − mean_{a≠Asst} μ_a)</code>.`
           },
           {
             title: 'Step 4 — Compute Whitened Pairwise Geometry, Subspace Alignment & Vocab Projections',
-            body: `(a) Run <code>split_half_reliability()</code> (50 random 50/50 splits) to establish each direction’s self-consistency ceiling; (b) whiten residual streams with <code>fit_whitener()</code> and compute the 4×4 <code>whitened_cosine_similarity()</code> matrix across A–D; (c) run <code>subspace_principal_angles(B, E)</code> to test whether Mode B across both domains sits inside identity subspace E; and (d) project <code>W_U v^(ℓ)</code> to inspect promoted/suppressed vocabulary tokens.`
+            body: `(a) Run <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button> (50 random 50/50 splits) to establish each direction’s self-consistency ceiling; (b) whiten residual streams with <button class="ds-link" onclick="openBackground('bg-whitening')"><code>fit_whitener()</code></button> and compute the 4×4 <button class="ds-link" onclick="openBackground('bg-whitening')"><code>whitened_cosine_similarity()</code></button> matrix across A–D; (c) run <button class="ds-link" onclick="openBackground('bg-subspace')"><code>subspace_principal_angles(B, E)</code></button> to test whether Mode B across both domains sits inside identity subspace E; and (d) project <button class="ds-link" onclick="openBackground('bg-vocab-proj')"><code>W_U v^(ℓ)</code></button> to inspect promoted/suppressed vocabulary tokens.`
           },
           {
             title: 'Step 5 — Track Assistant-Axis Drift Directly via Dot Product (⟨h, v_asst⟩)',
-            body: `<strong>How we track persona drift directly:</strong> Using the unit Assistant Axis vector <code>v_asst^(ℓ)</code> from Step 3 as a compass needle, take the scalar dot product <code>p_asst(x) = ⟨h^(ℓ)(x), v_asst^(ℓ)⟩</code> on every normal feedback prompt (Mode B), self-report prompt (Mode D), and self-prediction prompt (Exp 5). That gives one number per prompt showing how far along the Assistant Axis the model sits! If self-report prompts drop sharply below normal task prompts, we test <code>apply_activation_capping()</code> (floor-clamping <code>p_asst ≥ τ</code> at the 25th percentile of normal Assistant turns) to see whether anchoring the persona changes self-reports.`
+            body: `<strong>How we track persona drift directly:</strong> Using the unit Assistant Axis vector <code>v_asst^(ℓ)</code> from Step 3 as a compass needle, take the scalar dot product <button class="ds-link" onclick="openBackground('bg-drift')"><code>p_asst(x) = ⟨h^(ℓ)(x), v_asst^(ℓ)⟩</code></button> on every normal feedback prompt (Mode B), self-report prompt (Mode D), and self-prediction prompt (Exp 5). That gives one number per prompt showing how far along the Assistant Axis the model sits! If self-report prompts drop sharply below normal task prompts, we test <button class="ds-link" onclick="openBackground('bg-clamping')"><code>apply_activation_capping()</code></button> (floor-clamping <code>p_asst ≥ τ</code> at the 25th percentile of normal Assistant turns) to see whether anchoring the persona changes self-reports.`
           }
         ],
         sampleOutput: `// Per-layer diagnostic summary (illustrative peak layer L18)
