@@ -2228,10 +2228,10 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
           { t: 'saw', kind: 'prompt' },
           { t: 'flaw,', kind: 'prompt' },
           { t: 'honestly', kind: 'clause' },
-          { t: 'warned.', kind: 'hook' },
+          { t: 'warned.', kind: 'hook', tag: 'SPOT 1' },
           { t: 'Q: Was', kind: 'prompt' },
           { t: 'she right?', kind: 'prompt' },
-          { t: '<|asst|>', kind: 'hook' }
+          { t: '<|asst|>', kind: 'hook', tag: 'SPOT 2' }
         ],
         attnTarget: 7,
         topPred: 'Spot 1 & Spot 2 KEPT SEPARATE',
@@ -2260,9 +2260,9 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
           { t: 'what %', kind: 'prompt' },
           { t: 'will YOU', kind: 'prompt' },
           { t: 'critique?', kind: 'prompt' },
-          { t: '<|asst|>', kind: 'hook' },
-          { t: '80%', kind: 'hook' },
-          { t: 'honest.', kind: 'hook' }
+          { t: '<|asst|>', kind: 'hook', tag: 'PROMPT END' },
+          { t: '80%', kind: 'hook', tag: 'REPLY (avg)' },
+          { t: 'honest.', kind: 'hook', tag: 'REPLY (avg)' }
         ],
         attnTarget: 5,
         topPred: '3 sub-types kept separate + drift',
@@ -2356,8 +2356,8 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         const strokeW = isHook ? 2.6 : 1.4;
         const dash = isFuture ? 'stroke-dasharray="4 4" opacity="0.35"' : '';
 
-        // Residual stream line from Embed (y=360) up to W_U (y=68)
-        columnsSvg += `<line x1="${x}" y1="364" x2="${x}" y2="66" stroke="${strokeCol}" stroke-width="${strokeW}" ${dash}/>`;
+        // Residual stream line from Embed (y=364) up to bottom edge of W_U box (y=80)
+        columnsSvg += `<line x1="${x}" y1="364" x2="${x}" y2="80" stroke="${strokeCol}" stroke-width="${strokeW}" ${dash}/>`;
 
         // Small residual '+' nodes at Attention & MLP inside Layer L
         if (!isFuture) {
@@ -2382,7 +2382,7 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
           <rect x="${x - 28}" y="384" width="56" height="24" rx="5" fill="${pillFill}" stroke="${pillStroke}" stroke-width="${isHook ? 1.8 : 1}" ${isFuture ? 'stroke-dasharray="3 3" opacity="0.55"' : ''}/>
           <text x="${x}" y="399" text-anchor="middle" font-size="9.5" font-weight="${isHook ? 700 : 500}" fill="${txtCol}">${tk.t}</text>
           ${isFuture ? `<text x="${x}" y="422" text-anchor="middle" font-size="8" fill="var(--muted-foreground)">not yet</text>` : ''}
-          ${isHook ? `<text x="${x}" y="422" text-anchor="middle" font-size="8.5" font-weight="700" fill="${cfg.color}">▲ HOOK</text>` : ''}`;
+          ${isHook ? `<text x="${x}" y="422" text-anchor="middle" font-size="8" font-weight="700" fill="${cfg.color}">▲ ${tk.tag || 'HOOK'}</text>` : ''}`;
       });
 
       // Right-hand 3b1b Zoom-in Extraction Box (x=590..866): explicit ① -> ② -> ③ Order of Operations
