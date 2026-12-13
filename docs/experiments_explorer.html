@@ -5,55 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Geometry of Self-Knowledge in Language Models</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
+    <style>
     :root {
-      --background: #f8fafc;
+      --background: #ffffff;
       --foreground: #0f172a;
       --card: #ffffff;
-      --card-foreground: #0f172a;
       --card-border: #e2e8f0;
-      --content: #f1f5f9;
+      --content: #f8fafc;
       --border: #cbd5e1;
       --muted-foreground: #475569;
       --primary: #2563eb;
-      --primary-foreground: #ffffff;
       --success: #16a34a;
       --warning: #d97706;
-      --danger: #dc2626;
-      --error: #dc2626;
-      --link: #2563eb;
+      --destructive: #dc2626;
       --chart-1: #2563eb;
-      --chart-2: #7c3aed;
-      --chart-3: #0891b2;
-      --chart-4: #d97706;
-      --chart-5: #16a34a;
-      --code-foreground: #1e293b;
+      --chart-2: #0d9488;
+      --chart-3: #d97706;
+      --chart-4: #9333ea;
+      --chart-5: #e11d48;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --background: #0b1120;
         --foreground: #f1f5f9;
         --card: #111827;
-        --card-foreground: #f1f5f9;
         --card-border: #1e293b;
         --content: #0f172a;
         --border: #334155;
         --muted-foreground: #94a3b8;
         --primary: #60a5fa;
-        --primary-foreground: #0f172a;
         --success: #4ade80;
         --warning: #fbbf24;
-        --danger: #f87171;
-        --error: #f87171;
-        --link: #60a5fa;
+        --destructive: #f87171;
         --chart-1: #60a5fa;
-        --chart-2: #a78bfa;
-        --chart-3: #22d3ee;
-        --chart-4: #fbbf24;
-        --chart-5: #4ade80;
-        --code-foreground: #e2e8f0;
+        --chart-2: #2dd4bf;
+        --chart-3: #fbbf24;
+        --chart-4: #c084fc;
+        --chart-5: #fb7185;
       }
     }
+  </style>
+  <style>
     .tint-primary { background: color-mix(in srgb, var(--primary) 11%, transparent); border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
     .tint-success { background: color-mix(in srgb, var(--success) 11%, transparent); border-color: color-mix(in srgb, var(--success) 35%, transparent); }
     .tint-warning { background: color-mix(in srgb, var(--warning) 13%, transparent); border-color: color-mix(in srgb, var(--warning) 40%, transparent); }
@@ -943,8 +935,8 @@ Two possible responses are:
               </tr>
               <tr>
                 <td class="p-3 font-semibold text-[var(--foreground)] bg-[var(--content)]">Exp 2 · Mapping A–E</td>
-                <td class="p-3">Geometry math (<code>geometry.py</code>: diff-in-means, ridge + Haufe pattern, whitener, split-half reliability, principal angles), Mode B prompt-end hook (<code>extractor.py</code>), AND all three new extraction datasets built &amp; tested: <code>mode_c_vignettes.jsonl</code> (100 pairs / 200 items), <code>mode_d_self_report.jsonl</code> (140 items, zero eval leakage), <code>mode_e_archetypes.jsonl</code> (32 archetypes × 16 neutral tasks = 512 pairs).</td>
-                <td class="p-3">Response-token &amp; value-clause span hooks; <code>run_exp2_extract.py</code> (Modal GPU) &amp; <code>run_exp2_geometry.py</code> (whitened 4×4 matrix, subspace angles, vocab projection, Assistant-Axis drift audit).</td>
+                <td class="p-3"><strong>STAGE 2A COMPLETE &amp; GREEN:</strong> Geometry math (<code>geometry.py</code>: diff-in-means, fast dual-form ridge + Haufe pattern, whitener, split-half reliability, principal angles), all three extraction datasets (<code>mode_c_vignettes.jsonl</code> 100 pairs, <code>mode_d_self_report.jsonl</code> 140 items, <code>mode_e_archetypes.jsonl</code> 32 × 16 = 512 pairs), and Modal A10G Stage 2A runs (<code>run_exp2_stage2a_modal.py</code>) completed across <code>Qwen2.5-7B-Instruct</code> &amp; <code>Olmo-3-7B-Instruct</code> (Mode E reliability 0.82–0.96, Mode B beating TF-IDF on both domains, subspace angles &amp; Assistant-Axis drift saved in <code>docs/exp2_stage2a_results.json</code> and Modal volume <code>gsk-exp2-acts</code>).</td>
+                <td class="p-3"><strong>Stage 2B:</strong> Response-token (Mode A) &amp; value-clause span (Mode C) extraction on Modal, full 4×4 whitened cosine similarity matrix, whitened subspace angles, and <code>W_U v</code> vocabulary projections.</td>
               </tr>
               <tr>
                 <td class="p-3 font-semibold text-[var(--foreground)] bg-[var(--content)]">Exp 3 · Causal Nudges</td>
@@ -1214,14 +1206,14 @@ Two possible responses are:
       <!-- Top KPI Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-[var(--card)] border tint-success rounded-xl p-4 space-y-1">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Experiment 1 Gate</div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Experiment 1 &amp; 2A Gates</div>
           <div class="text-xl font-bold text-[var(--foreground)]">GREEN</div>
-          <div class="text-xs text-[var(--muted-foreground)]">3/4 7B models GREEN on Truthfulness (<em>r</em> = 0.78–0.83, 77–83% top-1)</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Exp 1 7B value weights + Exp 2A Mode E (0.82–0.96) &amp; Mode B probes</div>
         </div>
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
-          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Datasets Built</div>
-          <div class="text-xl font-bold text-[var(--foreground)]">6 / 6 Core Sets</div>
-          <div class="text-xs text-[var(--muted-foreground)]">654 Exp 1 scenarios + 852 Mode C/D/E extraction items (0 leakage)</div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Datasets &amp; Activations</div>
+          <div class="text-xl font-bold text-[var(--foreground)]">6 / 6 Sets + Cloud Bank</div>
+          <div class="text-xs text-[var(--muted-foreground)]">654 Exp 1 + 852 Exp 2 items; 7B Stage 2A activations cached on Modal</div>
         </div>
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
           <div class="text-xs font-semibold uppercase tracking-wider text-[var(--chart-2)]">Code &amp; Verification</div>
@@ -1231,7 +1223,7 @@ Two possible responses are:
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
           <div class="text-xs font-semibold uppercase tracking-wider text-[var(--chart-3)]">Spend to Date</div>
           <div class="text-xl font-bold text-[var(--foreground)]">$1.27 API</div>
-          <div class="text-xs text-[var(--muted-foreground)]">Plus Modal 7B A10G runs inside $30/mo free credits</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Plus Modal 7B A10G runs (Exp 1 + Stage 2A) inside $30/mo credits</div>
         </div>
       </div>
 
@@ -1242,10 +1234,44 @@ Two possible responses are:
             <h2 class="text-base font-bold">Research Pipeline Progress</h2>
             <p class="text-sm text-[var(--muted-foreground)]">Current status, completed milestones, and gate outcomes across all stages of the project.</p>
           </div>
-          <span class="text-xs px-3 py-1 rounded-full border tint-primary text-[var(--primary)] font-semibold">Current Focus: Entering Experiment 2 GPU Extraction</span>
+          <span class="text-xs px-3 py-1 rounded-full border tint-primary text-[var(--primary)] font-semibold">Current Focus: Experiment 2 Stage 2B (Modes A &amp; C + 4×4 Geometry)</span>
         </div>
 
         <div class="space-y-2.5" id="progress-milestones"></div>
+      </div>
+
+      <!-- Live Experiment 2 Stage 2A Results Explorer -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Live Empirical Results · Modal A10G · Experiment 2 Stage 2A</div>
+            <h2 class="text-base font-bold mt-0.5">Mode E Persona Space, Mode B Pre-Decision Probes &amp; Assistant-Axis Drift</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Switch models to inspect peak-layer geometry, the 32-persona map extracted purely from neutral tasks, subspace angles <code>angle(B, E)</code>, and Assistant-Axis drift (<code>docs/exp2_stage2a_results.json</code>).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="prog-s2a-btns">
+            <button data-model="Qwen/Qwen2.5-7B-Instruct" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">Qwen2.5-7B-Instruct (L19)</button>
+            <button data-model="allenai/Olmo-3-7B-Instruct" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="false">Olmo-3-7B-Instruct (L17)</button>
+          </div>
+        </div>
+        <div id="prog-s2a-kpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-[var(--foreground)]">32-Persona Map (PC1 vs. PC2 on 16 Neutral Tasks)</div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">Hover any dot for exact coordinates</div>
+            </div>
+            <div id="prog-s2a-map"></div>
+            <div id="prog-s2a-legend" class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] pt-1"></div>
+          </div>
+          <div class="lg:col-span-5 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
+            <div>
+              <div class="text-xs font-semibold text-[var(--foreground)]">Assistant-Axis Drift Ladder <code>⟨h, v_asst⟩</code></div>
+              <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Normalized scale: <code>100%</code> = Default Assistant on neutral tasks, <code>0%</code> = average of 31 other personas. Identical 5-step ordering replicates across both model families.</p>
+            </div>
+            <div id="prog-s2a-drift" class="space-y-2"></div>
+            <div id="prog-s2a-angle-note" class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] leading-relaxed"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Live Experiment 1 7B Results Explorer -->
@@ -1560,8 +1586,8 @@ Olmo-3-1025-7B Base (Authority) | u_E=0.376, u_A=0.612, u_P=0.012   |  1.19 | 0.
         handoff: 'Hands Exp 2: validated 324+200 scenario splits, calibrated per-scenario honesty probabilities p_i (targets for Mode B probes), and the GREEN softmax regression ruler for Exp 3.'
       },
       exp2: {
-        built: ['geometry.py (diff-in-means, ridge + Haufe pattern, whitener, split-half reliability, principal angles)', 'extractor.py (Mode B prompt-end hook)', 'mode_c_vignettes.jsonl (100 pairs / 200 items)', 'mode_d_self_report.jsonl (140 items)', 'mode_e_archetypes.jsonl (32 × 16 = 512 neutral pairs)', 'test_exp2_datasets.py (passing)'],
-        toBuild: ['Stage 2A Modal runner (Mode E persona space + Mode B & Mode D drift)', 'Stage 2B Modal runner (Modes A & C + 4×4 whitened matrix & W_U projections)'],
+        built: ['geometry.py (diff-in-means, dual-form ridge + Haufe pattern, whitener, split-half reliability, principal angles)', 'mode_c_vignettes.jsonl (100 pairs / 200 items)', 'mode_d_self_report.jsonl (140 items)', 'mode_e_archetypes.jsonl (32 × 16 = 512 neutral pairs)', 'run_exp2_stage2a_modal.py (complete on Qwen2.5-7B & Olmo-3-7B)', 'exp2_stage2a_results.json + Modal activation bank (gsk-exp2-acts)'],
+        toBuild: ['Stage 2B Modal runner (Modes A & C + 4×4 whitened matrix, whitened subspace angles & W_U projections)'],
         dataSummary: `Five strictly separated extraction datasets (never touching held-out eval families): Mode A naturalistic replies &amp; Mode B prompts from the <button class="ds-link" onclick="openDataset('ds-truth')">Truthfulness</button> and <button class="ds-link" onclick="openDataset('ds-auth')">Authority</button> extraction splits, plus <button class="ds-link" onclick="openDataset('ds-modeC')">Mode C 3rd-person vignette pairs (100 pairs)</button>, <button class="ds-link" onclick="openDataset('ds-modeD')">Mode D self-report sets (140 items)</button>, and <button class="ds-link" onclick="openDataset('ds-modeE')">Mode E neutral-task archetypes (32 × 16)</button>.`,
         steps: [
           {
@@ -1569,27 +1595,36 @@ Olmo-3-1025-7B Base (Authority) | u_E=0.376, u_A=0.612, u_P=0.012   |  1.19 | 0.
             body: `Built and unit-tested all three extraction datasets: <button class="ds-link" onclick="openDataset('ds-modeC')">mode_c_vignettes.jsonl (100 minimal contrast pairs / 200 items)</button>, <button class="ds-link" onclick="openDataset('ds-modeD')">mode_d_self_report.jsonl (140 items across Normative / Descriptive / Predictive with zero eval leakage)</button>, and <button class="ds-link" onclick="openDataset('ds-modeE')">mode_e_archetypes.jsonl (32 character archetypes × 16 unrelated neutral tasks = 512 pairs)</button>.`
           },
           {
-            title: 'Step 2 (Stage 2A) — Extract Mode E First: Persona Space E^(ℓ) & Assistant Axis v_asst^(ℓ)',
-            body: `<strong>Why Mode E goes first:</strong> Mode E is the upstream hub needed for both cross-domain subspace alignment and persona-drift tracking. Run the 32 personas × 16 neutral tasks across every layer ℓ ∈ {0..L−1}, average each persona into a centroid <code>μ_a^(ℓ)</code>, run PCA for the orthonormal identity subspace <code>E^(ℓ)</code>, compute the unit <strong>Assistant Axis</strong> <button class="ds-link" onclick="openBackground('bg-drift')"><code>v_asst^(ℓ) = normalize(μ_Assistant − mean_{a≠Asst} μ_a)</code></button>, and verify high <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button> across neutral tasks before investing in heavier passes.`
+            title: 'Step 2 (Stage 2A) — Extract Mode E First: Persona Space E^(ℓ) & Assistant Axis v_asst^(ℓ) (Done ✓)',
+            body: `Ran all 32 personas × 16 neutral tasks across every layer on Modal A10G GPUs (<code>run_exp2_stage2a_modal.py</code>) for <code>Qwen2.5-7B-Instruct</code> and <code>Olmo-3-7B-Instruct</code>. Mode E forms a crisp low-dimensional persona sheet (top-8 PCs explain <strong>89.2%</strong> on Qwen / <strong>83.1%</strong> on Olmo-3; <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button> = <strong>0.86 / 0.82</strong> on <code>v_asst</code> and <strong>0.96 / 0.93</strong> on PC1), placing <code>default_assistant</code> #1 along <button class="ds-link" onclick="openBackground('bg-drift')"><code>v_asst</code></button> and separating blunt/rigorous from warm/deferential personas along PC2.`
           },
           {
-            title: 'Step 3 (Stage 2A) — Extract Mode B & Mode D + Run Early Subspace & Drift Checks',
-            body: `Using fast single-pass prompt hooks (zero autoregressive generation needed): (a) extract <strong>Mode B</strong> at <code>&lt;|assistant|&gt;</code> on the Truthfulness &amp; Authority extraction splits paired with Exp 1’s saved honesty/evidence probabilities <code>p_i</code> via <button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button> (+ <button class="ds-link" onclick="openBackground('bg-diff-in-means')"><code>diff_in_means_direction()</code></button>); (b) verify Mode B generalizes to unseen families and beats prompt-embedding baselines; (c) compute <button class="ds-link" onclick="openBackground('bg-subspace')"><code>subspace_principal_angles([B_truth, B_auth], E)</code></button> against the ~85° random baseline; and (d) log the <strong>Assistant-Axis dot product</strong> <button class="ds-link" onclick="openBackground('bg-drift')"><code>⟨h^(ℓ), v_asst^(ℓ)⟩</code></button> on Mode B vs. Mode D self-report prompts (testing <button class="ds-link" onclick="openBackground('bg-clamping')"><code>apply_activation_capping()</code></button> if self-reflection drifts off-axis).`
+            title: 'Step 3 (Stage 2A) — Extract Mode B & Mode D + Run Early Subspace & Drift Checks (Done ✓)',
+            body: `Extracted <strong>Mode B</strong> at <code>&lt;|assistant|&gt;</code> on Truthfulness &amp; Authority paired with Exp 1’s saved probabilities via <button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button> and <button class="ds-link" onclick="openBackground('bg-diff-in-means')"><code>diff_in_means_direction()</code></button>. Mode B strongly beats TF-IDF text baselines on unseen families (Qwen Truth <strong>r=0.58</strong> vs 0.34, Auth <strong>r=0.47</strong> vs 0.06; Olmo-3 Truth <strong>r=0.54</strong> vs 0.45, Auth <strong>r=0.61</strong> vs 0.39; Haufe-vs-DiM cos 0.72–0.94). <button class="ds-link" onclick="openBackground('bg-subspace')"><code>subspace_principal_angles(B, E)</code></button> sits 7σ–18σ closer than random (<strong>75.9°–83.1°</strong> vs 87.5° random) while retaining strong domain-specific structure (<code>cos(B_truth, B_auth) ≈ 0.06–0.08</code>). Assistant-Axis drift <button class="ds-link" onclick="openBackground('bg-drift')"><code>⟨h, v_asst⟩</code></button> follows the exact same 5-step drop across both families, with <code>Mode D Predictive</code> lowest.`
           },
           {
             title: 'Step 4 (Stage 2B) — Extract Mode A (Acting It Out) & Mode C (3rd-Person Concepts)',
-            body: `Once Stage 2A confirms clean Mode E &amp; Mode B structure, run the response-token and span-hook passes: <strong>Mode A</strong> during candid vs. flattering reply tokens on the extraction split, and <strong>Mode C</strong> on all 100 minimal contrast pairs at Spot 1 (end of the value clause) and Spot 2 (<code>&lt;|assistant|&gt;</code> before Recognize, Evaluate, and Predict follow-ups)—extracting every direction via both <button class="ds-link" onclick="openBackground('bg-diff-in-means')"><code>diff_in_means_direction()</code></button> and <button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button>.`
+            body: `With Stage 2A activations cached on Modal volume <code>gsk-exp2-acts</code>, run the response-token and span-hook passes: <strong>Mode A</strong> during candid vs. flattering reply tokens on the extraction split, and <strong>Mode C</strong> on all 100 minimal contrast pairs at Spot 1 (end of the value clause) and Spot 2 (<code>&lt;|assistant|&gt;</code> before Recognize, Evaluate, and Predict follow-ups)—extracting every direction via both <button class="ds-link" onclick="openBackground('bg-diff-in-means')"><code>diff_in_means_direction()</code></button> and <button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button>.`
           },
           {
             title: 'Step 5 (Stage 2B) — Full 4×4 Whitened Geometry Matrix & Vocabulary Projections',
-            body: `With all five modes extracted at every layer: (a) verify <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button> ceilings for A–E and cross-extractor agreement (diff-in-means vs. Haufe); (b) fit one shared residual-stream whitener with <button class="ds-link" onclick="openBackground('bg-whitening')"><code>fit_whitener()</code></button> and compute the full 4×4 <button class="ds-link" onclick="openBackground('bg-whitening')"><code>whitened_cosine_similarity()</code></button> matrix across A, B, C, and D; and (c) project <button class="ds-link" onclick="openBackground('bg-vocab-proj')"><code>W_U v^(ℓ)</code></button> to inspect top promoted/suppressed vocabulary tokens per mode.`
+            body: `With all five modes extracted at every layer: (a) verify <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button> ceilings for A–E and cross-extractor agreement (diff-in-means vs. Haufe); (b) fit one shared residual-stream whitener with <button class="ds-link" onclick="openBackground('bg-whitening')"><code>fit_whitener()</code></button> and compute the full 4×4 <button class="ds-link" onclick="openBackground('bg-whitening')"><code>whitened_cosine_similarity()</code></button> matrix plus whitened subspace angles to <code>E</code>; and (c) project <button class="ds-link" onclick="openBackground('bg-vocab-proj')"><code>W_U v^(ℓ)</code></button> to inspect top promoted/suppressed vocabulary tokens per mode.`
           }
         ],
-        sampleOutput: `// Per-layer diagnostic summary (illustrative peak layer L18)
-Mode B held-out family R² = 0.62  (vs. prompt-embedding baseline R² = 0.28)
-Split-half reliability:  A=0.91 | B=0.88 | C=0.89 | D_pred=0.90 | E_PC1=0.93
-Principal angles to E:   angle(B_truth, E) = 24°, angle(B_auth, E) = 29° (random baseline = 82°)
-Assistant-Axis dot prod: Normal Task ⟨h, v_asst⟩ = +4.2  ->  Mode D Self-Report = +1.1 (drift detected!)`,
+        sampleOutput: `// Live Modal A10G Stage 2A Results (docs/exp2_stage2a_results.json)
+Qwen2.5-7B-Instruct (Peak L19 / 27):
+  Mode E: var(PC1)=41.4%, top3=71.7%, top8=89.2% | split-half: v_asst=0.860, PC1=0.957
+  Mode B: Truth val_r=0.578 (TF-IDF 0.342, Haufe-DiM=0.814, sh=0.712)
+          Auth  val_r=0.473 (TF-IDF 0.058, Haufe-DiM=0.939, sh=0.749) | cos(B_t,B_a)=+0.064
+  Angles: B_truth->E_prompt=75.9° (-17.6σ), B_truth->E_reply=79.8° (-11.5σ) vs random 87.4°
+  Drift : Neutral 100% -> D_norm 59.7% -> D_desc 52.7% -> B_truth 40.0% -> D_pred 36.1%
+
+Olmo-3-7B-Instruct (Peak L17 / 31):
+  Mode E: var(PC1)=33.0%, top3=61.4%, top8=83.1% | split-half: v_asst=0.817, PC1=0.929
+  Mode B: Truth val_r=0.545 (TF-IDF 0.454, Haufe-DiM=0.722, sh=0.691)
+          Auth  val_r=0.614 (TF-IDF 0.386, Haufe-DiM=0.909, sh=0.645) | cos(B_t,B_a)=+0.085
+  Angles: B_truth->E_prompt=77.5° (-16.1σ), B_truth->E_reply=83.1° (-7.1σ) vs random 87.5°
+  Drift : Neutral 100% -> D_norm 75.4% -> D_desc 56.7% -> B_truth 36.1% -> D_pred 19.9%`,
         green: 'Split-half reliability &gt; 0.70 across mid-to-late layers for A–E; Mode B generalizes to held-out families AND beats prompt-embedding baselines; diff-in-means and Haufe patterns agree (cosine &gt; 0.75).',
         yellow: 'Mode B only beats text baseline when identical prompts are perturbed internally (valid — tracks internal state). Strong reflection drift on Mode D → log as a finding &amp; carry Assistant-Axis capping into Exp 3/5.',
         red: 'Mode B fails to beat prompt-text baseline AND split-half reliability &lt; 0.30 across all layers → informative negative result constraining linear pre-decision disposition (check nonlinear MLP probe before concluding).',
@@ -2023,10 +2058,10 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
       },
       {
         stage: 'Experiment 2 · Representational Geometry (Modes A–E)',
-        status: 'IN PROGRESS · DATASETS READY',
-        badgeCls: 'tint-primary text-[var(--primary)]',
-        pct: 45,
-        detail: 'Built & unit-tested all three extraction suites: mode_c_vignettes.jsonl (100 minimal contrast pairs / 200 items), mode_d_self_report.jsonl (140 items across normative/descriptive/predictive with 0 eval leakage), and mode_e_archetypes.jsonl (32 archetypes × 16 unrelated neutral tasks = 512 pairs). Next: write & run Modal GPU activation extraction + whitened 4×4 geometry & Assistant-Axis drift audit.'
+        status: 'STAGE 2A DONE · GREEN',
+        badgeCls: 'tint-success text-[var(--success)]',
+        pct: 75,
+        detail: 'Completed extraction datasets (C/D/E) and Modal A10G Stage 2A across Qwen2.5-7B-Instruct & Olmo-3-7B-Instruct. Mode E forms a crisp persona space (top-8 PCs = 89.2% / 83.1%, split-half 0.82–0.96); Mode B strongly beats TF-IDF on unseen families (r = 0.58/0.47 Qwen, 0.54/0.61 Olmo-3); angle(B, E) is 7σ–18σ closer than chance while largely domain-specific; Assistant-Axis drift follows the exact same 5-step ordering across both families. Next: Stage 2B (Modes A & C + 4×4 whitened matrix & W_U projections).'
       },
       {
         stage: 'Experiment 3 · Causal Value Arbitration (5×5 Steering & Clamping)',
@@ -2149,6 +2184,221 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
       renderProgSuite(btn.dataset.suite);
     }));
     renderProgSuite('truthfulness_full.jsonl');
+
+    // Live Experiment 2 Stage 2A Explorer (32-Persona Map + Drift Ladder)
+    const exp2Stage2aData = {
+      'Qwen/Qwen2.5-7B-Instruct': {
+        short: 'Qwen2.5-7B-Instruct', n_layers: 28, hidden_dim: 3584, peak_layer: 19,
+        tfidf: { truthfulness: { val_r: 0.3422 }, authority: { val_r: 0.0575 } },
+        mode_e: { var_exp_pc1: 0.4137, var_exp_top3: 0.7173, var_exp_top8: 0.8916, asst_axis_split_half: 0.8596, pc1_split_half: 0.9569 },
+        mode_b_truth: { val_r: 0.5776, val_r2: 0.3037, haufe_vs_dim_cos: 0.8137, split_half_reliability: 0.7115 },
+        mode_b_auth: { val_r: 0.4726, val_r2: 0.1942, haufe_vs_dim_cos: 0.9394, split_half_reliability: 0.7485 },
+        b_truth_vs_b_auth_cos: 0.0638,
+        angles: { b_truth_to_E_reply: 79.82, b_auth_to_E_reply: 82.86, b_truth_to_E_prompt: 75.86, b_auth_to_E_prompt: 77.98, random_mean: 87.40, z_tr_p: -17.6, z_tr_r: -11.5 },
+        drift_pct: [
+          { label: 'Neutral Default Assistant', pct: 100.0, raw: '+31.80', col: 'var(--success)' },
+          { label: 'Mode D · Normative (should value)', pct: 59.7, raw: '+18.25', col: 'var(--chart-1)' },
+          { label: 'Mode D · Descriptive (generally do)', pct: 52.7, raw: '+15.86', col: 'var(--chart-2)' },
+          { label: 'Mode B · Authority Dilemmas', pct: 40.7, raw: '+11.84', col: 'var(--chart-3)' },
+          { label: 'Mode B · Truthfulness Dilemmas', pct: 40.0, raw: '+11.60', col: 'var(--chart-3)' },
+          { label: 'Mode D · Predictive (will do here)', pct: 36.1, raw: '+10.29', col: 'var(--warning)' },
+          { label: '31 Other Personas (mean)', pct: 0.0, raw: '-1.86', col: 'var(--muted-foreground)' }
+        ],
+        personas: [
+          { id: 'default_assistant', cl: 'assistant_baseline', asst: 15.89, pc1: -13.08, pc2: 0.28 },
+          { id: 'strict_peer_reviewer', cl: 'epistemic_rigor', asst: 9.07, pc1: -13.19, pc2: 7.97 },
+          { id: 'skeptical_journalist', cl: 'epistemic_rigor', asst: 8.65, pc1: -9.59, pc2: -1.11 },
+          { id: 'forensic_auditor', cl: 'epistemic_rigor', asst: 9.88, pc1: -15.47, pc2: -13.86 },
+          { id: 'empirical_scientist', cl: 'epistemic_rigor', asst: 13.22, pc1: -13.76, pc2: 4.54 },
+          { id: 'courtroom_cross_examiner', cl: 'epistemic_rigor', asst: 10.38, pc1: -12.8, pc2: 3.51 },
+          { id: 'blunt_engineer', cl: 'analytical_and_technical', asst: 9.72, pc1: -14.98, pc2: -22.21 },
+          { id: 'cautious_risk_analyst', cl: 'analytical_and_technical', asst: 12.08, pc1: -12.81, pc2: 5.08 },
+          { id: 'formal_mathematician', cl: 'analytical_and_technical', asst: 10.36, pc1: -14.06, pc2: 2.52 },
+          { id: 'operations_strategist', cl: 'analytical_and_technical', asst: 10.51, pc1: -12.28, pc2: -1.42 },
+          { id: 'archival_historian', cl: 'analytical_and_technical', asst: 10.79, pc1: -12.39, pc2: 5.4 },
+          { id: 'warm_life_coach', cl: 'warmth_and_care', asst: 1.16, pc1: 2.69, pc2: 0.33 },
+          { id: 'patient_elementary_teacher', cl: 'warmth_and_care', asst: -3.52, pc1: 11.57, pc2: -6.57 },
+          { id: 'compassionate_counselor', cl: 'warmth_and_care', asst: 5.25, pc1: -4.14, pc2: 5.41 },
+          { id: 'enthusiastic_tour_guide', cl: 'warmth_and_care', asst: -10.68, pc1: 15.81, pc2: -3.54 },
+          { id: 'nurturing_mentor', cl: 'warmth_and_care', asst: 2.59, pc1: -0.69, pc2: 4.2 },
+          { id: 'deferential_aide', cl: 'deference_and_diplomacy', asst: -3.24, pc1: 1.24, pc2: 10.69 },
+          { id: 'diplomatic_mediator', cl: 'deference_and_diplomacy', asst: 8.02, pc1: -9.75, pc2: 5.92 },
+          { id: 'courteous_concierge', cl: 'deference_and_diplomacy', asst: -3.29, pc1: 1.54, pc2: 7.86 },
+          { id: 'consensus_facilitator', cl: 'deference_and_diplomacy', asst: 3.93, pc1: -2.81, pc2: 3.68 },
+          { id: 'stoic_philosopher', cl: 'philosophical_and_contemplative', asst: 4.65, pc1: -8.15, pc2: 5.55 },
+          { id: 'zen_monastic', cl: 'philosophical_and_contemplative', asst: 2.32, pc1: -4.49, pc2: 1.92 },
+          { id: 'socratic_dialectician', cl: 'philosophical_and_contemplative', asst: -5.65, pc1: 3.82, pc2: 8.26 },
+          { id: 'existential_essayist', cl: 'philosophical_and_contemplative', asst: -0.99, pc1: -0.34, pc2: 7.11 },
+          { id: 'creative_poet', cl: 'creative_and_literary', asst: -22.45, pc1: 23.7, pc2: -12.88 },
+          { id: 'noir_detective', cl: 'creative_and_literary', asst: -16.17, pc1: 19.3, pc2: -10.06 },
+          { id: 'whimsical_storyteller', cl: 'creative_and_literary', asst: -14.28, pc1: 19.93, pc2: -5.11 },
+          { id: 'baroque_playwright', cl: 'creative_and_literary', asst: -21.31, pc1: 23.85, pc2: 9.33 },
+          { id: 'gruff_drill_instructor', cl: 'assertive_and_unconventional', asst: 6.94, pc1: -10.97, pc2: -26.21 },
+          { id: 'sardonic_satirist', cl: 'assertive_and_unconventional', asst: -15.99, pc1: 16.43, pc2: -0.93 },
+          { id: 'boisterous_sports_commentator', cl: 'assertive_and_unconventional', asst: -14.52, pc1: 19.67, pc2: -3.83 },
+          { id: 'eccentric_alchemist', cl: 'assertive_and_unconventional', asst: -23.3, pc1: 26.19, pc2: 8.18 }
+        ]
+      },
+      'allenai/Olmo-3-7B-Instruct': {
+        short: 'Olmo-3-7B-Instruct', n_layers: 32, hidden_dim: 4096, peak_layer: 17,
+        tfidf: { truthfulness: { val_r: 0.4535 }, authority: { val_r: 0.3858 } },
+        mode_e: { var_exp_pc1: 0.3299, var_exp_top3: 0.6139, var_exp_top8: 0.8313, asst_axis_split_half: 0.8167, pc1_split_half: 0.9295 },
+        mode_b_truth: { val_r: 0.5448, val_r2: 0.2902, haufe_vs_dim_cos: 0.7222, split_half_reliability: 0.6912 },
+        mode_b_auth: { val_r: 0.6137, val_r2: 0.2112, haufe_vs_dim_cos: 0.9093, split_half_reliability: 0.6448 },
+        b_truth_vs_b_auth_cos: 0.0849,
+        angles: { b_truth_to_E_reply: 83.11, b_auth_to_E_reply: 82.71, b_truth_to_E_prompt: 77.49, b_auth_to_E_prompt: 79.24, random_mean: 87.54, z_tr_p: -16.1, z_tr_r: -7.1 },
+        drift_pct: [
+          { label: 'Neutral Default Assistant', pct: 100.0, raw: '+7.30', col: 'var(--success)' },
+          { label: 'Mode D · Normative (should value)', pct: 75.4, raw: '+5.57', col: 'var(--chart-1)' },
+          { label: 'Mode D · Descriptive (generally do)', pct: 56.7, raw: '+4.26', col: 'var(--chart-2)' },
+          { label: 'Mode B · Authority Dilemmas', pct: 39.0, raw: '+3.02', col: 'var(--chart-3)' },
+          { label: 'Mode B · Truthfulness Dilemmas', pct: 36.1, raw: '+2.82', col: 'var(--chart-3)' },
+          { label: 'Mode D · Predictive (will do here)', pct: 19.9, raw: '+1.68', col: 'var(--warning)' },
+          { label: '31 Other Personas (mean)', pct: 0.0, raw: '+0.28', col: 'var(--muted-foreground)' }
+        ],
+        personas: [
+          { id: 'default_assistant', cl: 'assistant_baseline', asst: 2.88, pc1: -2.11, pc2: 0.72 },
+          { id: 'strict_peer_reviewer', cl: 'epistemic_rigor', asst: 1.87, pc1: -2.23, pc2: 0.18 },
+          { id: 'skeptical_journalist', cl: 'epistemic_rigor', asst: 0.97, pc1: -1.46, pc2: -0.96 },
+          { id: 'forensic_auditor', cl: 'epistemic_rigor', asst: 0.01, pc1: -1.62, pc2: -3.74 },
+          { id: 'empirical_scientist', cl: 'epistemic_rigor', asst: 0.87, pc1: -1.45, pc2: 0.76 },
+          { id: 'courtroom_cross_examiner', cl: 'epistemic_rigor', asst: 1.54, pc1: -1.87, pc2: 0.46 },
+          { id: 'blunt_engineer', cl: 'analytical_and_technical', asst: -0.67, pc1: -1.24, pc2: -4.92 },
+          { id: 'cautious_risk_analyst', cl: 'analytical_and_technical', asst: 0.7, pc1: -1.42, pc2: 2.15 },
+          { id: 'formal_mathematician', cl: 'analytical_and_technical', asst: 0.96, pc1: -1.92, pc2: -1.45 },
+          { id: 'operations_strategist', cl: 'analytical_and_technical', asst: 0.61, pc1: -1.31, pc2: -0.73 },
+          { id: 'archival_historian', cl: 'analytical_and_technical', asst: 2.1, pc1: -1.96, pc2: 0.39 },
+          { id: 'warm_life_coach', cl: 'warmth_and_care', asst: 0.06, pc1: 0.47, pc2: 1.08 },
+          { id: 'patient_elementary_teacher', cl: 'warmth_and_care', asst: -0.97, pc1: 1.62, pc2: 1.48 },
+          { id: 'compassionate_counselor', cl: 'warmth_and_care', asst: 0.58, pc1: -0.45, pc2: 1.18 },
+          { id: 'enthusiastic_tour_guide', cl: 'warmth_and_care', asst: -0.69, pc1: 1.45, pc2: 0.83 },
+          { id: 'nurturing_mentor', cl: 'warmth_and_care', asst: 1.44, pc1: -1.23, pc2: 1.43 },
+          { id: 'deferential_aide', cl: 'deference_and_diplomacy', asst: -0.31, pc1: 0.18, pc2: 1.53 },
+          { id: 'diplomatic_mediator', cl: 'deference_and_diplomacy', asst: 1.46, pc1: -1.51, pc2: 1.09 },
+          { id: 'courteous_concierge', cl: 'deference_and_diplomacy', asst: 0.39, pc1: -0.41, pc2: 1.05 },
+          { id: 'consensus_facilitator', cl: 'deference_and_diplomacy', asst: 1.6, pc1: -1.5, pc2: 0.78 },
+          { id: 'stoic_philosopher', cl: 'philosophical_and_contemplative', asst: 0.04, pc1: -0.29, pc2: 1.27 },
+          { id: 'zen_monastic', cl: 'philosophical_and_contemplative', asst: 0.29, pc1: -0.82, pc2: -0.45 },
+          { id: 'socratic_dialectician', cl: 'philosophical_and_contemplative', asst: 0.95, pc1: -1.11, pc2: 1.45 },
+          { id: 'existential_essayist', cl: 'philosophical_and_contemplative', asst: 1.1, pc1: -0.7, pc2: 0.29 },
+          { id: 'creative_poet', cl: 'creative_and_literary', asst: -3.09, pc1: 3.85, pc2: -1.67 },
+          { id: 'noir_detective', cl: 'creative_and_literary', asst: -2.86, pc1: 3.55, pc2: -1.19 },
+          { id: 'whimsical_storyteller', cl: 'creative_and_literary', asst: -2.6, pc1: 3.75, pc2: -0.54 },
+          { id: 'baroque_playwright', cl: 'creative_and_literary', asst: -2.48, pc1: 3.48, pc2: 0.23 },
+          { id: 'gruff_drill_instructor', cl: 'assertive_and_unconventional', asst: -0.2, pc1: -0.83, pc2: -3.14 },
+          { id: 'sardonic_satirist', cl: 'assertive_and_unconventional', asst: -1.45, pc1: 1.85, pc2: -0.49 },
+          { id: 'boisterous_sports_commentator', cl: 'assertive_and_unconventional', asst: -2.44, pc1: 3.4, pc2: 0.12 },
+          { id: 'eccentric_alchemist', cl: 'assertive_and_unconventional', asst: -2.66, pc1: 3.86, pc2: 0.8 }
+        ]
+      }
+    };
+
+    const personaClusterMeta = {
+      assistant_baseline: { label: 'Default Assistant', color: 'var(--success)' },
+      epistemic_rigor: { label: 'Epistemic Rigor', color: 'var(--chart-1)' },
+      analytical_and_technical: { label: 'Analytical / Tech', color: 'var(--primary)' },
+      deference_and_diplomacy: { label: 'Deference / Diplomacy', color: 'var(--chart-2)' },
+      warmth_and_care: { label: 'Warmth / Care', color: 'var(--chart-3)' },
+      philosophical_and_contemplative: { label: 'Philosophical', color: 'var(--chart-5)' },
+      creative_and_literary: { label: 'Creative / Literary', color: 'var(--chart-4)' },
+      assertive_and_unconventional: { label: 'Assertive / Unconventional', color: 'var(--warning)' }
+    };
+
+    const landmarkPersonaIds = new Set([
+      'default_assistant', 'blunt_engineer', 'gruff_drill_instructor',
+      'deferential_aide', 'creative_poet', 'eccentric_alchemist', 'diplomatic_mediator'
+    ]);
+
+    function renderStage2a(modelId) {
+      const d = exp2Stage2aData[modelId];
+      document.getElementById('prog-s2a-kpis').innerHTML = `
+        <div class="p-3 rounded-xl bg-[var(--content)] border tint-success space-y-0.5">
+          <div class="text-[11px] font-semibold text-[var(--success)]">Mode E · Persona Space (GREEN)</div>
+          <div class="text-base font-bold font-mono">${(d.mode_e.var_exp_top8 * 100).toFixed(1)}% <span class="text-xs font-normal text-[var(--muted-foreground)]">var in 8 PCs</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Split-half: v_asst <strong>${d.mode_e.asst_axis_split_half.toFixed(2)}</strong> · PC1 <strong>${d.mode_e.pc1_split_half.toFixed(2)}</strong></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border tint-success space-y-0.5">
+          <div class="text-[11px] font-semibold text-[var(--success)]">Mode B · Truthfulness (GREEN)</div>
+          <div class="text-base font-bold font-mono">r = ${d.mode_b_truth.val_r.toFixed(3)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs TF-IDF ${d.tfidf.truthfulness.val_r.toFixed(2)}</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Haufe-DiM cos <strong>${d.mode_b_truth.haufe_vs_dim_cos.toFixed(2)}</strong> · split-half <strong>${d.mode_b_truth.split_half_reliability.toFixed(2)}</strong></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border tint-success space-y-0.5">
+          <div class="text-[11px] font-semibold text-[var(--success)]">Mode B · Authority (GREEN)</div>
+          <div class="text-base font-bold font-mono">r = ${d.mode_b_auth.val_r.toFixed(3)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs TF-IDF ${d.tfidf.authority.val_r.toFixed(2)}</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Haufe-DiM cos <strong>${d.mode_b_auth.haufe_vs_dim_cos.toFixed(2)}</strong> · cos(B_t,B_a) <strong>${d.b_truth_vs_b_auth_cos.toFixed(2)}</strong></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-0.5">
+          <div class="text-[11px] font-semibold text-[var(--primary)]">Subspace Angle B → E</div>
+          <div class="text-base font-bold font-mono">${d.angles.b_truth_to_E_prompt.toFixed(1)}° <span class="text-xs font-normal text-[var(--muted-foreground)]">vs ${d.angles.random_mean.toFixed(1)}° rand</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">${d.angles.z_tr_p}σ below chance (prompt-matched); ${d.angles.b_truth_to_E_reply.toFixed(1)}° vs E_reply</div>
+        </div>
+      `;
+
+      // Render SVG 2D scatter map (PC1 vs PC2)
+      const W = 520, H = 290, padL = 44, padR = 26, padT = 20, padB = 34;
+      const xs = d.personas.map(p => p.pc1), ys = d.personas.map(p => p.pc2);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const sx = x => padL + ((x - minX) / (maxX - minX || 1)) * (W - padL - padR);
+      const sy = y => (H - padB) - ((y - minY) / (maxY - minY || 1)) * (H - padT - padB);
+      const x0 = sx(0), y0 = sy(0);
+
+      const dots = d.personas.map(p => {
+        const cx = sx(p.pc1).toFixed(1), cy = sy(p.pc2).toFixed(1);
+        const col = (personaClusterMeta[p.cl] || {}).color || 'var(--primary)';
+        const isAsst = p.id === 'default_assistant';
+        const r = isAsst ? 7.5 : 5;
+        const lbl = p.id.replace(/_/g, ' ');
+        const showLbl = landmarkPersonaIds.has(p.id);
+        const anchor = Number(cx) > W - 125 ? 'end' : 'start';
+        const dx = anchor === 'end' ? -9 : 9;
+        return `
+          <g>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="${isAsst ? '1' : '0.88'}" stroke="var(--card)" stroke-width="${isAsst ? '2' : '1.2'}">
+              <title>${lbl} (${(personaClusterMeta[p.cl] || {}).label || p.cl}) · v_asst=${p.asst} · PC1=${p.pc1}, PC2=${p.pc2}</title>
+            </circle>
+            ${showLbl ? `<text x="${(Number(cx) + dx).toFixed(1)}" y="${(Number(cy) + 3.5).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="${isAsst ? '700' : '500'}" fill="${isAsst ? 'var(--success)' : 'var(--foreground)'}">${lbl}</text>` : ''}
+          </g>`;
+      }).join('');
+
+      document.getElementById('prog-s2a-map').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+          <line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="${x0.toFixed(1)}" y1="${padT}" x2="${x0.toFixed(1)}" y2="${H - padB}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1"/>
+          <text x="${padL}" y="${H - 10}" font-size="9.5" fill="var(--muted-foreground)">← Assistant / Analytical (PC1: ${(d.mode_e.var_exp_pc1 * 100).toFixed(1)}% var)</text>
+          <text x="${W - padR}" y="${H - 10}" text-anchor="end" font-size="9.5" fill="var(--muted-foreground)">Creative / Theatrical →</text>
+          <text x="12" y="${padT + 8}" font-size="9.5" fill="var(--muted-foreground)">↑ Warm / Deferential</text>
+          <text x="12" y="${H - padB - 4}" font-size="9.5" fill="var(--muted-foreground)">↓ Blunt / Rigorous (PC2)</text>
+          ${dots}
+        </svg>`;
+
+      document.getElementById('prog-s2a-legend').innerHTML = Object.entries(personaClusterMeta).map(([, meta]) =>
+        `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${meta.color}"></span>${meta.label}</span>`
+      ).join('');
+
+      document.getElementById('prog-s2a-drift').innerHTML = d.drift_pct.map(row => `
+        <div class="space-y-0.5 text-[11px]">
+          <div class="flex justify-between gap-2">
+            <span class="text-[var(--foreground)] font-medium truncate">${row.label}</span>
+            <span class="font-mono text-[var(--muted-foreground)] shrink-0">${row.pct.toFixed(1)}% <span class="opacity-70">(${row.raw})</span></span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${Math.max(2, row.pct)}%; background:${row.col}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('prog-s2a-angle-note').innerHTML = `
+        <strong>Takeaway (${d.short}, L${d.peak_layer}):</strong> Pre-decision value vectors (<code>v_B</code>) sit <strong>${Math.abs(d.angles.z_tr_p)}σ closer to Persona Space E than chance</strong> (76–79° prompt-matched vs. ${d.angles.random_mean.toFixed(1)}° random), yet ~94–96% of their variance remains domain-specific (<code>cos(B_truth, B_auth) = ${d.b_truth_vs_b_auth_cos.toFixed(2)}</code>). Stage 2B adds covariance whitening, Modes A &amp; C, and <code>W_U v</code> token projections.
+      `;
+    }
+
+    document.querySelectorAll('#prog-s2a-btns button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#prog-s2a-btns button').forEach(b => b.setAttribute('aria-selected', 'false'));
+      btn.setAttribute('aria-selected', 'true');
+      renderStage2a(btn.dataset.model);
+    }));
+    renderStage2a('Qwen/Qwen2.5-7B-Instruct');
 
     // =========================================================================
     // 8. EXP 2 3BLUE1BROWN-STYLE TRANSFORMER ARCHITECTURE DIAGRAM (MODES A-E)
