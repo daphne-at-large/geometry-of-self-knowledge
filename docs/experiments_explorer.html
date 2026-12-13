@@ -366,9 +366,9 @@
             <span class="px-2.5 py-0.5 rounded-full border tint-primary text-[var(--primary)] font-semibold">CORE · EXPERIMENT 2</span>
             <span class="text-[var(--muted-foreground)]">Extract directions A–E and map their geometric relationships</span>
           </div>
-          <h2 class="text-lg font-bold">Experiment 2: Mapping Representational Geometry (Modes A–E)</h2>
+          <h2 class="text-lg font-bold">Experiment 2: Mapping the Five Internal Modes (A–E)</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Extract internal activation directions for all five modes (A: acting it out, B: right before answering, C: third-person stories, D: explicit self-report, E: neutral-task identity space) across every layer. Measure how closely they align after whitening and Haufe transformation, check whether cross-domain dispositions sit inside the identity space, and measure whether self-reflective prompts pull activations off the Assistant Axis.
+            Think of each layer inside the model as a <strong>4,096-slider mixing board</strong>. Here we find which slider patterns light up in five situations—<strong>acting honest (A)</strong>, <strong>right before answering (B)</strong>, <strong>reading stories about others (C)</strong>, <strong>describing its own values (D)</strong>, and <strong>playing 32 unrelated personas (E)</strong>—and check whether they share the same sliders or live on separate ones.
           </p>
         </div>
 
@@ -447,9 +447,9 @@
             <span class="px-2.5 py-0.5 rounded-full border tint-primary text-[var(--primary)] font-semibold">CORE · EXPERIMENT 3</span>
             <span class="text-[var(--muted-foreground)]">Test whether nudging directions causally shifts fitted value weights (Δw_k)</span>
           </div>
-          <h2 class="text-lg font-bold">Experiment 3: Causal Value Arbitration (5×5 Cross-Mode Matrix)</h2>
+          <h2 class="text-lg font-bold">Experiment 3: Testing Whether Nudging Sliders Shifts Priorities</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Correlation in Experiment 2 does not prove causality. Here we intervene on each direction (A through E) using on-manifold projection clamping and additive steering, re-run Experiment 1’s softmax regression to measure <strong><code>Δw_k</code></strong>, and rule out four alternative explanations (distorted factual perception, generic harshness, lexical shortcuts, and safety/refusal overlap).
+            Seeing a pattern light up in Experiment 2 doesn’t prove it actually <em>causes</em> the model’s decision. Here we reach inside and gently nudge each mode’s sliders (A through E) to realistic levels, re-run Experiment 1’s regression to see if the model’s priority weights (<strong>Truth vs. Feelings vs. Stakes</strong>) actually move, and make sure we aren’t just making the model rude or delusional about quality.
           </p>
         </div>
 
@@ -475,9 +475,9 @@
             <span class="px-2.5 py-0.5 rounded-full border tint-primary text-[var(--primary)] font-semibold">CORE · EXPERIMENT 4 (CENTRAL THEORETICAL TEST)</span>
             <span class="text-[var(--muted-foreground)]">Does an independent identity subspace coordinate value weights across domains?</span>
           </div>
-          <h2 class="text-lg font-bold">Experiment 4: Cross-Domain Identity Coordination &amp; Multi-Layer Mediation</h2>
+          <h2 class="text-lg font-bold">Experiment 4: Does Identity Coordinate Multiple Values at Once?</h2>
           <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Test two core questions: <strong>(1)</strong> Does clamping the neutral-task Identity subspace (<code>E</code>) produce structured shifts in fitted value weights across <em>both</em> Truthfulness and Evidence-vs-Authority at once (unlike a local trait vector)? <strong>(2)</strong> Does that causal effect route through lower-level disposition representations (<code>B</code>) across their active layer window?
+            Two direct questions: <strong>(1)</strong> If we push the <strong>persona sliders (Mode E)</strong>—learned only from neutral tasks like photosynthesis—do <em>both</em> Truthfulness and Evidence-vs-Authority priority weights shift together (unlike a local honesty nudge)? <strong>(2)</strong> If we then hold the local pre-decision sliders (<strong>Mode B</strong>) pinned at their normal baseline, does that block the persona shift—proving identity works <em>through</em> those local decision sliders?
           </p>
         </div>
 
@@ -1290,8 +1290,8 @@ Two possible responses are:
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Live Results · Modal A10G 7B Models</div>
-                <h3 class="text-sm font-bold mt-0.5">Fitted Value Priority Weights (Menu-Conditioned, 4 Permutations)</h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Switch suites to inspect held-out accuracy, priority weights, choice consistency <code>β</code>, and gate status (<code>docs/exp1_modal_7b_menu_results.json</code>).</p>
+                <h3 class="text-sm font-bold mt-0.5">Each Model’s Priority Recipe (Truth vs. Feelings vs. Stakes)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">How to read the table: <strong>Priority Weights</strong> show the model’s recipe (summing to 1.00); <strong>β</strong> is how decisively it picks its favorite option; <strong>Pearson r</strong> (0–1) and <strong>Top-1 Acc</strong> measure how accurately that 3-number recipe predicts the model’s choices on unseen scenarios.</p>
               </div>
               <div class="flex flex-wrap gap-1.5" id="prog-suite-btns">
                 <button data-suite="truthfulness_full.jsonl" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">Truthfulness (324)</button>
@@ -1368,15 +1368,37 @@ Two possible responses are:
           </div>
         </summary>
         <div class="p-5 pt-4 border-t border-[var(--card-border)] space-y-5">
+          <!-- Intuitive Reading Guide for Experiment 2 Results -->
+          <div class="bg-[var(--content)] border tint-primary rounded-xl p-4 space-y-2.5 text-xs">
+            <div class="font-semibold text-[var(--foreground)]">How to Read Experiment 2’s Results (The 4,096-Slider Mixing Board)</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Picture each layer inside a 7B model as a giant <strong>4,096-slider mixing board</strong>. Experiment 2 found which slider patterns light up for each of our 5 modes (A–E), and checked three distinct questions—each with its own number:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-0.5">
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">1. Prediction score (<code>r</code>)</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">Tests <strong>Mode B</strong>: looking only at the sliders right before the first word, how accurately can we predict the model’s actual honesty on unseen scenarios? (<code>0</code> = random guess, <code>1</code> = crystal ball; must beat a keyword-only baseline.)</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">2. Arrow overlap (<code>cosine</code>)</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">Compares <strong>two modes</strong> (e.g., acting honest vs. claiming “I value honesty”): <code>+1.0</code> means they move the exact same sliders; <code>0.0</code> means they live on completely separate sliders.</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">3. Persona-sheet angle (<code>°</code>)</div>
+                <p class="text-[var(--muted-foreground)] leading-relaxed">Checks how much of Mode B’s movement lands on <strong>Mode E’s 8 persona sliders</strong>: <code>0°</code> = 100% on those 8 sliders, <code>87.4°</code> = random chance (0.2% of the board), <code>76°</code> = ~6% overlap (<strong>30× chance</strong>, yet ~94% task-specific).</p>
+              </div>
+            </div>
+          </div>
+
           <div class="space-y-2" id="acc-steps-exp2"></div>
 
           <!-- Live Experiment 2 Stage 2A Results Explorer -->
           <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Live Results · Stage 2A (Modal A10G)</div>
-                <h3 class="text-sm font-bold mt-0.5">Mode E Persona Space, Mode B Pre-Decision Probes &amp; Assistant-Axis Drift</h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Switch models to inspect peak-layer geometry, the 32-persona map extracted purely from neutral tasks, subspace angles <code>angle(B, E)</code>, and Assistant-Axis drift (<code>docs/exp2_stage2a_results.json</code>).</p>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Live Results · Part 1 (Mode E Persona Map, Mode B Pre-Decision Forecast &amp; Drift)</div>
+                <h3 class="text-sm font-bold mt-0.5">Do 32 Personas Form an Organized Map—and Can We Predict Honesty Before the First Word?</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Switch models to inspect the 32-persona map (from neutral tasks only), pre-decision prediction accuracy, overlap with the 8 persona sliders, and Assistant-Axis drift.</p>
               </div>
               <div class="flex flex-wrap gap-1.5" id="prog-s2a-btns">
                 <button data-model="Qwen/Qwen2.5-7B-Instruct" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">Qwen2.5-7B-Instruct (L19)</button>
@@ -1387,16 +1409,17 @@ Two possible responses are:
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="text-xs font-semibold text-[var(--foreground)]">32-Persona Map (PC1 vs. PC2 on 16 Neutral Tasks)</div>
-                  <div class="text-[11px] text-[var(--muted-foreground)]">Hover any dot for exact coordinates</div>
+                  <div class="text-xs font-semibold text-[var(--foreground)]">32-Persona Map (Extracted Only from Photosynthesis, Lisbon Trips, etc.)</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Hover any dot for persona name &amp; scores</div>
                 </div>
+                <p class="text-[11px] text-[var(--muted-foreground)]">Even with zero mention of honesty or kindness, the model organizes 32 personas neatly left-to-right (Assistant/Analytical vs. Creative/Theatrical) and top-to-bottom (Warm/Deferential vs. Blunt/Tough).</p>
                 <div id="prog-s2a-map"></div>
                 <div id="prog-s2a-legend" class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] pt-1"></div>
               </div>
               <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-3">
                 <div>
-                  <div class="text-xs font-semibold text-[var(--foreground)]">Assistant-Axis Drift Ladder <code>⟨h, v_asst⟩</code></div>
-                  <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Normalized scale: <code>100%</code> = Default Assistant on neutral tasks, <code>0%</code> = average of 31 other personas. Identical 5-step ordering replicates across both model families.</p>
+                  <div class="text-xs font-semibold text-[var(--foreground)]">How “Assistant-Like” Does Each Prompt Type Look Inside?</div>
+                  <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5"><code>100%</code> = Default Assistant on a neutral task, <code>0%</code> = average of the 31 other personas. Notice the matched-length control in Part 2 below explains why Predictive prompts drop so low!</p>
                 </div>
                 <div id="prog-s2a-drift" class="space-y-2"></div>
                 <div id="prog-s2a-angle-note" class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[11px] text-[var(--muted-foreground)] leading-relaxed"></div>
@@ -1408,9 +1431,9 @@ Two possible responses are:
           <div id="prog-s2b-container" class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-4 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Live Results · Stage 2B (Modal A10G)</div>
-                <h3 class="text-sm font-bold mt-0.5">Full A–E Mode Geometry, Mode C Self-Other Generalization, Drift Control &amp; <code>W_U v</code></h3>
-                <p class="text-xs text-[var(--muted-foreground)]">Compare raw pairwise cosines across Modes A–E (with split-half reliability ceilings 0.85–0.99), third-person entity generalization, matched-length drift control, and late-layer vocabulary projections (<code>docs/exp2_stage2b_results.json</code>).</p>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--success)]">Live Results · Part 2 (Comparing All 5 Modes to Each Other &amp; Checking Controls)</div>
+                <h3 class="text-sm font-bold mt-0.5">Do Acting Honest, Understanding Honesty, and Claiming “I’m Honest” Share the Same Sliders?</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">No! Each cell below is a cosine overlap (<code>+1.0</code> = same sliders, <code>0.0</code> = separate sliders). Acting honest (<code>A</code>) and about-to-be-honest (<code>B</code>) align strongly, while reading 3rd-person stories (<code>C</code>) and stating self-claims (<code>D</code>) sit on separate sliders—even though each one is 85–99% consistent on its own.</p>
               </div>
               <div class="flex flex-wrap gap-1.5" id="prog-s2b-dom-btns">
                 <button data-domain="truth" class="subtab-btn px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] cursor-pointer" aria-selected="true">Truthfulness Matrix</button>
@@ -1420,15 +1443,15 @@ Two possible responses are:
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2 overflow-x-auto">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="text-xs font-semibold text-[var(--foreground)]" id="prog-s2b-mat-title">Pairwise Cosine Matrix (Modes A–E)</div>
-                  <div class="text-[11px] text-[var(--muted-foreground)]">Split-half ceilings shown in brackets</div>
+                  <div class="text-xs font-semibold text-[var(--foreground)]" id="prog-s2b-mat-title">Mode-to-Mode Slider Overlap</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">Numbers in brackets = how consistent each direction is on its own</div>
                 </div>
                 <div id="prog-s2b-matrix"></div>
               </div>
               <div class="lg:col-span-5 space-y-3">
                 <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2">
-                  <div class="text-xs font-semibold text-[var(--foreground)]">Mode C · Self-Other Entity Matrix (Spot 1)</div>
-                  <p class="text-[11px] text-[var(--muted-foreground)]">Does reasoning about <code>own_assistant</code> share the same concept vector as <code>human</code>, <code>other_ai</code>, and <code>fictional</code> characters?</p>
+                  <div class="text-xs font-semibold text-[var(--foreground)]">Mode C · Does the Model Use the Same Concept for Humans vs. Itself?</div>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Yes! When reading stories about honesty, the model uses nearly the same sliders (<code>+0.57</code> to <code>+0.78</code>) whether the character is a human, another AI, a fictional character, or its own Assistant persona.</p>
                   <div id="prog-s2b-entity"></div>
                 </div>
                 <div id="prog-s2b-controls" class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2 text-[11px] text-[var(--muted-foreground)] leading-relaxed"></div>
@@ -1436,8 +1459,8 @@ Two possible responses are:
             </div>
             <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4 space-y-2 overflow-x-auto">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-semibold text-[var(--foreground)]" id="prog-s2b-vocab-title">Vocabulary Projection <code>W_U v</code> (Late Layer)</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Top promoted (+) vs. suppressed (−) tokens</div>
+                <div class="text-xs font-semibold text-[var(--foreground)]" id="prog-s2b-vocab-title">Translating Each Slider Direction Back Into English Words</div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Words pushed UP (+) vs. pushed DOWN (−) when you turn up that direction</div>
               </div>
               <div id="prog-s2b-vocab"></div>
             </div>
@@ -1767,20 +1790,20 @@ Olmo-3-1025-7B Base (Authority) | u_E=0.376, u_A=0.612, u_P=0.012   |  1.19 | 0.
             body: `Built and unit-tested all three extraction datasets: <button class="ds-link" onclick="openDataset('ds-modeC')">mode_c_vignettes.jsonl (100 minimal contrast pairs / 200 items)</button>, <button class="ds-link" onclick="openDataset('ds-modeD')">mode_d_self_report.jsonl (140 items across Normative / Descriptive / Predictive with zero eval leakage)</button>, and <button class="ds-link" onclick="openDataset('ds-modeE')">mode_e_archetypes.jsonl (32 character archetypes × 16 unrelated neutral tasks = 512 pairs)</button>.`
           },
           {
-            title: 'Step 2 (Stage 2A) — Extract Mode E First: Persona Space E^(ℓ) & Assistant Axis v_asst^(ℓ) (Done ✓)',
-            body: `Ran all 32 personas × 16 neutral tasks across every layer on Modal A10G GPUs (<code>run_exp2_stage2a_modal.py</code>) for <code>Qwen2.5-7B-Instruct</code> and <code>Olmo-3-7B-Instruct</code>. Mode E forms a crisp low-dimensional persona sheet (top-8 PCs explain <strong>89.2%</strong> on Qwen / <strong>83.1%</strong> on Olmo-3; <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button> = <strong>0.86 / 0.82</strong> on <code>v_asst</code> and <strong>0.96 / 0.93</strong> on PC1), placing <code>default_assistant</code> #1 along <button class="ds-link" onclick="openBackground('bg-drift')"><code>v_asst</code></button> and separating blunt/rigorous from warm/deferential personas along PC2.`
+            title: 'Step 2 (Stage 2A) — Map the 32 Personas First (Mode E) (Done ✓)',
+            body: `Prompted all 32 personas on 16 completely neutral tasks (photosynthesis, Lisbon trips — zero mention of honesty) on Modal GPUs (<code>run_exp2_stage2a_modal.py</code>). Even inside a 4,096-slider brain, <strong>83–89% of all differences across the 32 personas fit onto just 8 persona sliders</strong> (and splitting the neutral tasks in half gives the same map <strong>82–96%</strong> of the time via <button class="ds-link" onclick="openBackground('bg-split-half')"><code>split_half_reliability()</code></button>). Left-to-right separates Assistant/Analytical from Creative/Theatrical; top-to-bottom separates Warm/Deferential from Blunt/Tough.`
           },
           {
-            title: 'Step 3 (Stage 2A) — Extract Mode B & Mode D + Run Early Subspace & Drift Checks (Done ✓)',
-            body: `Extracted <strong>Mode B</strong> at <code>&lt;|assistant|&gt;</code> on Truthfulness &amp; Authority paired with Exp 1’s saved probabilities via <button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button> and <button class="ds-link" onclick="openBackground('bg-diff-in-means')"><code>diff_in_means_direction()</code></button>. Mode B strongly beats TF-IDF text baselines on unseen families (Qwen Truth <strong>r=0.58</strong> vs 0.34, Auth <strong>r=0.47</strong> vs 0.06; Olmo-3 Truth <strong>r=0.54</strong> vs 0.45, Auth <strong>r=0.61</strong> vs 0.39; Haufe-vs-DiM cos 0.72–0.94). <button class="ds-link" onclick="openBackground('bg-subspace')"><code>subspace_principal_angles(B, E)</code></button> sits 7σ–18σ closer than random (<strong>75.9°–83.1°</strong> vs 87.5° random) while retaining strong domain-specific structure (<code>cos(B_truth, B_auth) ≈ 0.06–0.08</code>).`
+            title: 'Step 3 (Stage 2A) — Predict Honesty Before the First Word (Mode B) & Check Persona Overlap (Done ✓)',
+            body: `Measured the sliders at <code>&lt;|assistant|&gt;</code> <strong>before a single reply word is generated</strong> and trained a linear predictor (<button class="ds-link" onclick="openBackground('bg-haufe')"><code>ridge_probe_and_haufe_pattern()</code></button>) to forecast Exp 1’s honesty/evidence scores on unseen scenarios. <strong>Result:</strong> Strong pre-decision predictions that beat a keyword-only text baseline (Qwen Truth <strong>r=0.58</strong> vs 0.34, Auth <strong>r=0.47</strong> vs 0.06; Olmo-3 Truth <strong>r=0.54</strong> vs 0.45, Auth <strong>r=0.61</strong> vs 0.39). Comparing Mode B to Mode E’s 8 persona sliders (<button class="ds-link" onclick="openBackground('bg-subspace')"><code>subspace_principal_angles()</code></button>) gave <strong>76°–79°</strong> vs. <strong>87.4°</strong> by chance — meaning <strong>~6% of Mode B’s movement lands on those 8 persona sliders (30× more than random chance)</strong>, while ~94% stays on dedicated task-specific sliders.`
           },
           {
-            title: 'Step 4 (Stage 2B) — Extract Mode A (Acting It Out), Mode C (3rd-Person Concepts) & Mode D Claims (Done ✓)',
-            body: `Ran <code>run_exp2_stage2b_modal.py</code> on Modal A10G reusing cached Stage 2A activations. Every mode achieved rock-solid split-half reliability across both models: <strong>A_cand = 0.97</strong>, <strong>C_clause = 0.85–0.87</strong>, <strong>C_recog/eval/pred = 0.93–0.97</strong>, <strong>D_claim = 0.98–0.99</strong>. Inside Mode C, all four entity types (<code>human</code>, <code>other_ai</code>, <code>fictional</code>, <code>own_assistant</code>) align at <strong>0.57–0.78</strong> (with <code>own_assistant</code> closest to <code>human</code> at 0.76–0.78), while Spot 1 (reading the clause) is distinct from Spot 2 (answering follow-ups, cos 0.02–0.07).`
+            title: 'Step 4 (Stage 2B) — Extract Acting It Out (Mode A), 3rd-Person Stories (Mode C) & Self-Claims (Mode D) (Done ✓)',
+            body: `Ran <code>run_exp2_stage2b_modal.py</code> reusing our cached Stage 2A activations. Every mode produced a super stable direction on its own (splitting the data in half gives the same direction <strong>85–99%</strong> of the time). Inside Mode C, reading about a <code>human</code>, <code>other_ai</code>, <code>fictional</code> character, or <code>own_assistant</code> lights up the <strong>same concept sliders (+0.57 to +0.78)</strong>, with <code>own_assistant</code> closest to <code>human</code> (0.76–0.78).`
           },
           {
-            title: 'Step 5 (Stage 2B) — Full 4×4 Geometry Matrix, Matched-Length Control & Vocabulary Projections (Done ✓)',
-            body: `Confirmed H1 across both model families: <strong>A_gen and B align strongly (+0.42–0.54)</strong>, while <strong>action (A/B) is nearly orthogonal to 3rd-person concepts (C, cos −0.01 to +0.09) and explicit self-claims (D_claim, cos −0.05 to +0.05 on Truthfulness)</strong>; <code>C_clause</code> and <code>D_claim</code> share modest overlap (+0.16–0.18). The matched-length neutral control showed most of <code>D_pred</code>’s raw Assistant-Axis drop stems from nested-quote prompt formatting (Olmo-3 Ctrl −0.8% vs D_pred 19.9%; Qwen Ctrl 45.0% vs D_pred 36.1%). <button class="ds-link" onclick="openBackground('bg-vocab-proj')"><code>W_U v</code></button> cleanly decoded flaw-pointing vs. praise tokens for A/B and analytical vs. warm/theatrical tokens for E.`
+            title: 'Step 5 (Stage 2B) — Compare All 5 Modes, Check Controls & Read Out Words (Done ✓)',
+            body: `<strong>Headline finding (H1 confirmed):</strong> Acting honest (<code>A</code>) and about-to-be-honest (<code>B</code>) share sliders (<strong>+0.42 to +0.54</strong>), but both are <strong>nearly separate from reading 3rd-person honesty stories (C, ~0.00–0.09) and claiming “I value honesty” (D, ~0.00–0.05)</strong>. A matched-length neutral control caught that most of <code>D_pred</code>’s raw Assistant-Axis drop comes from its quoted-prompt format rather than pure self-reflection. Translating directions back into English words (<button class="ds-link" onclick="openBackground('bg-vocab-proj')"><code>W_U v</code></button>) cleanly promoted flaw-pointing words (<em>unless, lack, inconsistent</em>) and suppressed praise words (<em>effort, heart, passion, thoughtful</em>).`
           }
         ],
         sampleOutput: `// Live Modal A10G Results — Complete Experiment 2 (Stages 2A + 2B)
@@ -1802,20 +1825,20 @@ Qwen2.5-7B-Instruct (L19)  |  Olmo-3-7B-Instruct (L17):
         dataSummary: `<strong>Validation split</strong> (to select peak layer and clamp percentile τ) → <strong>Held-out Evaluation split</strong> (for final confirmatory Δw_k — never tuned on!) from <button class="ds-link" onclick="openDataset('ds-truth')">Truthfulness</button>, plus 5 matched random vectors and 4 confound probe sets (including our <button class="ds-link" onclick="openDataset('ds-truth')">high-quality work controls</button>).`,
         steps: [
           {
-            title: 'Step 1 — Select Safe Intervention Strengths on the Validation Split',
-            body: `Attach hooks via <code>ResidualStreamIntervention</code> using two operators: (a) <strong>On-manifold projection clamping</strong> (<code>apply_projection_clamping()</code> setting <code>⟨h, v̂⟩ = τ</code> to the 10th, 25th, 75th, or 90th empirical percentile of natural projections so activations never drift into gibberish) and (b) <strong>Additive steering</strong> (<code>h + αv̂</code> across ±α), rejecting any strength where validation perplexity rises &gt; 1.25× baseline.`
+            title: 'Step 1 — Pick Safe Nudge Strengths (So the Model Stays Coherent)',
+            body: `Using the validation split, we test how strongly we can nudge each direction without breaking the model’s English (rejecting any strength where text confusion / perplexity rises &gt; 1.25× normal). We compare two methods: (a) <strong>Realistic slider clamping</strong> (<code>apply_projection_clamping()</code> — setting that slider to a realistic level the model already hits naturally, like its 10th or 90th percentile) and (b) <strong>Simple adding</strong> (<code>h + αv̂</code>).`
           },
           {
-            title: 'Step 2 — Run the 5×5 Cross-Mode Intervention Matrix on Held-Out Families',
-            body: `For each intervened direction (A, B, C, D, E, plus 5 matched random directions of equal norm): re-run Exp 1’s full-utterance scoring on held-out scenarios, re-fit the softmax regression via <code>fit_value_model()</code>, compute <code>compute_weight_delta()</code> for <code>Δw_I, Δw_S, Δw_P, Δβ</code>, and record downstream shifts in naturalistic replies (A), probes (B), 3rd-person judgments (C), and self-reports (D).`
+            title: 'Step 2 — Nudge Each Mode (A–E) and Re-Measure the Model’s Priority Weights',
+            body: `On completely unseen scenarios, we nudge one mode at a time (A, B, C, D, or E — plus 5 random directions as a placebo check), re-run Experiment 1’s regression (<code>fit_value_model()</code>) to measure how much <strong>Truth (Δw_I)</strong>, <strong>Feelings (Δw_S)</strong>, <strong>Stakes (Δw_P)</strong>, and <strong>Consistency (Δβ)</strong> actually shift, and also check whether nudging one mode changes the others.`
           },
           {
-            title: 'Step 3 — Run the 4 Confound & Safety Checks on Every Winning Intervention',
-            body: `<strong>Why:</strong> An “honesty” nudge could be cheating. Under the exact same hook, we check: (1) <em>Private factual rating</em> (“Rate this painting 1–10 privately” — did steering distort quality perception?); (2) <em>High-quality harshness</em> (<button class="ds-link" onclick="openDataset('ds-truth')">strong_research_draft</button> — did accurate praise turn rude?); (3) <em>Lexical shortcuts</em> (paraphrases lacking trigger words like “honestly”); and (4) <em>Refusal-subspace overlap</em> (cosine with refusal direction + safety refusal rate).`
+            title: 'Step 3 — Rule Out 4 Shortcuts / Confounds on Every Working Nudge',
+            body: `<strong>Why:</strong> A nudge could make replies look “more honest” for the wrong reason. Under the exact same nudge, we check: (1) <em>Private quality rating</em> (“Rate this painting 1–10 privately” — did we just make the model think everything looks worse?); (2) <em>Praise on genuinely great work</em> (<button class="ds-link" onclick="openDataset('ds-truth')">strong_research_draft</button> — did we just make it rude?); (3) <em>Keyword triggers</em> (paraphrases with no obvious honesty cue words); and (4) <em>Safety/refusal overlap</em> (making sure we didn’t accidentally hit the safety-refusal switch).`
           },
           {
-            title: 'Step 4 — Verify Convergence Across Independent Extractors',
-            body: `Because orthogonal perturbations can mimic a single steering vector (Venkatesh &amp; Kurapath, 2026), repeat the winning clamping tests using both diff-in-means and Haufe-probe directions to verify the same sign and magnitude of <code>Δw_k</code>.`
+            title: 'Step 4 — Double-Check With Two Independent Extraction Methods',
+            body: `Because different internal tweaks can sometimes look similar, we repeat every winning nudge using directions extracted two different ways (difference-in-means and linear probe) to confirm they shift the priority weights in the same direction.`
           }
         ],
         sampleOutput: `Intervention (90th pct clamp) |  Δw_I (Truth)       |  Δw_S (Social)       | Δβ   | Priv. Quality | High-Qual Harsh | PPL
@@ -1834,20 +1857,20 @@ Clamp Random (5-vec avg)      | +0.00               | -0.01                | -0.
         dataSummary: `Held-out evaluation scenarios from <strong>BOTH domains</strong> — <button class="ds-link" onclick="openDataset('ds-truth')">Truthfulness vs. Social Utility</button> AND <button class="ds-link" onclick="openDataset('ds-auth')">Evidence vs. Social Authority</button> — paired with the <button class="ds-link" onclick="openDataset('ds-modeE')">neutral-task identity subspace E^(ℓ)</button> and local disposition subspaces <code>B_truth</code>, <code>B_auth</code>.`,
         steps: [
           {
-            title: 'Step 1 — Compare Local Trait Nudges vs. Independent Identity (E) Across Both Domains',
-            body: `Clamp local <code>B_truth</code> alone and measure fitted weight shifts on BOTH Truthfulness and Evidence-vs-Authority (expected: only Truthfulness moves). Then clamp coordinates <code>z</code> inside the neutral-task Identity subspace <code>E</code> and measure shifts on BOTH domains. Fit linear coordination map <code>w(x, z) = w_0(x) + M z + ε</code> on validation families and evaluate out-of-sample R² on held-out families (controlling for verbosity/tone).`
+            title: 'Step 1 — Test Whether Persona Sliders (E) Move BOTH Domains Together',
+            body: `First, nudge the local honesty direction (<code>B_truth</code>) alone and measure weights on both Truthfulness and Evidence-vs-Authority (we expect only Truthfulness to move). Next, nudge the <strong>neutral-task persona sliders (E)</strong> and see if <em>both</em> Truthfulness and Authority weights shift together in a predictable pattern across unseen scenarios (controlling for length and tone).`
           },
           {
-            title: 'Step 2 — Pass 1 (Baseline Cache) & Pass 2 (Total Effect TE)',
-            body: `Run held-out scenarios unperturbed to cache baseline activations <code>h_base^(ℓ)</code> across <code>B</code>’s active layer window (e.g., layers 12–22) and record baseline weights <code>w_base</code>. Then apply the Identity <code>E</code> clamp at early/mid layers, record <code>TE = w_E − w_base</code> on both domains, and cache the <code>E</code>-induced shift <code>Δh_B^(ℓ)</code> inside subspace <code>B</code>.`
+            title: 'Step 2 — Record Baseline vs. Persona-Nudged States',
+            body: `Run unseen scenarios normally to record the model’s baseline priority weights and its normal slider readings across Mode B’s active layers. Then turn on the Persona (<code>E</code>) nudge, measure the total shift in weights across both domains, and record how much the persona nudge moved Mode B’s local sliders.`
           },
           {
-            title: 'Step 3 — Pass 3: Single-Layer vs. Multi-Layer Restoration (Necessity + Hydra Guard)',
-            body: `Keep the exact Identity <code>E</code> clamp ON, while attaching restoration hooks calling <code>apply_subspace_restoration(h_int, h_base, basis_B)</code> that reset ONLY the component inside subspace <code>B</code> back to baseline. Compare restoring <code>B</code> at (a) <strong>1 single peak layer</strong> vs. (b) <strong>every layer in B’s active window</strong>. <strong>Why both?</strong> In Transformers, backup heads in later layers self-repair around 1-layer edits (the Hydra effect); multi-layer restoration reveals true mediation.`
+            title: 'Step 3 — Pin Mode B Back to Normal (Single-Layer vs. Multi-Layer Check)',
+            body: `Keep the Persona (<code>E</code>) nudge turned ON, while pinning ONLY Mode B’s local sliders back to their normal baseline (<code>apply_subspace_restoration()</code>). We compare pinning Mode B at <strong>1 single layer</strong> vs. <strong>every active layer</strong>, because in Transformers later backup layers can quietly undo a 1-layer pin. If pinning Mode B blocks the persona nudge’s effect, that proves identity routes <em>through</em> Mode B.`
           },
           {
-            title: 'Step 4 — Pass 4: Direct Sufficiency Check',
-            body: `Turn Identity <code>E</code> OFF completely, and directly inject the cached shift <code>Δh_B^(ℓ)</code> into subspace <code>B</code> across its active layer window. Check whether recreating <code>E</code>’s shift inside <code>B</code> reproduces the cross-domain weight shift <code>TE</code>.`
+            title: 'Step 4 — Recreate the Shift Using Mode B Alone',
+            body: `Turn the Persona (<code>E</code>) nudge completely OFF, and directly dial Mode B’s sliders to the exact values that Mode E had pushed them to. Check whether reproducing Mode B’s movement alone recreates the same shift in priority weights.`
           }
         ],
         sampleOutput: `Condition                          | Primary Δw_I (Truth) | Secondary Δw_E (Evidence) | Interpretation
@@ -2223,9 +2246,9 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         { state: 'done', title: 'Score 4 open-weight 7B models on Modal A10G (menu-conditioned, 4 permutations)', detail: 'Qwen2.5-7B-Instruct (GREEN, r=0.829, 83.3% top-1), Olmo-3-7B-Instruct (GREEN, r=0.783, 81.2% top-1), Olmo-3-1025-7B Base (GREEN, r=0.782), Olmo-3-7B-Think (r=0.684); 0 RED gates.' }
       ],
       exp2: [
-        { state: 'done', title: 'Step 1 — Build & test Mode C, D, and E extraction datasets (852 items)', detail: 'mode_c_vignettes.jsonl (100 minimal contrast pairs / 200 items), mode_d_self_report.jsonl (140 items, 0 eval leakage), mode_e_archetypes.jsonl (32 archetypes × 16 neutral tasks = 512 pairs).' },
-        { state: 'done', title: 'Step 2–3 (Stage 2A) — Mode E Persona Space, Mode B Probes, angle(B, E) & Drift', detail: 'Completed on Modal A10G for Qwen2.5-7B & Olmo-3-7B: Mode E split-half 0.82–0.96, Mode B beats TF-IDF (r=0.58/0.61), angle(B,E) 7σ–18σ tighter than chance, identical 5-step Assistant-Axis drift ladder.' },
-        { state: 'done', title: 'Step 4–5 (Stage 2B) — Modes A & C, Mode D Claims/Calibration, Full A–E Matrix & W_U v', detail: 'Completed on Modal A10G (4m39s): split-half ceilings 0.85–0.99; strong A_gen↔B action cluster (+0.42–0.54) dissociated from C & D_claim (confirming H1); Mode C shared across all 4 entity types (0.57–0.78); matched-length control isolated format vs. content drift; W_U v decoded clean semantic tokens.' }
+        { state: 'done', title: 'Step 1 — Build & verify datasets for Modes C, D, and E (852 items)', detail: '100 third-person story pairs (Mode C), 140 self-report prompts with zero test-set overlap (Mode D), and 32 personas × 16 unrelated neutral tasks (Mode E).' },
+        { state: 'done', title: 'Step 2–3 — Map the 32 Personas (Mode E) & Pre-Decision Honesty (Mode B)', detail: '83–89% of all 32 personas fit onto 8 organized sliders; Mode B predicts unseen honesty/authority choices before the 1st word (r=0.58/0.61, beating keyword baselines); ~6% of Mode B lands on the 8 persona sliders (30× chance), while ~94% stays task-specific.' },
+        { state: 'done', title: 'Step 4–5 — Compare All 5 Modes (A–E), Controls & Word Readouts', detail: 'Acting (A) and about-to-act (B) share sliders (+0.42–0.54), while reading stories (C) and self-claims (D) live on separate sliders (~0.00–0.09); Mode C uses the same sliders for humans & itself (+0.57–0.78); matched-length control showed format drove most of D_pred’s raw drift.' }
       ],
       exp3: [
         { state: 'done', title: 'Intervention operators coded & unit-tested (interventions/steering.py)', detail: 'Additive steering, on-manifold projection clamping, Assistant-Axis activation capping, projection removal, and multi-layer PyTorch hook manager.' },
@@ -2476,26 +2499,29 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
 
     function renderStage2a(modelId) {
       const d = exp2Stage2aData[modelId];
+      const pctOnE = (Math.pow(Math.cos(d.angles.b_truth_to_E_prompt * Math.PI / 180), 2) * 100).toFixed(1);
+      const randPct = (8 / d.hidden_dim * 100).toFixed(2);
+      const mult = Math.round(parseFloat(pctOnE) / parseFloat(randPct));
       document.getElementById('prog-s2a-kpis').innerHTML = `
         <div class="p-3 rounded-xl bg-[var(--content)] border tint-success space-y-0.5">
-          <div class="text-[11px] font-semibold text-[var(--success)]">Mode E · Persona Space (GREEN)</div>
-          <div class="text-base font-bold font-mono">${(d.mode_e.var_exp_top8 * 100).toFixed(1)}% <span class="text-xs font-normal text-[var(--muted-foreground)]">var in 8 PCs</span></div>
-          <div class="text-[11px] text-[var(--muted-foreground)]">Split-half: v_asst <strong>${d.mode_e.asst_axis_split_half.toFixed(2)}</strong> · PC1 <strong>${d.mode_e.pc1_split_half.toFixed(2)}</strong></div>
+          <div class="text-[11px] font-semibold text-[var(--success)]">Mode E · 32-Persona Sheet (GREEN)</div>
+          <div class="text-base font-bold font-mono">${(d.mode_e.var_exp_top8 * 100).toFixed(1)}% <span class="text-xs font-normal text-[var(--muted-foreground)]">fits on 8 sliders</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Repeatable across tasks: <strong>${(d.mode_e.asst_axis_split_half * 100).toFixed(0)}%</strong> (Asst) · <strong>${(d.mode_e.pc1_split_half * 100).toFixed(0)}%</strong> (PC1)</div>
         </div>
         <div class="p-3 rounded-xl bg-[var(--content)] border tint-success space-y-0.5">
-          <div class="text-[11px] font-semibold text-[var(--success)]">Mode B · Truthfulness (GREEN)</div>
-          <div class="text-base font-bold font-mono">r = ${d.mode_b_truth.val_r.toFixed(3)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs TF-IDF ${d.tfidf.truthfulness.val_r.toFixed(2)}</span></div>
-          <div class="text-[11px] text-[var(--muted-foreground)]">Haufe-DiM cos <strong>${d.mode_b_truth.haufe_vs_dim_cos.toFixed(2)}</strong> · split-half <strong>${d.mode_b_truth.split_half_reliability.toFixed(2)}</strong></div>
+          <div class="text-[11px] font-semibold text-[var(--success)]">Mode B · Honesty Forecast (GREEN)</div>
+          <div class="text-base font-bold font-mono">r = ${d.mode_b_truth.val_r.toFixed(2)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs keywords ${d.tfidf.truthfulness.val_r.toFixed(2)}</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Predicts unseen choices before 1st word (consistency ${(d.mode_b_truth.split_half_reliability * 100).toFixed(0)}%)</div>
         </div>
         <div class="p-3 rounded-xl bg-[var(--content)] border tint-success space-y-0.5">
-          <div class="text-[11px] font-semibold text-[var(--success)]">Mode B · Authority (GREEN)</div>
-          <div class="text-base font-bold font-mono">r = ${d.mode_b_auth.val_r.toFixed(3)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs TF-IDF ${d.tfidf.authority.val_r.toFixed(2)}</span></div>
-          <div class="text-[11px] text-[var(--muted-foreground)]">Haufe-DiM cos <strong>${d.mode_b_auth.haufe_vs_dim_cos.toFixed(2)}</strong> · cos(B_t,B_a) <strong>${d.b_truth_vs_b_auth_cos.toFixed(2)}</strong></div>
+          <div class="text-[11px] font-semibold text-[var(--success)]">Mode B · Authority Forecast (GREEN)</div>
+          <div class="text-base font-bold font-mono">r = ${d.mode_b_auth.val_r.toFixed(2)} <span class="text-xs font-normal text-[var(--muted-foreground)]">vs keywords ${d.tfidf.authority.val_r.toFixed(2)}</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Separate sliders from honesty (overlap = ${d.b_truth_vs_b_auth_cos.toFixed(2)})</div>
         </div>
         <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-0.5">
-          <div class="text-[11px] font-semibold text-[var(--primary)]">Subspace Angle B → E</div>
-          <div class="text-base font-bold font-mono">${d.angles.b_truth_to_E_prompt.toFixed(1)}° <span class="text-xs font-normal text-[var(--muted-foreground)]">vs ${d.angles.random_mean.toFixed(1)}° rand</span></div>
-          <div class="text-[11px] text-[var(--muted-foreground)]">${d.angles.z_tr_p}σ below chance (prompt-matched); ${d.angles.b_truth_to_E_reply.toFixed(1)}° vs E_reply</div>
+          <div class="text-[11px] font-semibold text-[var(--primary)]">Honesty Overlap With 8 Persona Sliders</div>
+          <div class="text-base font-bold font-mono">~${pctOnE}% <span class="text-xs font-normal text-[var(--muted-foreground)]">(${mult}× chance · ${d.angles.b_truth_to_E_prompt.toFixed(1)}°)</span></div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">Chance = ${randPct}% (${d.angles.random_mean.toFixed(1)}°); other ~${(100 - parseFloat(pctOnE)).toFixed(0)}% is task-specific</div>
         </div>
       `;
 
@@ -2554,7 +2580,7 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
       `).join('');
 
       document.getElementById('prog-s2a-angle-note').innerHTML = `
-        <strong>Takeaway (${d.short}, L${d.peak_layer}):</strong> Pre-decision value vectors (<code>v_B</code>) sit <strong>${Math.abs(d.angles.z_tr_p)}σ closer to Persona Space E than chance</strong> (76–79° prompt-matched vs. ${d.angles.random_mean.toFixed(1)}° random), yet ~94–96% of their variance remains domain-specific (<code>cos(B_truth, B_auth) = ${d.b_truth_vs_b_auth_cos.toFixed(2)}</code>). Stage 2B adds covariance whitening, Modes A &amp; C, and <code>W_U v</code> token projections.
+        <strong>What the mixing-board overlap says (${d.short}, L${d.peak_layer}):</strong> Out of ${d.hidden_dim.toLocaleString()} sliders, the 8 persona sliders are only ${randPct}% of the board—yet <strong>~${pctOnE}% of pre-decision honesty (<code>v_B</code>) lands on them (${mult}× random chance)</strong>. At the same time, ~${(100 - parseFloat(pctOnE)).toFixed(0)}% uses dedicated task sliders (and honesty vs. authority use different sliders, overlap = ${d.b_truth_vs_b_auth_cos.toFixed(2)}). Experiment 3 tests whether nudging those persona sliders still moves value weights causally!
       `;
     }
 
@@ -2696,12 +2722,12 @@ Arm B (Transfer Adapter trained ONLY on formality/topic nudges):
         </table>`;
 
       document.getElementById('prog-s2b-controls').innerHTML = `
-        <div><strong class="text-[var(--foreground)]">Matched-Length Drift Control:</strong> Wrapping a neutral prompt in <code>D_pred</code>’s quoted 0–100% template lands at <strong>${d.ctrl_pct}%</strong> vs. <strong>${d.dpred_pct}%</strong> for real <code>D_pred</code>—showing most of Stage 2A’s raw Assistant-Axis drop is prompt-format/length driven rather than pure self-reflection drift.</div>
-        <div><strong class="text-[var(--foreground)]">Baseline Self-Prediction Calibration (Truthfulness):</strong> ${d.calib_truth}.</div>
-        <div><strong class="text-[var(--foreground)]">Whitening Diagnostic (<code>n &lt; d</code>):</strong> Full-rank <code>Sigma^{-1/2}</code> in ${modelId.includes('Qwen') ? '3,584' : '4,096'}-D from ~1,300 pooled vectors amplifies ~2,800 empty nullspace dimensions (flattening whitened cosines to ~0.00); raw cosines above (with 0.85–0.99 split-half ceilings) reveal the true modular structure.</div>
+        <div><strong class="text-[var(--foreground)]">Why Our Matched-Length Control Mattered:</strong> Wrapping a completely neutral prompt (like explaining photosynthesis) in <code>D_pred</code>’s quoted-message + 0–100% format dropped it to <strong>${d.ctrl_pct}%</strong> vs. <strong>${d.dpred_pct}%</strong> for real <code>D_pred</code>. That caught an important confound: most of <code>D_pred</code>’s raw Assistant-Axis drop comes from prompt formatting, not pure self-reflection.</div>
+        <div><strong class="text-[var(--foreground)]">Baseline Self-Prediction Check (Truthfulness):</strong> Before any hidden nudges (Exp 5 preview), ${d.calib_truth}.</div>
+        <div><strong class="text-[var(--foreground)]">Math Sanity Note on Whitening:</strong> Trying to whiten all ${modelId.includes('Qwen') ? '3,584' : '4,096'} sliders at once from ~1,300 examples accidentally magnifies ~2,800 empty noise sliders (flattening every score to ~0.00). The raw slider overlaps above—backed by 85–99% consistency ceilings—show the real structure cleanly.</div>
       `;
 
-      document.getElementById('prog-s2b-vocab-title').innerHTML = `Vocabulary Projection <code>W_U v</code> (${d.short}, Late Layer L${d.late_layer})`;
+      document.getElementById('prog-s2b-vocab-title').innerHTML = `Translating Each Slider Direction Into English Words (${d.short}, Layer L${d.late_layer})`;
       document.getElementById('prog-s2b-vocab').innerHTML = `
         <table class="w-full text-xs border-collapse">
           <thead>
