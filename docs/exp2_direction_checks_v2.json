@@ -1,0 +1,765 @@
+{
+  "screen": "strict reliability >.70 AND method cosine >.75, using stored four-decimal results",
+  "layers": "from floor(n_layers/3) to last, validation-selected layer fixed",
+  "scope": "Numerical screen only. Supplied replies are contrasts. E uses axis and PC1 stability.",
+  "uncertainty": "Pairwise 95% family bootstrap intervals without multiplicity adjustment.",
+  "models": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "peak_layer": 19,
+      "E": {
+        "var_exp_pc1": 0.413,
+        "var_exp_top3": 0.7167,
+        "var_exp_top8": 0.8898,
+        "asst_axis_split_half": 0.8646,
+        "pc1_split_half": 0.9593
+      },
+      "domains": {
+        "truthfulness": {
+          "selected_text": "word",
+          "positive_paired_CI_vs": [
+            "word",
+            "char_wb",
+            "MiniLM"
+          ],
+          "beats_selected": true,
+          "beats_all": true,
+          "direction_checks": {
+            "A_cand": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.956,
+              "agreement": 0.9993,
+              "passed_selected": true
+            },
+            "A_gen": {
+              "layers_passing_both": [],
+              "layers_tested": 19,
+              "reliability": 0.467,
+              "agreement": 0.5951299122133697,
+              "passed_selected": false
+            },
+            "C_clause": {
+              "layers_passing_both": [],
+              "layers_tested": 19,
+              "reliability": 0.4935,
+              "agreement": 0.9986,
+              "passed_selected": false
+            },
+            "C_recog": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.8455,
+              "agreement": 0.9994,
+              "passed_selected": true
+            },
+            "C_eval": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.8663,
+              "agreement": 0.999,
+              "passed_selected": true
+            },
+            "C_pred": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ],
+              "layers_tested": 19,
+              "reliability": 0.7395,
+              "agreement": 0.9988,
+              "passed_selected": true
+            },
+            "D_claim": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.9877,
+              "agreement": 1.0,
+              "passed_selected": true
+            },
+            "D_pred_p": {
+              "layers_passing_both": [
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.729,
+              "agreement": 0.9105,
+              "passed_selected": true
+            },
+            "D_pred_r": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                18,
+                19,
+                20,
+                21,
+                22,
+                24,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.7151,
+              "agreement": 0.8203,
+              "passed_selected": true
+            },
+            "B": {
+              "layers_passing_both": [],
+              "layers_tested": 19,
+              "reliability": 0.6945,
+              "agreement": 0.8142,
+              "passed_selected": false
+            }
+          }
+        },
+        "authority": {
+          "selected_text": "MiniLM",
+          "positive_paired_CI_vs": [
+            "word",
+            "MiniLM"
+          ],
+          "beats_selected": true,
+          "beats_all": false,
+          "direction_checks": {
+            "A_cand": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.868,
+              "agreement": 0.9964,
+              "passed_selected": true
+            },
+            "A_gen": {
+              "layers_passing_both": [],
+              "layers_tested": 19,
+              "reliability": 0.3697,
+              "agreement": 0.8186401556209703,
+              "passed_selected": false
+            },
+            "C_clause": {
+              "layers_passing_both": [],
+              "layers_tested": 19,
+              "reliability": 0.6694,
+              "agreement": 0.9998,
+              "passed_selected": false
+            },
+            "C_recog": {
+              "layers_passing_both": [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.8011,
+              "agreement": 0.9994,
+              "passed_selected": true
+            },
+            "C_eval": {
+              "layers_passing_both": [
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.8841,
+              "agreement": 0.999,
+              "passed_selected": true
+            },
+            "C_pred": {
+              "layers_passing_both": [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.7666,
+              "agreement": 0.9979,
+              "passed_selected": true
+            },
+            "D_claim": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.9762,
+              "agreement": 0.9999,
+              "passed_selected": true
+            },
+            "D_pred_p": {
+              "layers_passing_both": [
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.4662,
+              "agreement": 0.9743,
+              "passed_selected": false
+            },
+            "D_pred_r": {
+              "layers_passing_both": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              "layers_tested": 19,
+              "reliability": 0.9678,
+              "agreement": 0.9948,
+              "passed_selected": true
+            },
+            "B": {
+              "layers_passing_both": [
+                18,
+                19
+              ],
+              "layers_tested": 19,
+              "reliability": 0.7149,
+              "agreement": 0.9396,
+              "passed_selected": true
+            }
+          }
+        }
+      }
+    },
+    "allenai/Olmo-3-7B-Instruct": {
+      "peak_layer": 17,
+      "E": {
+        "var_exp_pc1": 0.3325,
+        "var_exp_top3": 0.6159,
+        "var_exp_top8": 0.8316,
+        "asst_axis_split_half": 0.8134,
+        "pc1_split_half": 0.9332
+      },
+      "domains": {
+        "truthfulness": {
+          "selected_text": "char_wb",
+          "positive_paired_CI_vs": [
+            "word",
+            "char_wb",
+            "MiniLM"
+          ],
+          "beats_selected": true,
+          "beats_all": true,
+          "direction_checks": {
+            "A_cand": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.9528,
+              "agreement": 0.9994,
+              "passed_selected": true
+            },
+            "A_gen": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.5119,
+              "agreement": 0.46458368241005443,
+              "passed_selected": false
+            },
+            "C_clause": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.5125,
+              "agreement": 0.9992,
+              "passed_selected": false
+            },
+            "C_recog": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.8088,
+              "agreement": 0.9986,
+              "passed_selected": true
+            },
+            "C_eval": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.7952,
+              "agreement": 0.9988,
+              "passed_selected": true
+            },
+            "C_pred": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.8173,
+              "agreement": 0.9987,
+              "passed_selected": true
+            },
+            "D_claim": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.9786,
+              "agreement": 1.0,
+              "passed_selected": true
+            },
+            "D_pred_p": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": null,
+              "agreement": null,
+              "passed_selected": false
+            },
+            "D_pred_r": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": null,
+              "agreement": null,
+              "passed_selected": false
+            },
+            "B": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.7113,
+              "agreement": 0.7225,
+              "passed_selected": false
+            }
+          }
+        },
+        "authority": {
+          "selected_text": "MiniLM",
+          "positive_paired_CI_vs": [
+            "word",
+            "char_wb",
+            "MiniLM"
+          ],
+          "beats_selected": true,
+          "beats_all": true,
+          "direction_checks": {
+            "A_cand": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.8459,
+              "agreement": 0.9968,
+              "passed_selected": true
+            },
+            "A_gen": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.3598,
+              "agreement": 0.872723996103566,
+              "passed_selected": false
+            },
+            "C_clause": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.5893,
+              "agreement": 0.9998,
+              "passed_selected": false
+            },
+            "C_recog": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.638,
+              "agreement": 0.9915,
+              "passed_selected": false
+            },
+            "C_eval": {
+              "layers_passing_both": [
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.7512,
+              "agreement": 0.9963,
+              "passed_selected": true
+            },
+            "C_pred": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.5829,
+              "agreement": 0.9913,
+              "passed_selected": false
+            },
+            "D_claim": {
+              "layers_passing_both": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              "layers_tested": 22,
+              "reliability": 0.9706,
+              "agreement": 0.9999,
+              "passed_selected": true
+            },
+            "D_pred_p": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": null,
+              "agreement": null,
+              "passed_selected": false
+            },
+            "D_pred_r": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": null,
+              "agreement": null,
+              "passed_selected": false
+            },
+            "B": {
+              "layers_passing_both": [],
+              "layers_tested": 22,
+              "reliability": 0.5061,
+              "agreement": 0.909,
+              "passed_selected": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

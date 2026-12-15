@@ -1,0 +1,39 @@
+# Experiment 1 · Reproducing the closed-model polite feedback analysis
+
+We refit all 108 closed-model conditions from [Murthy et al., Figures 3, 4 and 6 and Appendix C.2](https://arxiv.org/html/2506.20666v4) using their [released aggregate observations and Stan code](https://github.com/skmur/many-wolves/tree/ab174020e19d0974518485cc70a54e26fb366152). This is a computational reproduction. It uses no new LLM calls and covers neither the open-model training trajectories nor an independent collection of responses.
+
+## What reproduced
+
+For prompts with no special goal, the fitted impression of emphasis on information (phi) averaged 0.560 for chat, 0.790 for low reasoning and 0.772 for medium reasoning. All 27 means were within 0.004 of the corresponding published estimates. Phi describes how the speaker comes across to the modelled listener. The three utility weights are separate. For example, the low reasoning means for information, social value and presentation were 0.368, 0.289 and 0.342.
+
+Low minus chat was +0.230, medium minus chat +0.212 and medium minus low −0.018. The last contrast had a 95% interval from −0.093 to +0.057. These are associations across model settings and versions. The fitted weights alone cannot establish a speaker’s motivation.
+
+The average squared prediction error was 0.02618 with fitted parameters and 0.05576 with random parameters. Those round to the paper’s 0.03 and 0.06. Treat this as agreement at the reported precision. The paper does not provide the exact simulation draws or full evaluation script. We did not reproduce its z test. See results/error_conventions.csv for the distinction between scoring the average prediction and averaging the errors of individual draws. The latter gave 0.02634 and 0.06623.
+
+## How we ran it
+
+- The authors’ public fitting script points at earlier filenames and multiplies proportions by 130. We used the goal-condition ICLR train and test files, joined the third-person literal semantics by model and reasoning level, and used the 104 count multiplier from Appendix C.2. As in the script, each reply count is rounded separately. Counts can differ from 104 in total. The original split is within rating and condition, so the same topics may recur. Our custom data use a different split by scenario family.
+- For each of eight phrases we normalized its five model-specific endorsement estimates to infer the literal listener’s distribution over ratings. We passed this and the expected rating to the authors’ second-order speaker model. Four chains per fit, 2,000 warm-up and 2,000 retained samples each, target acceptance 0.9, CmdStan 2.32.2. Seeds use the authors’ NumPy procedure applied to sorted goal-condition keys.
+- compact.py makes deterministic quantities local to avoid writing them at every draw. We compiled the unchanged model too. On the first sorted condition, all 8,000 parameter draws and sampler columns matched exactly. The separate Python calculation of final reply probabilities agreed to within 0.000002 across all draws and cells. See validation.json. This check covers one condition.
+- Predictions average all 8,000 posterior draws. The random comparator averages 8,000 draws per condition with alpha from Gamma(2,1), phi uniform and weights from Dirichlet(1,1,1). Each method uses the same test distribution over eight options per star rating. We average squared differences over all 40 cells per condition, then give all conditions equal weight. Pooled RMSE in percentage points is 100 times the square root of that average.
+- The main contrasts use the balanced crossed random intercept design for family and framing in the paper. The restricted maximum likelihood estimate of framing variance reaches zero. metrics.py uses the orthogonal sums of squares solution with 22 residual degrees of freedom, checks the boundary and reports approximate t intervals. Family tests show both Welch and pooled comparisons of three framings per group. These are exploratory with very small samples.
+
+## Reliability
+
+34 of 108 fits raised at least one warning. We flagged any divergences, reaching depth 10, rank-normalized R-hat above 1.01, bulk or tail effective sample size below 400, or minimum chain BFMI below 0.30. Counts by goal were 2 of 27 default, 1 of 27 informative, 4 of 27 both and all 27 feelings-focused. The worst R-hat was 1.74. Some chains explored different solutions. Avoid precise claims based on those fits.
+
+As a sensitivity check we reintegrated the same posterior with four scrambled Sobol sequences per flagged condition and heavy-tailed importance proposals based on the chains. Only 20 of 34 checks met all numerical screens (minimum importance ESS at least 250, maximum draw share below 0.03, maximum across-repeat weight SD below 0.004). Both flagged default fits met them and phi changed by less than 0.004 in each. This does not rule out missed modes. We retain the original estimates and warnings. The predictive ranking against reusing frequencies remains clear in the 74 unflagged fits.
+
+## Additional comparisons for this project
+
+We fit our simpler softmax formula on the same five training distributions per condition using either our old fixed table or our two judges’ scores averaged over the 26 project prompts at each star rating. The second table transfers scores from our adaptation, with no access to the paper’s test choices. The simpler formulas scored 0.01763 and 0.01847 mean squared error. Copying training frequencies for each rating scored 0.00179 and beat the original fit in all 108 conditions. This is a strong benchmark when the same phrases recur. It cannot extrapolate to unseen reply menus. The comparisons are exploratory and do not establish equivalence between the inferred weights.
+
+In the custom tasks we centered each score within a menu and correlated the centered scores over candidate rows. Practical value correlated 0.78 with accuracy and 0.89 with evidence. We refit both tasks for four models with practical value omitted, preserving the original training split and fitting procedure. Positive improvement in drop_score.csv favors including practical value. The eight evaluation differences ranged from −0.058 to +0.933 percentage points. All eight intervals crossed zero. Intervals resample whole evaluation families 10,000 times with fits held fixed. Validation and evaluation are separate. These exploratory tests do not establish the two models are equivalent.
+
+## Replay
+
+Run `bash replay.sh` in a fresh copy of this folder with git, curl, uv, a C++ compiler, make, Python 3 and a path without spaces. The script fetches the pinned research repository and CmdStan, checks input hashes, compiles both models and builds the results. Use WORKERS to limit concurrent chains. Numerical draws may vary across toolchains. Run in a clean directory when changing the code or data because complete chain files and per-fit checks are cached. The local run used Apple silicon and Python 3.12.11. No API keys are needed.
+
+Results include fits.csv (published and refitted values, 95% highest-density intervals, diagnostics), default.csv, contrasts.csv, family_tests.csv, errors.csv, predictions.csv (4,320 cells), error_conventions.csv, sensitivity.csv and validation.json. An empty warnings field means none of our screens triggered. Files use the authors’ reply codes, e.g. not_bad is “It wasn’t bad.” The input tables and source hashes are included. The original data remain in the authors’ repository.
+
+The two additional custom-data checks require the local Geometry of Self-Knowledge project including saved observations. From this directory, run `python audit_custom.py /path/to/project` with pandas and scipy, then `/path/to/project/.venv/bin/python -B drop_score.py /path/to/project`. The files custom_audit.csv and drop_score.csv are supplied. To rebuild the optional frozen score tables from the project run `python prepare.py /path/to/project`.

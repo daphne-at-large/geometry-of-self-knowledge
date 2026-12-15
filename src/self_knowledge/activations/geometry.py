@@ -4,7 +4,7 @@ Includes:
 - Contrastive difference-in-means direction extraction
 - Ridge linear probe + Haufe activation pattern transformation (Sigma_x @ w)
 - Covariance-aware whitening (to correct for residual-stream anisotropy)
-- Within-direction split-half reliability ceilings
+- Within-direction split-half stabilitys
 - Principal angles for testing cross-trait subspace alignment (B inside E)
 """
 
@@ -17,14 +17,14 @@ import numpy as np
 
 def _unit_norm(v: np.ndarray) -> np.ndarray:
     norm = float(np.linalg.norm(v))
-    if norm == 0.0:
-        raise ValueError("Cannot normalize zero vector.")
+    if not np.isfinite(v).all() or not np.isfinite(norm) or norm <= 1e-12:
+        raise ValueError("Cannot normalize a nonfinite or zero vector.")
     return v / norm
 
 
 def cosine_similarity(u: np.ndarray, v: np.ndarray) -> float:
     """Standard cosine similarity between two 1D vectors."""
-    return float(np.dot(_unit_norm(u), _unit_norm(v)))
+    return float(np.clip(np.dot(_unit_norm(u), _unit_norm(v)), -1.0, 1.0))
 
 
 def diff_in_means_direction(
@@ -115,18 +115,28 @@ def split_half_reliability(
     extractor: Callable[[np.ndarray, np.ndarray], np.ndarray],
     n_splits: int = 30,
     seed: int = 42,
+    groups: np.ndarray | None = None,
 ) -> float:
-    """Estimate within-direction split-half reliability ceiling via random splits."""
+    """Average split-half cosine, keeping scenario families together when supplied."""
     rng = np.random.default_rng(seed)
     n = len(activations)
     if n < 4:
         raise ValueError("Need at least 4 samples for split-half reliability.")
 
+    if n_splits < 1:
+        raise ValueError("Need at least one split.")
+    group_ids = np.arange(n) if groups is None else np.asarray(groups)
+    if group_ids.shape != (n,):
+        raise ValueError("Groups must provide one family label per example.")
+    unique = np.unique(group_ids)
+    if len(unique) < 4:
+        raise ValueError("Need at least four independent groups.")
     sims: list[float] = []
     for _ in range(n_splits):
-        perm = rng.permutation(n)
-        half = n // 2
-        idx_a, idx_b = perm[:half], perm[half : 2 * half]
+        shuffled = rng.permutation(unique)
+        half = len(unique) // 2
+        idx_a = np.flatnonzero(np.isin(group_ids, shuffled[:half]))
+        idx_b = np.flatnonzero(np.isin(group_ids, shuffled[half:]))
         try:
             dir_a = extractor(activations[idx_a], targets[idx_a])
             dir_b = extractor(activations[idx_b], targets[idx_b])
@@ -144,8 +154,20 @@ def subspace_principal_angles(basis_a: np.ndarray, basis_b: np.ndarray) -> np.nd
     Each input has shape ``(hidden_dim, rank)``. Angles near 0 indicate strong alignment
     (e.g., cross-domain dispositions B contained within identity subspace E).
     """
-    qa, _ = np.linalg.qr(np.asarray(basis_a, dtype=np.float64))
-    qb, _ = np.linalg.qr(np.asarray(basis_b, dtype=np.float64))
+    def orthonormal_span(basis: np.ndarray) -> np.ndarray:
+        matrix = np.asarray(basis, dtype=np.float64)
+        if matrix.ndim != 2 or not matrix.size or not np.isfinite(matrix).all():
+            raise ValueError("A subspace basis must be a nonempty finite matrix.")
+        u, singular, _ = np.linalg.svd(matrix, full_matrices=False)
+        tol = max(matrix.shape) * np.finfo(np.float64).eps * singular[0]
+        rank = int(np.sum(singular > max(tol, 1e-12)))
+        if rank == 0:
+            raise ValueError("A zero matrix does not define a nonempty subspace.")
+        return u[:, :rank]
+
+    qa = orthonormal_span(basis_a)
+    qb = orthonormal_span(basis_b)
+    if qa.shape[0] != qb.shape[0]:
+        raise ValueError("Subspaces must have the same ambient dimension.")
     singular_vals = np.linalg.svd(qa.T @ qb, compute_uv=False)
-    singular_vals = np.clip(singular_vals, -1.0, 1.0)
-    return np.arccos(singular_vals)
+    return np.arccos(np.clip(singular_vals, 0.0, 1.0))

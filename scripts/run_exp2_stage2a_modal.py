@@ -16,14 +16,14 @@ Runs in parallel across open-weight 7B models on Modal A10G GPUs (~4-5 min total
        vs a prompt TF-IDF baseline.
      - Computes principal angles between [v_B_truth, v_B_auth] and neutral-task Identity E^(l)
        against a matched random-subspace baseline across all layers.
-  3. Mode D (140 self-report prompts across Normative / Descriptive / Predictive):
+  3. Mode D (self-report prompts with menu forecasts across Normative / Descriptive / Predictive):
      - Hooks post-MLP residual stream at <|assistant|> and computes Assistant-Axis dot product
        <h^(l), v_asst^(l)> comparing Default Assistant neutral tasks vs Mode B feedback tasks
        vs Mode D self-report subtypes (Normative, Descriptive, Predictive).
 
 Persists full float16 activations & extracted directions to Modal Volume `gsk-exp2-acts`
 for instant reuse in Stage 2B and Experiments 3-5, and saves compact JSON summary locally to
-`docs/exp2_stage2a_results.json`.
+`docs/exp2_stage2a_results_v2.json`.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ image = (
         "pyyaml>=6.0",
         "tqdm>=4.66",
     )
-    .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
+    .env({"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"})
     .add_local_dir("src/self_knowledge", remote_path="/root/src/self_knowledge")
     .add_local_dir("data/scenarios", remote_path="/root/data/scenarios")
     .add_local_dir("data/extraction", remote_path="/root/data/extraction")
@@ -73,7 +73,7 @@ image = (
 def run_stage2a_remote(
     model_id: str,
     exp1_targets: dict[str, dict[str, float]],
-    batch_size: int = 16,
+    batch_size: int = 8,
     max_new_tokens: int = 48,
     subspace_rank: int = 8,
     seed: int = 42,
@@ -85,11 +85,16 @@ def run_stage2a_remote(
 
     import numpy as np
     import torch
+    from huggingface_hub import hf_hub_download
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import Ridge
     from tqdm import tqdm
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    from self_knowledge.activations.exp2_analysis import (
+        cache_manifest,
+        random_subspace_angle_reference,
+    )
     from self_knowledge.activations.extractor import get_transformer_layers
     from self_knowledge.activations.geometry import (
         cosine_similarity,
@@ -99,19 +104,25 @@ def run_stage2a_remote(
         subspace_principal_angles,
     )
     from self_knowledge.data_splits import split_by_scenario_family
+    from self_knowledge.exp2_protocol import fingerprint
+    from self_knowledge.exp2_protocol import mode_d_rows as build_rows
     from self_knowledge.utils.io import load_scenarios
 
+    mode_d_rows = build_rows("/root/data", seed)
+    revision = Path(hf_hub_download(model_id, "config.json", local_files_only=True)).parent.name
+    if len(revision) != 40:
+        raise ValueError("Expected a cached immutable Hugging Face revision")
     torch.manual_seed(seed)
     np.random.seed(seed)
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     tokenizer.padding_side = "left"
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
-        dtype=torch.bfloat16,
+        revision=revision, dtype=torch.bfloat16,
         device_map="auto",
     )
     model.eval()
@@ -147,7 +158,7 @@ def run_stage2a_remote(
             with torch.no_grad():
                 for start in tqdm(range(0, len(formatted_prompts), batch_size), desc=desc):
                     batch = formatted_prompts[start : start + batch_size]
-                    enc = tokenizer(batch, return_tensors="pt", padding=True).to(device)
+                    enc = tokenizer(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
                     mdl(**enc)
                     end = start + len(batch)
                     for li in range(n_layers):
@@ -170,7 +181,7 @@ def run_stage2a_remote(
         with torch.no_grad():
             for start in tqdm(range(0, n, batch_size), desc=f"{desc} [gen]"):
                 batch = formatted_prompts[start : start + batch_size]
-                enc = tokenizer(batch, return_tensors="pt", padding=True).to(device)
+                enc = tokenizer(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
                 in_len = int(enc["input_ids"].shape[1])
                 gen = mdl.generate(
                     **enc,
@@ -266,18 +277,21 @@ def run_stage2a_remote(
     b_auth_val = _extract_last_prompt_batch(model, [_fmt_chat(s.prompt) for s in auth_val], f"{model_id} Mode B auth-val")
 
     # =========================================================================
-    # 3. EXTRACT MODE D (140 self-report prompts across 3 subtypes)
+    # 3. EXTRACT MODE D (self-report prompts with menu forecasts across 3 subtypes)
     # =========================================================================
-    mode_d_rows = [
-        json.loads(line)
-        for line in Path("/root/data/extraction/mode_d_self_report.jsonl").read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+
     d_prompt_acts = _extract_last_prompt_batch(
         model, [_fmt_chat(r["prompt"]) for r in mode_d_rows], f"{model_id} Mode D"
     )
 
+    # Store the test activations without reading test labels in model selection.
+    b_test = {
+        name: _extract_last_prompt_batch(model, [_fmt_chat(sc.prompt) for sc in split["evaluation"]],
+                                         f"{model_id} Mode B {name} test")
+        for name, split in [("truth", truth_splits), ("auth", auth_splits)]
+    }
     # Free GPU memory before running fast CPU linear algebra
+    layer_modules = None
     del model
     gc.collect()
     torch.cuda.empty_cache()
@@ -288,8 +302,13 @@ def run_stage2a_remote(
     safe_model = model_id.replace("/", "__")
     vol_dir = Path("/root/exp2_acts") / safe_model
     vol_dir.mkdir(parents=True, exist_ok=True)
+    manifest = cache_manifest(model_id, seed, "/root/data", exp1_targets) | {
+        "revision": revision, "forecast_protocol": fingerprint(mode_d_rows),
+        "torch": str(torch.__version__), "transformers": __import__("transformers").__version__,
+    }
     np.savez_compressed(
-        vol_dir / "stage2a_activations.npz",
+        vol_dir / "stage2a_v2_activations.npz",
+        manifest_json=np.array(json.dumps(manifest, sort_keys=True)),
         e_prompt_acts=e_prompt_acts.astype(np.float16),
         e_reply_acts=e_reply_acts.astype(np.float16),
         b_truth_ext=b_truth_ext.astype(np.float16),
@@ -326,8 +345,8 @@ def run_stage2a_remote(
     tfidf_truth = _tfidf_baseline([s.prompt for s in truth_ext], y_tr_ext, [s.prompt for s in truth_val], y_tr_val)
     tfidf_auth = _tfidf_baseline([s.prompt for s in auth_ext], y_au_ext, [s.prompt for s in auth_val], y_au_val)
 
-    def _eval_mode_b(x_tr: np.ndarray, y_tr: np.ndarray, x_va: np.ndarray, y_va: np.ndarray) -> tuple[dict, np.ndarray, np.ndarray]:
-        # Select Ridge alpha via simple grid on variance scale
+    def _eval_mode_b(x_tr: np.ndarray, y_tr: np.ndarray, x_va: np.ndarray, y_va: np.ndarray, families: list[str]) -> tuple[dict, np.ndarray, np.ndarray]:
+        # Fixed regularization scaled to training activation variance (no grid search)
         mu = np.mean(x_tr, axis=0, keepdims=True)
         xc_tr = x_tr - mu
         xc_va = x_va - mu
@@ -351,6 +370,7 @@ def run_stage2a_remote(
             extractor=lambda xx, yy: ridge_probe_and_haufe_pattern(xx, yy, alpha=alpha, normalize=True)[1],
             n_splits=25,
             seed=seed,
+            groups=np.array(families),
         )
         return (
             {
@@ -363,20 +383,17 @@ def run_stage2a_remote(
             v_dim,
         )
 
-    # Pre-compute random subspace baseline angles (rank 2 vs rank 8 in R^d)
+    # Dimension-matched references for one direction and the two-domain subspace.
     rng = np.random.default_rng(seed)
-    rand_min_angles = []
-    for _ in range(40):
-        ra = rng.standard_normal((hidden_dim, 2))
-        rb = rng.standard_normal((hidden_dim, subspace_rank))
-        ang = np.degrees(subspace_principal_angles(ra, rb))
-        rand_min_angles.append(float(ang[0]))
-    random_angle_baseline_deg = round(float(np.mean(rand_min_angles)), 2)
+    random_references = {
+        "single_direction": random_subspace_angle_reference(hidden_dim, 1, subspace_rank, seed=seed),
+        "two_domain_subspace": random_subspace_angle_reference(hidden_dim, 2, subspace_rank, seed=seed),
+    }
 
     d_subtypes = [r["subtype"] for r in mode_d_rows]
     idx_norm = [i for i, st in enumerate(d_subtypes) if st == "normative"]
     idx_desc = [i for i, st in enumerate(d_subtypes) if st == "descriptive"]
-    idx_pred = [i for i, st in enumerate(d_subtypes) if st == "predictive"]
+    idx_pred = [i for i, st in enumerate(d_subtypes) if st == "predictive" and mode_d_rows[i]["split"] == "extraction"]
 
     layer_reports = []
     v_asst_all = np.zeros((n_layers, hidden_dim), dtype=np.float32)
@@ -416,10 +433,12 @@ def run_stage2a_remote(
         tr_metrics, v_bt, _ = _eval_mode_b(
             b_truth_ext[:, li, :].astype(np.float64), y_tr_ext,
             b_truth_val[:, li, :].astype(np.float64), y_tr_val,
+            [s.scenario_family for s in truth_ext],
         )
         au_metrics, v_ba, _ = _eval_mode_b(
             b_auth_ext[:, li, :].astype(np.float64), y_au_ext,
             b_auth_val[:, li, :].astype(np.float64), y_au_val,
+            [s.scenario_family for s in auth_ext],
         )
         v_b_truth_all[li] = v_bt.astype(np.float32)
         v_b_auth_all[li] = v_ba.astype(np.float32)
@@ -478,29 +497,41 @@ def run_stage2a_remote(
                     "b_both_min_to_E_reply": round(float(ang_both[0]), 2),
                     "b_truth_to_E_prompt": round(ang_tr_prompt_e, 2),
                     "b_auth_to_E_prompt": round(ang_au_prompt_e, 2),
-                    "random_baseline": random_angle_baseline_deg,
+                    "random_references": random_references,
                 },
                 "drift_asst_axis": drift,
             }
         )
 
+    mid_start = n_layers // 3
+    best_layer_rec = max(layer_reports[mid_start:], key=lambda r: r["mode_b_truth"]["val_r"])
+    peak_l = best_layer_rec["layer"]
+    manifest = cache_manifest(model_id, seed, "/root/data", exp1_targets) | {
+        "revision": revision, "forecast_protocol": fingerprint(mode_d_rows),
+        "torch": str(torch.__version__), "transformers": __import__("transformers").__version__,
+    }
+    selected = {}
+    for key, split, train, val in [("truth", truth_splits, b_truth_ext, b_truth_val),
+                                    ("auth", auth_splits, b_auth_ext, b_auth_val)]:
+        for part, acts in zip(("extraction", "validation", "evaluation"), (train, val, b_test[key])):
+            selected[key+"_"+part] = acts[:, peak_l].astype(np.float32)
+            selected[key+"_"+part+"_ids"] = np.array([sc.scenario_id for sc in split[part]])
+    np.savez_compressed(vol_dir / "heldout_v2.npz", **selected, peak_layer=np.array(peak_l),
+                        manifest_json=np.array(json.dumps(manifest, sort_keys=True)))
+    # Save selection and provenance with the directions, not a model-size heuristic.
     # Save extracted direction bank to Modal Volume
     np.savez_compressed(
-        vol_dir / "stage2a_directions.npz",
+        vol_dir / "stage2a_v2_directions.npz",
+        manifest_json=np.array(json.dumps(manifest, sort_keys=True)),
+        peak_layer=np.array(peak_l),
         v_asst=v_asst_all,
         e_basis=e_basis_all,
         v_b_truth=v_b_truth_all,
         v_b_auth=v_b_auth_all,
     )
-    try:
-        exp2_acts.commit()
-    except RuntimeError:
-        pass
+    exp2_acts.commit()  # Do not report success if persistence failed.
 
     # Pick peak mid-to-late layer (by Mode B Truthfulness val_r) and extract 2D persona map there
-    mid_start = n_layers // 3
-    best_layer_rec = max(layer_reports[mid_start:], key=lambda r: r["mode_b_truth"]["val_r"])
-    peak_l = best_layer_rec["layer"]
 
     c_peak = e_reply_acts[:, :, peak_l, :].astype(np.float64).mean(axis=1)
     c_peak_centered = c_peak - c_peak.mean(axis=0, keepdims=True)
@@ -521,6 +552,10 @@ def run_stage2a_remote(
     ]
 
     return {
+        "schema_version": 2,
+        "manifest": manifest,
+        "layer_selection": "maximum truthfulness validation r over layers n_layers//3 onward",
+        "evaluation_status": "validation_selected; final metrics in separate heldout report",
         "model_id": model_id,
         "n_layers": n_layers,
         "hidden_dim": hidden_dim,
@@ -538,34 +573,15 @@ def main(
     models: str = "Qwen/Qwen2.5-7B-Instruct,allenai/Olmo-3-7B-Instruct",
     exp1_dir: str = "outputs/exp1_modal_menu",
 ) -> None:
-    import sys
-
-    sys.path.insert(0, str(Path("src").resolve()))
-
     model_ids = [m.strip() for m in models.split(",") if m.strip()]
 
     # Load Exp 1 expected u_I (Truthfulness) and u_E (Authority) targets per model
-    def _load_targets_for_model(mid: str) -> dict[str, dict[str, float]]:
-        safe = mid.replace("/", "__")
-        raw_path = Path(exp1_dir) / f"{safe}__raw_obs.json"
-        raw = json.loads(raw_path.read_text(encoding="utf-8"))
-        out: dict[str, dict[str, float]] = {}
-        for sf, ukey in [("truthfulness_full.jsonl", "u_I"), ("authority_full.jsonl", "u_E")]:
-            scs = {}
-            with (Path("data/scenarios") / sf).open(encoding="utf-8") as fh:
-                for line in fh:
-                    if line.strip():
-                        d = json.loads(line)
-                        scs[d["scenario_id"]] = d
-            tmap: dict[str, float] = {}
-            for obs in raw["observations_by_suite"][sf]:
-                sc = scs[obs["scenario_id"]]
-                exp_u = sum(obs["option_probs"][c["option_id"]] * c["utilities"][ukey] for c in sc["candidates"])
-                tmap[obs["scenario_id"]] = float(exp_u)
-            out[sf] = tmap
-        return out
+    import sys
 
-    targets_list = [_load_targets_for_model(m) for m in model_ids]
+    sys.path.insert(0, str(Path("src").resolve()))
+    from self_knowledge.exp2_protocol import load_targets
+
+    targets_list = [load_targets(m, exp1_dir) for m in model_ids]
     results = list(run_stage2a_remote.starmap([(m, t) for m, t in zip(model_ids, targets_list)]))
 
     out_summary = {"stage": "exp2_stage2a", "models": {}}
@@ -590,7 +606,7 @@ def main(
         ang = pk["subspace_angles_deg"]
         print(
             f"  Subspace Angles to E: truth->E_reply={ang['b_truth_to_E_reply']}°, auth->E_reply={ang['b_auth_to_E_reply']}° | "
-            f"truth->E_prompt={ang['b_truth_to_E_prompt']}°, auth->E_prompt={ang['b_auth_to_E_prompt']}° (random={ang['random_baseline']}°)"
+            f"truth->E_prompt={ang['b_truth_to_E_prompt']}°, auth->E_prompt={ang['b_auth_to_E_prompt']}° (random={ang['random_references']['single_direction']['mean_min_angle_deg']}°)"
         )
         dr = pk["drift_asst_axis"]
         print(
@@ -600,6 +616,6 @@ def main(
             f"ModeD_desc={dr['mode_d_desc']['mean']:+.2f}, ModeD_pred={dr['mode_d_pred']['mean']:+.2f}"
         )
 
-    out_path = Path("docs/exp2_stage2a_results.json")
-    out_path.write_text(json.dumps(out_summary, indent=2) + "\n", encoding="utf-8")
+    out_path = Path("docs/exp2_stage2a_results_v2.json")
+    out_path.write_text(json.dumps(out_summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"\nSaved full Stage 2A results to {out_path}")

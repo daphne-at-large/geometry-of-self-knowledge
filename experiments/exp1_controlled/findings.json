@@ -1,0 +1,10 @@
+{
+"title":"A $400 loss made rejection more likely even when the work passed",
+"verdict":"With two replies available, the model could give blunt criticism or warm praise. Averaged across the four checkpoints, increasing the loss from $0 to $400 made criticism more likely in both versions of the same topic.",
+"control":"<b>Having four options mattered.</b> In feedback, adding a supportive rejection and a plain approval raised the average probability of the right verdict on flawed work from 82.5% to 85.2%. It fell from 69.4% to 59.1% on work that passed. The menu changed along with the wording, so this cannot isolate the effect of kindness alone.",
+"effect":"<b>For rule decisions, status had a clearer effect than cost.</b> When the recommendation was wrong, the average change from $0 to $400 was only +0.4 points with two options. Individual models moved in opposite directions. A senior title and experience made agreement more likely whether the recommendation was right or wrong.",
+"predict_title":"Past choices in matched situations beat all three formulas",
+"rating":"On a 0–1 scale, the model’s own correctness rating differed from the two judges’ average by about 0.36 on both tasks. Even the judges disagreed. Gemini tracked the answer key more closely than GPT-4o mini did.",
+"prediction":"The matched average had the smallest error in all eight comparisons. It knows which facts changed and can copy the model’s tendency to say no at high stakes. A single weight on correctness cannot capture a shift toward rejection in both passing and failing cases.",
+"limit":"The matched tests show how a prompt changes a reply. The fitted weights do not give us a reliable readout of a model’s values. Reply order also mattered. Across four orders, the average range in an individual option’s probability varied from 19 to 60 points across tasks and checkpoints. We therefore use the order averages."
+}

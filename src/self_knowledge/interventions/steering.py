@@ -23,8 +23,8 @@ from self_knowledge.activations.extractor import get_transformer_layers
 def _unit_vec(v: np.ndarray) -> np.ndarray:
     arr = np.asarray(v, dtype=np.float64)
     norm = float(np.linalg.norm(arr))
-    if norm == 0.0:
-        raise ValueError("Direction vector cannot have zero norm.")
+    if not np.isfinite(arr).all() or not np.isfinite(norm) or norm <= 1e-12:
+        raise ValueError("Direction vector must be finite and have nonzero norm.")
     return arr / norm
 
 

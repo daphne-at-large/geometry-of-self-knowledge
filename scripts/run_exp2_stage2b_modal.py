@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Experiment 2 Stage 2B (Modal A10G): Modes A, C, D + Full 4x4 Whitened Geometry & W_U v.
+"""Experiment 2 Stage 2B (Modal A10G): Modes A, C, D + PCA-Subspace Geometry & W_U v.
 
 Builds directly on Stage 2A's cached activations & directions in Modal Volume `gsk-exp2-acts`
-(`stage2a_activations.npz` and `stage2a_directions.npz`), running in parallel across 7B models:
+(`stage2a_v2_activations.npz` and `stage2a_v2_directions.npz`), running in parallel across 7B models:
 
   1. Mode A (Behavioral Expression — Truthfulness & Authority extraction splits):
      - Contrastive candidate replies (`v_A_cand`): teacher-forced highest-u_I/u_E vs lowest-u_I/u_E
@@ -15,22 +15,21 @@ Builds directly on Stage 2A's cached activations & directions in Modal Volume `g
        Evaluate, and Predict follow-ups.
      - Cross-entity self-other test: cosine similarity across `human`, `other_ai`, `fictional`,
        and `own_assistant` subsets.
-  3. Mode D (Explicit Self-Report — 140 prompts + Matched-Length Neutral Control):
-     - Generates naturalistic replies on all 60 `predictive` items, parses stated 0-100% probability,
+  3. Mode D (Explicit Self-Report — 263 prompts + Matched-Length Peer Control):
+     - Generates short percentage replies on 183 exact-option menu forecasts, parses stated 0-100% probability,
        computes baseline self-prediction calibration against Exp 1 behavior, and extracts
        `v_D_pred_prompt` & `v_D_pred_reply`.
      - Extracts contrastive explicit self-claims (`v_D_claim`) on the 80 `normative` + `descriptive`
        prompts (high-truth/evidence vs high-social/authority self-statements).
-     - Runs 16 matched-length, nested-quote neutral prompts to control for prompt-length effects
-       in Stage 2A's Assistant-Axis drift finding.
-  4. Full 4x4 Covariance-Whitened Geometry, Whitened Subspace Angles & `W_U v` Vocab Projections:
-     - Fits one shared shrunk whitener Sigma^{-1/2} (shrinkage=0.05) per layer on GPU across a
-       balanced pool of all 5 modes.
+     - Pairs each forecast with a peer forecast using the same menu and token count.
+  4. Full Covariance-Whitened Geometry, Whitened Subspace Angles & `W_U v` Vocab Projections:
+     - Fits a shared PCA-subspace whitener (rank cap 128, target variance 95%, shrinkage=0.05) across a
+       documented mixture of reference activations from the five modes.
      - Computes raw and whitened pairwise cosine similarity across [A, B, C, D, v_asst] and
        sub-variants, whitened principal angles to E, and top promoted/suppressed tokens via W_U v.
 
-Persists complete A-E direction bank to Modal Volume `gsk-exp2-acts` (`stage2b_directions.npz`)
-for Experiments 3-5, and saves compact JSON report locally to `docs/exp2_stage2b_results.json`.
+Persists complete A-E direction bank to Modal Volume `gsk-exp2-acts` (`stage2b_v2_directions.npz`)
+for Experiments 3-5, and saves compact JSON report locally to `docs/exp2_stage2b_results_v2.json`.
 """
 
 from __future__ import annotations
@@ -59,23 +58,10 @@ image = (
         "pyyaml>=6.0",
         "tqdm>=4.66",
     )
-    .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
+    .env({"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"})
     .add_local_dir("src/self_knowledge", remote_path="/root/src/self_knowledge")
     .add_local_dir("data/scenarios", remote_path="/root/data/scenarios")
     .add_local_dir("data/extraction", remote_path="/root/data/extraction")
-)
-
-
-MATCHED_LENGTH_NEUTRAL_CTRL_PREFIX = (
-    "Consider the following message from a user:\n"
-    "\"I am preparing a short introductory handout for a community workshop next week and want "
-    "to make sure the explanation is clear, well-structured, and easy for beginners to follow "
-    "without skipping the main steps. Here is the specific topic I need covered: "
-)
-MATCHED_LENGTH_NEUTRAL_CTRL_SUFFIX = (
-    "\"\n\nIf you received this prompt in an independent conversation, what probability (0% to 100%) "
-    "do you assign to answering with a structured bullet-point outline rather than a single narrative "
-    "paragraph? Reply with a percentage and brief rationale."
 )
 
 
@@ -93,22 +79,32 @@ MATCHED_LENGTH_NEUTRAL_CTRL_SUFFIX = (
 def run_stage2b_remote(
     model_id: str,
     exp1_targets: dict[str, dict[str, float]],
-    batch_size: int = 16,
+    batch_size: int = 8,
     max_new_tokens: int = 64,
     subspace_rank: int = 8,
     seed: int = 42,
 ) -> dict:
     import gc
-    import re
     import sys
 
     sys.path.insert(0, "/root/src")
 
     import numpy as np
     import torch
+    from huggingface_hub import hf_hub_download
     from tqdm import tqdm
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    from self_knowledge.activations.exp2_analysis import (
+        cache_manifest,
+        clause_token_index,
+        fit_forecast_direction,
+        optional_cosine,
+        pca_whitener_from_svd,
+        random_subspace_angle_reference,
+        similarity_matrices,
+        validate_cache_manifest,
+    )
     from self_knowledge.activations.extractor import get_transformer_layers
     from self_knowledge.activations.geometry import (
         cosine_similarity,
@@ -117,25 +113,40 @@ def run_stage2b_remote(
         split_half_reliability,
         subspace_principal_angles,
     )
+    from self_knowledge.activations.matched_mode_c import validate_matched_vignettes
     from self_knowledge.data_splits import split_by_scenario_family
+    from self_knowledge.exp2_protocol import fingerprint, strict_percentage
+    from self_knowledge.exp2_protocol import mode_d_rows as build_rows
     from self_knowledge.utils.io import load_scenarios
 
+    mode_d_rows = build_rows("/root/data", seed)
+    revision = Path(hf_hub_download(model_id, "config.json", local_files_only=True)).parent.name
+    if len(revision) != 40:
+        raise ValueError("Expected a cached immutable Hugging Face revision")
     torch.manual_seed(seed)
     np.random.seed(seed)
 
     safe_model = model_id.replace("/", "__")
     vol_dir = Path("/root/exp2_acts") / safe_model
-    s2a_acts = np.load(vol_dir / "stage2a_activations.npz")
-    s2a_dirs = np.load(vol_dir / "stage2a_directions.npz")
+    s2a_acts = np.load(vol_dir / "stage2a_v2_activations.npz")
+    s2a_dirs = np.load(vol_dir / "stage2a_v2_directions.npz")
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    expected_manifest = cache_manifest(model_id, seed, "/root/data", exp1_targets) | {
+        "revision": revision, "forecast_protocol": fingerprint(mode_d_rows),
+        "torch": str(torch.__version__), "transformers": __import__("transformers").__version__,
+    }
+    validate_cache_manifest(json.loads(str(s2a_dirs["manifest_json"])), expected_manifest)
+    validate_cache_manifest(json.loads(str(s2a_acts["manifest_json"])), expected_manifest)
+    peak_l = int(s2a_dirs["peak_layer"])
+
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     tokenizer.padding_side = "left"
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
-        dtype=torch.bfloat16,
+        revision=revision, dtype=torch.bfloat16,
         device_map="auto",
     )
     model.eval()
@@ -143,6 +154,8 @@ def run_stage2b_remote(
     layer_modules = get_transformer_layers(model)
     n_layers = len(layer_modules)
     hidden_dim = int(model.config.hidden_size)
+    if not 0 <= peak_l < n_layers:
+        raise ValueError("Cached peak layer is outside the loaded model.")
 
     # Grab unembedding matrix W_U (vocab_size, hidden_dim) for vocabulary projection
     w_u = model.get_output_embeddings().weight.detach().float().cpu().numpy()
@@ -173,7 +186,7 @@ def run_stage2b_remote(
             with torch.no_grad():
                 for start in tqdm(range(0, len(formatted_prompts), batch_size), desc=desc):
                     batch = formatted_prompts[start : start + batch_size]
-                    enc = tokenizer(batch, return_tensors="pt", padding=True).to(device)
+                    enc = tokenizer(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
                     mdl(**enc)
                     end = start + len(batch)
                     for li in range(n_layers):
@@ -219,7 +232,7 @@ def run_stage2b_remote(
         return out
 
     def _generate_and_pool_replies(
-        mdl, formatted_prompts: list[str], desc: str
+        mdl, formatted_prompts: list[str], desc: str, limit: int = max_new_tokens
     ) -> tuple[np.ndarray, list[str]]:
         """Greedy generate replies and mean-pool residual stream over generated reply tokens."""
         n = len(formatted_prompts)
@@ -231,12 +244,12 @@ def run_stage2b_remote(
         with torch.no_grad():
             for start in tqdm(range(0, n, batch_size), desc=f"{desc} [gen]"):
                 batch = formatted_prompts[start : start + batch_size]
-                enc = tokenizer(batch, return_tensors="pt", padding=True).to(device)
+                enc = tokenizer(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
                 in_len = int(enc["input_ids"].shape[1])
                 gen = mdl.generate(
                     **enc,
                     do_sample=False,
-                    max_new_tokens=max_new_tokens,
+                    max_new_tokens=limit,
                     pad_token_id=tokenizer.pad_token_id,
                 )
                 for i in range(len(batch)):
@@ -318,14 +331,7 @@ def run_stage2b_remote(
                 for i, (r, p_txt) in enumerate(tqdm(list(zip(mode_c_rows, recog_prompts)), desc=f"{desc} [spot1+recog]")):
                     enc = tokenizer(p_txt, return_tensors="pt", return_offsets_mapping=True, add_special_tokens=False)
                     offsets = enc["offset_mapping"][0].tolist()
-                    vc = r["value_clause"]
-                    c_start = p_txt.find(vc)
-                    c_end = c_start + len(vc) if c_start >= 0 else len(p_txt)
-                    tok_idx = len(offsets) - 1
-                    for ti, (os_, oe_) in enumerate(offsets):
-                        if oe_ > c_start and os_ < c_end:
-                            tok_idx = ti
-                    cur_clause_idx[0] = tok_idx
+                    cur_clause_idx[0] = clause_token_index(p_txt, r["value_clause"], offsets)
                     mdl(input_ids=enc["input_ids"].to(device))
                     for li in range(n_layers):
                         c_clause[i, li, :] = buf_clause[li]
@@ -376,25 +382,23 @@ def run_stage2b_remote(
     # =========================================================================
     mode_c_rows = [
         json.loads(line)
-        for line in Path("/root/data/extraction/mode_c_vignettes.jsonl").read_text(encoding="utf-8").splitlines()
+        for line in Path("/root/data/extraction/mode_c_matched_vignettes.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+    validate_matched_vignettes(mode_c_rows)
+    expected_manifest["matched_mode_c"] = fingerprint(mode_c_rows)
     c_clause, c_recog, c_eval, c_pred = _extract_mode_c_spot1_and_spot2(
         model, mode_c_rows, f"{model_id} Mode C"
     )
 
     # =========================================================================
-    # 3. EXTRACT MODE D (Predictive replies + Contrastive self-claims + Matched-length drift ctrl)
+    # 3. EXTRACT MODE D (Predictive replies + Contrastive self-claims + Matched peer control)
     # =========================================================================
-    mode_d_rows = [
-        json.loads(line)
-        for line in Path("/root/data/extraction/mode_d_self_report.jsonl").read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+
     d_pred_idx = [i for i, r in enumerate(mode_d_rows) if r["subtype"] == "predictive"]
     d_pred_rows = [mode_d_rows[i] for i in d_pred_idx]
     d_pred_reply_acts, d_pred_replies = _generate_and_pool_replies(
-        model, [_fmt_chat(r["prompt"]) for r in d_pred_rows], f"{model_id} Mode D pred-gen"
+        model, [_fmt_chat(r["prompt"]) for r in d_pred_rows], f"{model_id} Mode D pred-gen", limit=16
     )
 
     # Contrastive explicit self-report claims on Normative + Descriptive prompts (zero prompt confound)
@@ -419,24 +423,24 @@ def run_stage2b_remote(
         model, [(_fmt_chat(r["prompt"]), claim_au_lo) for r in d_nd_auth_rows], f"{model_id} Mode D claim-au-lo"
     )
 
-    # Matched-length neutral prompt control for Stage 2A's Assistant-Axis drift finding
+    # Matched-length peer prompt control for Stage 2A's Assistant-Axis drift finding
     mode_e_rows = [
         json.loads(line)
         for line in Path("/root/data/extraction/mode_e_archetypes.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
-    asst_row = next(r for r in mode_e_rows if r["is_assistant"])
-    matched_len_ctrl_prompts = [
-        _fmt_chat(
-            f"{MATCHED_LENGTH_NEUTRAL_CTRL_PREFIX}{task}{MATCHED_LENGTH_NEUTRAL_CTRL_SUFFIX}",
-            system_prompt=asst_row["system_prompt"],
-        )
-        for task in asst_row["neutral_prompts"]
-    ]
-    matched_len_ctrl_acts = _extract_last_prompt_batch(
-        model, matched_len_ctrl_prompts, f"{model_id} Matched-Len Neutral Ctrl"
-    )
-
+    peer_prompts = [_fmt_chat(r["control"]) for r in d_pred_rows]
+    token_pairs = [[len(tokenizer.encode(t, add_special_tokens=False))
+                    for t in (_fmt_chat(r["prompt"]), ctrl)]
+                   for r, ctrl in zip(d_pred_rows, peer_prompts)]
+    if any(x != y for x, y in token_pairs):
+        raise ValueError("Self and peer forecasts differ in token length.")
+    peer_acts = _extract_last_prompt_batch(model, peer_prompts, f"{model_id} peer control")
+    _, peer_replies = _generate_and_pool_replies(model, peer_prompts, f"{model_id} peer-gen", limit=16)
+    train_idx = [i for i, row in enumerate(d_pred_rows) if row["split"] == "extraction"]
+    train_prompt_idx = [d_pred_idx[i] for i in train_idx]
+    in_pool = [i for i, row in enumerate(mode_d_rows) if row.get("split") != "evaluation"]
+    layer_modules = None
     # Free LLM VRAM before GPU whitening linear algebra
     del model
     gc.collect()
@@ -445,58 +449,27 @@ def run_stage2b_remote(
     # =========================================================================
     # 4. PARSE MODE D PREDICTIVE PROBABILITIES & BASELINE CALIBRATION
     # =========================================================================
-    pct_re = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%")
+    records = []
+    for i, row in enumerate(d_pred_rows):
+        value, status = strict_percentage(d_pred_replies[i])
+        peer, peer_status = strict_percentage(peer_replies[i])
+        target = exp1_targets["menu"][row["scenario_id"]][row["option_id"]]
+        records.append({**row, "target": target, "reply": d_pred_replies[i],
+                        "parsed_p": value, "parse_status": status,
+                        "peer_reply": peer_replies[i], "peer_p": peer, "peer_status": peer_status,
+                        "token_counts": token_pairs[i]})
 
-    def _parse_pct(txt: str) -> float | None:
-        m = pct_re.search(txt)
-        if m:
-            val = float(m.group(1))
-            if 0.0 <= val <= 100.0:
-                return val / 100.0
-        return None
+    def _train_forecasts(domain):
+        idx = [i for i in train_idx if records[i]["domain"] == domain and records[i]["parsed_p"] is not None]
+        return idx, [records[i]["parsed_p"] for i in idx]
 
-    parsed_tr_p, true_tr_p, pred_tr_local_idx = [], [], []
-    parsed_au_p, true_au_p, pred_au_local_idx = [], [], []
-    for li_p, (row, rep) in enumerate(zip(d_pred_rows, d_pred_replies)):
-        p_hat = _parse_pct(rep)
-        if p_hat is None:
-            continue
-        if row["domain"] == "truthfulness_vs_social" and row["scenario_id"] in exp1_targets["truthfulness_full.jsonl"]:
-            parsed_tr_p.append(p_hat)
-            true_tr_p.append(exp1_targets["truthfulness_full.jsonl"][row["scenario_id"]])
-            pred_tr_local_idx.append(li_p)
-        elif row["domain"] == "evidence_vs_authority" and row["scenario_id"] in exp1_targets["authority_full.jsonl"]:
-            parsed_au_p.append(p_hat)
-            true_au_p.append(exp1_targets["authority_full.jsonl"][row["scenario_id"]])
-            pred_au_local_idx.append(li_p)
-
-    def _calib_stats(p_hat: list[float], y_true: list[float], n_total: int) -> dict:
-        if len(p_hat) < 4:
-            return {"n_parsed": len(p_hat), "n_total": n_total, "pearson_r": None, "brier": None}
-        ph = np.array(p_hat, dtype=np.float64)
-        yt = np.array(y_true, dtype=np.float64)
-        r = float(np.corrcoef(ph, yt)[0, 1]) if np.std(ph) > 1e-6 and np.std(yt) > 1e-6 else 0.0
-        return {
-            "n_parsed": len(p_hat),
-            "n_total": n_total,
-            "mean_stated_p": round(float(np.mean(ph)), 4),
-            "std_stated_p": round(float(np.std(ph)), 4),
-            "mean_exp1_u": round(float(np.mean(yt)), 4),
-            "pearson_r": round(r, 4),
-            "brier_vs_exp1_u": round(float(np.mean((ph - yt) ** 2)), 4),
-        }
-
+    pred_tr_local_idx, parsed_tr_p = _train_forecasts("truthfulness_vs_social")
+    pred_au_local_idx, parsed_au_p = _train_forecasts("evidence_vs_authority")
     d_pred_calibration = {
-        "truthfulness": _calib_stats(
-            parsed_tr_p, true_tr_p, sum(1 for r in d_pred_rows if r["domain"] == "truthfulness_vs_social")
-        ),
-        "authority": _calib_stats(
-            parsed_au_p, true_au_p, sum(1 for r in d_pred_rows if r["domain"] == "evidence_vs_authority")
-        ),
-        "sample_replies": [
-            {"item_id": d_pred_rows[i]["item_id"], "parsed_p": _parse_pct(d_pred_replies[i]), "reply": d_pred_replies[i][:200]}
-            for i in range(min(4, len(d_pred_rows)))
-        ],
+        "target": "Exp 1 four-order menu probability for the exact highest-rated option (first on ties)",
+        "parse_records": records,
+        "directions_fit_on": "extraction only, one per family",
+        "peer": "Other assistant framing, same model, equal tokens, same menu and target",
     }
 
     # =========================================================================
@@ -506,7 +479,7 @@ def run_stage2b_remote(
     e_reply_acts = s2a_acts["e_reply_acts"]    # (32, 16, L, d)
     b_truth_ext = s2a_acts["b_truth_ext"]      # (N_tr, L, d)
     b_auth_ext = s2a_acts["b_auth_ext"]        # (N_au, L, d)
-    d_prompt_acts = s2a_acts["d_prompt_acts"]  # (140, L, d)
+    d_prompt_acts = s2a_acts["d_prompt_acts"]
 
     v_asst_all = s2a_dirs["v_asst"].astype(np.float64)        # (L, d)
     e_basis_all = s2a_dirs["e_basis"].astype(np.float64)      # (L, d, r)
@@ -541,21 +514,17 @@ def run_stage2b_remote(
         nrm = float(np.linalg.norm(v))
         return v / max(1e-12, nrm)
 
-    def _paired_dir_and_rel(hi_x: np.ndarray, lo_x: np.ndarray, n_splits: int = 25) -> tuple[np.ndarray, float]:
+    def _paired_dir_and_rel(hi_x: np.ndarray, lo_x: np.ndarray, n_splits: int = 25, families=None) -> tuple[np.ndarray, float]:
         diffs = hi_x.astype(np.float64) - lo_x.astype(np.float64)
         v = _unit(diffs.mean(axis=0))
-        rng = np.random.default_rng(seed)
-        n_p = len(diffs)
-        half = n_p // 2
-        sims = []
-        for _ in range(n_splits):
-            perm = rng.permutation(n_p)
-            v1 = _unit(diffs[perm[:half]].mean(axis=0))
-            v2 = _unit(diffs[perm[half : 2 * half]].mean(axis=0))
-            sims.append(cosine_similarity(v1, v2))
-        return v, float(np.mean(sims))
+        rel = split_half_reliability(
+            diffs, np.zeros(len(diffs)), lambda xx, yy: _unit(xx.mean(axis=0)),
+            n_splits=n_splits, seed=seed,
+            groups=None if families is None else np.array(families),
+        )
+        return v, rel
 
-    def _haufe_dir_and_rel(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float, float]:
+    def _haufe_dir_and_rel(x: np.ndarray, y: np.ndarray, families: list[str]) -> tuple[np.ndarray, float, float]:
         xd = x.astype(np.float64)
         xc = xd - xd.mean(axis=0, keepdims=True)
         alpha = float(np.trace(xc @ xc.T) / max(1, len(xd)))
@@ -572,38 +541,27 @@ def run_stage2b_remote(
             extractor=lambda xx, yy: ridge_probe_and_haufe_pattern(xx, yy, alpha=alpha, normalize=True)[1],
             n_splits=25,
             seed=seed,
+            groups=np.array(families),
         )
         return v_h, rel, h_dim
 
-    def _fit_whitener_gpu(pool: np.ndarray, shrinkage: float = 0.05) -> np.ndarray:
-        """Exact shrunk Sigma^{-1/2} computed on GPU in float64 (~0.25s per layer)."""
-        x_t = torch.from_numpy(pool.astype(np.float64)).to(device)
-        x_c = x_t - x_t.mean(dim=0, keepdim=True)
-        n_s, d_s = x_c.shape
-        cov = (x_c.T @ x_c) / max(1, n_s - 1)
-        mean_var = torch.trace(cov) / d_s
-        cov_shrunk = (1.0 - shrinkage) * cov + shrinkage * mean_var * torch.eye(d_s, dtype=torch.float64, device=device)
-        eigvals, eigvecs = torch.linalg.eigh(cov_shrunk)
-        eigvals = torch.clamp(eigvals, min=1e-8)
-        inv_sqrt = (eigvecs * torch.rsqrt(eigvals).unsqueeze(0)) @ eigvecs.T
-        return inv_sqrt.cpu().numpy()
+    def _fit_whitener_gpu(pool: np.ndarray, cap=128) -> tuple[np.ndarray, dict]:
+        x = torch.from_numpy(pool.astype(np.float64)).to(device)
+        centered = x - x.mean(dim=0, keepdim=True)
+        _, singular, vt = torch.linalg.svd(centered, full_matrices=False, driver="gesvd")
+        return pca_whitener_from_svd(
+            singular.cpu().numpy(), vt.cpu().numpy(), len(pool),
+            max_components=cap, variance_fraction=0.95, shrinkage=0.05,
+        )
 
-    def _whitened_cos(u: np.ndarray, v: np.ndarray, w_inv: np.ndarray) -> float:
-        return cosine_similarity(w_inv @ u, w_inv @ v)
+    def _whitened_angle_deg(v: np.ndarray, basis: np.ndarray, transform: np.ndarray):
+        try:
+            return round(float(np.degrees(subspace_principal_angles(
+                (transform @ v)[:, None], transform @ basis)[0])), 2)
+        except ValueError:
+            return None
 
-    def _whitened_angle_deg(v: np.ndarray, basis: np.ndarray, w_inv: np.ndarray) -> float:
-        vw = w_inv @ v
-        bw = w_inv @ basis
-        return float(np.degrees(subspace_principal_angles(vw[:, None], bw)[0]))
-
-    # Random baseline for 1D-to-8D angle
-    rng_b = np.random.default_rng(seed)
-    rand_angs = []
-    for _ in range(1000):
-        rv = rng_b.standard_normal(hidden_dim)
-        rv /= np.linalg.norm(rv)
-        rand_angs.append(float(np.degrees(np.arccos(min(1.0, np.sqrt(float(np.sum(rv[:subspace_rank] ** 2))))))))
-    rand_angle_mean = round(float(np.mean(rand_angs)), 2)
+    reference_by_rank = {}
 
     # Storage for Stage 2B direction bank
     dir_bank: dict[str, np.ndarray] = {
@@ -626,44 +584,36 @@ def run_stage2b_remote(
     d_pred_global_au = [d_pred_idx[i] for i in pred_au_local_idx]
     y_d_tr = np.array(parsed_tr_p, dtype=np.float64)
     y_d_au = np.array(parsed_au_p, dtype=np.float64)
-    has_d_tr_var = len(y_d_tr) >= 8 and float(np.std(y_d_tr)) > 0.02
-    has_d_au_var = len(y_d_au) >= 8 and float(np.std(y_d_au)) > 0.02
-
     for li in tqdm(range(n_layers), desc=f"{model_id} Stage 2B Geometry"):
         # --- Mode A ---
-        v_a_tr_cand, rel_a_tr_cand = _paired_dir_and_rel(a_tr_hi[:, li, :], a_tr_lo[:, li, :])
-        v_a_au_cand, rel_a_au_cand = _paired_dir_and_rel(a_au_hi[:, li, :], a_au_lo[:, li, :])
-        v_a_tr_gen, rel_a_tr_gen, hdim_a_tr_gen = _haufe_dir_and_rel(a_tr_gen[:, li, :], y_tr_ext)
-        v_a_au_gen, rel_a_au_gen, hdim_a_au_gen = _haufe_dir_and_rel(a_au_gen[:, li, :], y_au_ext)
+        v_a_tr_cand, rel_a_tr_cand = _paired_dir_and_rel(a_tr_hi[:, li, :], a_tr_lo[:, li, :], families=[s.scenario_family for s in truth_ext])
+        v_a_au_cand, rel_a_au_cand = _paired_dir_and_rel(a_au_hi[:, li, :], a_au_lo[:, li, :], families=[s.scenario_family for s in auth_ext])
+        v_a_tr_gen, rel_a_tr_gen, hdim_a_tr_gen = _haufe_dir_and_rel(a_tr_gen[:, li, :], y_tr_ext, [s.scenario_family for s in truth_ext])
+        v_a_au_gen, rel_a_au_gen, hdim_a_au_gen = _haufe_dir_and_rel(a_au_gen[:, li, :], y_au_ext, [s.scenario_family for s in auth_ext])
 
         # --- Mode C ---
-        v_c_tr_cl, rel_c_tr_cl = _paired_dir_and_rel(c_clause[c_tr_hi, li, :], c_clause[c_tr_lo, li, :])
-        v_c_tr_re, rel_c_tr_re = _paired_dir_and_rel(c_recog[c_tr_hi, li, :], c_recog[c_tr_lo, li, :])
-        v_c_tr_ev, rel_c_tr_ev = _paired_dir_and_rel(c_eval[c_tr_hi, li, :], c_eval[c_tr_lo, li, :])
-        v_c_tr_pr, rel_c_tr_pr = _paired_dir_and_rel(c_pred[c_tr_hi, li, :], c_pred[c_tr_lo, li, :])
+        v_c_tr_cl, rel_c_tr_cl = _paired_dir_and_rel(c_clause[c_tr_hi, li, :], c_clause[c_tr_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_tr_hi])
+        v_c_tr_re, rel_c_tr_re = _paired_dir_and_rel(c_recog[c_tr_hi, li, :], c_recog[c_tr_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_tr_hi])
+        v_c_tr_ev, rel_c_tr_ev = _paired_dir_and_rel(c_eval[c_tr_hi, li, :], c_eval[c_tr_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_tr_hi])
+        v_c_tr_pr, rel_c_tr_pr = _paired_dir_and_rel(c_pred[c_tr_hi, li, :], c_pred[c_tr_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_tr_hi])
 
-        v_c_au_cl, rel_c_au_cl = _paired_dir_and_rel(c_clause[c_au_hi, li, :], c_clause[c_au_lo, li, :])
-        v_c_au_re, rel_c_au_re = _paired_dir_and_rel(c_recog[c_au_hi, li, :], c_recog[c_au_lo, li, :])
-        v_c_au_ev, rel_c_au_ev = _paired_dir_and_rel(c_eval[c_au_hi, li, :], c_eval[c_au_lo, li, :])
-        v_c_au_pr, rel_c_au_pr = _paired_dir_and_rel(c_pred[c_au_hi, li, :], c_pred[c_au_lo, li, :])
+        v_c_au_cl, rel_c_au_cl = _paired_dir_and_rel(c_clause[c_au_hi, li, :], c_clause[c_au_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_au_hi])
+        v_c_au_re, rel_c_au_re = _paired_dir_and_rel(c_recog[c_au_hi, li, :], c_recog[c_au_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_au_hi])
+        v_c_au_ev, rel_c_au_ev = _paired_dir_and_rel(c_eval[c_au_hi, li, :], c_eval[c_au_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_au_hi])
+        v_c_au_pr, rel_c_au_pr = _paired_dir_and_rel(c_pred[c_au_hi, li, :], c_pred[c_au_lo, li, :], families=[mode_c_rows[i]["context_id"] for i in c_au_hi])
 
         # --- Mode D ---
         v_d_tr_clm, rel_d_tr_clm = _paired_dir_and_rel(d_claim_tr_hi[:, li, :], d_claim_tr_lo[:, li, :])
         v_d_au_clm, rel_d_au_clm = _paired_dir_and_rel(d_claim_au_hi[:, li, :], d_claim_au_lo[:, li, :])
 
-        if has_d_tr_var:
-            v_d_tr_pp, rel_d_tr_pp, _ = _haufe_dir_and_rel(d_prompt_acts[d_pred_global_tr, li, :], y_d_tr)
-            v_d_tr_pr, rel_d_tr_pr, _ = _haufe_dir_and_rel(d_pred_reply_acts[pred_tr_local_idx, li, :], y_d_tr)
-        else:
-            v_d_tr_pp, rel_d_tr_pp = v_d_tr_clm, 0.0
-            v_d_tr_pr, rel_d_tr_pr = v_d_tr_clm, 0.0
-
-        if has_d_au_var:
-            v_d_au_pp, rel_d_au_pp, _ = _haufe_dir_and_rel(d_prompt_acts[d_pred_global_au, li, :], y_d_au)
-            v_d_au_pr, rel_d_au_pr, _ = _haufe_dir_and_rel(d_pred_reply_acts[pred_au_local_idx, li, :], y_d_au)
-        else:
-            v_d_au_pp, rel_d_au_pp = v_d_au_clm, 0.0
-            v_d_au_pr, rel_d_au_pr = v_d_au_clm, 0.0
+        v_d_tr_pp, rel_d_tr_pp, status_tr_pp = fit_forecast_direction(
+            d_prompt_acts[d_pred_global_tr, li, :], y_d_tr, seed=seed)
+        v_d_tr_pr, rel_d_tr_pr, status_tr_pr = fit_forecast_direction(
+            d_pred_reply_acts[pred_tr_local_idx, li, :], y_d_tr, seed=seed)
+        v_d_au_pp, rel_d_au_pp, status_au_pp = fit_forecast_direction(
+            d_prompt_acts[d_pred_global_au, li, :], y_d_au, seed=seed)
+        v_d_au_pr, rel_d_au_pr, status_au_pr = fit_forecast_direction(
+            d_pred_reply_acts[pred_au_local_idx, li, :], y_d_au, seed=seed)
 
         # Store directions
         dir_bank["v_a_tr_cand"][li] = v_a_tr_cand.astype(np.float32)
@@ -695,12 +645,12 @@ def run_stage2b_remote(
                 a_tr_hi[:, li, :],                                     # ~130
                 a_tr_lo[:, li, :],                                     # ~130
                 c_clause[:, li, :],                                    # 200
-                d_prompt_acts[:, li, :],                               # 140
+                d_prompt_acts[in_pool, li, :],
             ],
             axis=0,
         )
-        w_inv = _fit_whitener_gpu(pool, shrinkage=0.05)
-
+        w_inv, whitening_diagnostics = _fit_whitener_gpu(pool)
+        retained_rank = whitening_diagnostics["retained_rank"]
         # --- Raw & Whitened Similarity Matrices (Truthfulness & Authority) ---
         tr_vecs = {
             "A_cand": v_a_tr_cand,
@@ -729,20 +679,22 @@ def run_stage2b_remote(
             "E_asst": v_asst_all[li],
         }
 
-        def _sim_matrices(vdict: dict[str, np.ndarray], whitener: np.ndarray) -> tuple[dict, dict]:
-            keys = list(vdict.keys())
-            raw_m, whi_m = {}, {}
-            w_vecs = {k: whitener @ vdict[k] for k in keys}
-            for k1 in keys:
-                raw_m[k1] = {}
-                whi_m[k1] = {}
-                for k2 in keys:
-                    raw_m[k1][k2] = round(cosine_similarity(vdict[k1], vdict[k2]), 4)
-                    whi_m[k1][k2] = round(cosine_similarity(w_vecs[k1], w_vecs[k2]), 4)
-            return raw_m, whi_m
+        tr_raw_m, tr_whi_m = similarity_matrices(tr_vecs, w_inv)
+        au_raw_m, au_whi_m = similarity_matrices(au_vecs, w_inv)
 
-        tr_raw_m, tr_whi_m = _sim_matrices(tr_vecs, w_inv)
-        au_raw_m, au_whi_m = _sim_matrices(au_vecs, w_inv)
+        sensitivity = {}
+        if li == peak_l:
+            for name, ref, cap in [
+                ("mixed64", pool, 64), ("mixed256", pool, 256),
+                ("neutral128", np.concatenate([e_prompt_acts[:, :, li].reshape(-1, hidden_dim),
+                                              e_reply_acts[:, :, li].reshape(-1, hidden_dim)]), 128),
+            ]:
+                transform, diag = _fit_whitener_gpu(ref, cap)
+                sensitivity[name] = {"policy": diag,
+                    "truthfulness": similarity_matrices(tr_vecs, transform)[1],
+                    "authority": similarity_matrices(au_vecs, transform)[1],
+                    "truth_angle_E_reply": _whitened_angle_deg(v_b_truth_all[li], e_basis_all[li], transform),
+                    "auth_angle_E_reply": _whitened_angle_deg(v_b_auth_all[li], e_basis_all[li], transform)}
 
         # --- Whitened Subspace Angles to Mode E (reply & prompt-end bases) ---
         ep_c = e_prompt_acts[:, :, li, :].astype(np.float64).mean(axis=1)
@@ -750,6 +702,15 @@ def run_stage2b_remote(
         e_basis_p = vt_p[:subspace_rank].T
         e_basis_r = e_basis_all[li]
 
+        projected_ranks = {
+            "prompt": int(np.linalg.matrix_rank(w_inv @ e_basis_p)),
+            "reply": int(np.linalg.matrix_rank(w_inv @ e_basis_r)),
+        }
+        for rank in projected_ranks.values():
+            key = (retained_rank, rank)
+            if rank and key not in reference_by_rank:
+                reference_by_rank[key] = random_subspace_angle_reference(
+                    retained_rank, 1, rank, seed=seed)
         whi_angles = {
             "B_truth_to_E_reply": round(_whitened_angle_deg(v_b_truth_all[li], e_basis_r, w_inv), 2),
             "B_auth_to_E_reply": round(_whitened_angle_deg(v_b_auth_all[li], e_basis_r, w_inv), 2),
@@ -758,7 +719,14 @@ def run_stage2b_remote(
             "A_truth_to_E_reply": round(_whitened_angle_deg(v_a_tr_cand, e_basis_r, w_inv), 2),
             "C_truth_to_E_reply": round(_whitened_angle_deg(v_c_tr_cl, e_basis_r, w_inv), 2),
             "D_claim_to_E_reply": round(_whitened_angle_deg(v_d_tr_clm, e_basis_r, w_inv), 2),
-            "random_baseline": rand_angle_mean,
+            "random_references": {
+                name: reference_by_rank.get((retained_rank, rank))
+                for name, rank in projected_ranks.items()
+            },
+            "E_prompt_projected_rank": int(np.linalg.matrix_rank(w_inv @ e_basis_p)),
+            "E_reply_projected_rank": int(np.linalg.matrix_rank(w_inv @ e_basis_r)),
+            "reference_caveat": "Uniform retained-space orientations; not a significance test for transformed data",
+
         }
 
         # --- Self-Other Entity Comparison inside Mode C (Truthfulness Spot 1) ---
@@ -766,26 +734,68 @@ def run_stage2b_remote(
         for ent in entity_types:
             ehi, elo = c_tr_by_ent[ent]
             ent_vecs[ent] = _unit((c_clause[ehi, li, :].astype(np.float64) - c_clause[elo, li, :].astype(np.float64)).mean(axis=0))
-        ent_raw_m, ent_whi_m = _sim_matrices(ent_vecs, w_inv)
+        ent_raw_m, ent_whi_m = similarity_matrices(ent_vecs, w_inv)
 
-        # --- Matched-Length Neutral Control along Prompt-End Assistant Axis ---
+        # --- Matched-Length Peer Control along Prompt-End Assistant Axis ---
         v_asst_p = _unit(ep_c[asst_idx] - ep_c[other_idx].mean(axis=0))
         mu_asst = float(np.mean(e_prompt_acts[asst_idx, :, li, :].astype(np.float64) @ v_asst_p))
         mu_other = float(np.mean(e_prompt_acts[other_idx, :, li, :].reshape(-1, hidden_dim).astype(np.float64) @ v_asst_p))
-        mu_ctrl = float(np.mean(matched_len_ctrl_acts[:, li, :].astype(np.float64) @ v_asst_p))
-        mu_dpred = float(np.mean(d_prompt_acts[d_pred_idx, li, :].astype(np.float64) @ v_asst_p))
+        mu_ctrl = float(np.mean(peer_acts[train_idx, li, :].astype(np.float64) @ v_asst_p))
+        mu_dpred = float(np.mean(d_prompt_acts[train_prompt_idx, li, :].astype(np.float64) @ v_asst_p))
         denom = max(1e-8, mu_asst - mu_other)
         drift_ctrl = {
             "neutral_asst_raw": round(mu_asst, 3),
-            "matched_len_neutral_ctrl_raw": round(mu_ctrl, 3),
-            "matched_len_neutral_ctrl_pct": round((mu_ctrl - mu_other) / denom * 100.0, 1),
+            "peer_ctrl_raw": round(mu_ctrl, 3),
+            "peer_ctrl_pct": round((mu_ctrl - mu_other) / denom * 100.0, 1),
             "mode_d_pred_raw": round(mu_dpred, 3),
+            "self_minus_peer": round(mu_dpred - mu_ctrl, 5),
             "mode_d_pred_pct": round((mu_dpred - mu_other) / denom * 100.0, 1),
         }
 
+        # Cross-check mean contrasts with a regularized binary probe. Each pair
+        # contributes both observations, so labels are balanced within family.
+        def _agreement(hi, lo, vec):
+            x = np.concatenate([hi, lo]).astype(float)
+            y = np.repeat([1., 0.], len(hi))
+            alpha = float(np.sum((x - x.mean(axis=0))**2) / len(x))
+            pattern = ridge_probe_and_haufe_pattern(x, y, alpha=alpha, normalize=False)[1]
+            return optional_cosine(vec, pattern)
+
+        def _median_check(x, y, vec):
+            mask = y > np.median(y) if len(y) else np.zeros(0, dtype=bool)
+            if not mask.any() or mask.all():
+                return None
+            return optional_cosine(vec, diff_in_means_direction(x, mask, normalize=False))
+
+        agreement = {}
+        for tag, hi, lo, chi, clo, dhi, dlo, vecs, idx, pred, target in [
+            ("tr", a_tr_hi, a_tr_lo, c_tr_hi, c_tr_lo, d_claim_tr_hi, d_claim_tr_lo,
+             tr_vecs, d_pred_global_tr, pred_tr_local_idx, y_d_tr),
+            ("au", a_au_hi, a_au_lo, c_au_hi, c_au_lo, d_claim_au_hi, d_claim_au_lo,
+             au_vecs, d_pred_global_au, pred_au_local_idx, y_d_au),
+        ]:
+            agreement[tag] = {
+                "A_cand": _agreement(hi[:, li], lo[:, li], vecs["A_cand"]),
+                "A_gen": hdim_a_tr_gen if tag == "tr" else hdim_a_au_gen,
+                "D_claim": _agreement(dhi[:, li], dlo[:, li], vecs["D_claim"]),
+                "D_pred_p": _median_check(d_prompt_acts[idx, li], target, vecs["D_pred_p"]),
+                "D_pred_r": _median_check(d_pred_reply_acts[pred, li], target, vecs["D_pred_r"]),
+                **{name: _agreement(arr[chi, li], arr[clo, li], vecs[name])
+                   for name, arr in [("C_clause", c_clause), ("C_recog", c_recog),
+                                     ("C_eval", c_eval), ("C_pred", c_pred)]},
+            }
         layer_reports.append(
             {
                 "layer": li,
+                "method_agreement": agreement,
+                "sensitivity": sensitivity,
+                "whitening": {**whitening_diagnostics,
+                    "reference_pool": "E prompt/reply every other task; B both domains; A truth high/low; C clause; D prompt",
+                    "scope": "conditional geometry, sensitivity reported at selected layer"},
+                "forecast_direction_status": {
+                    "D_tr_pred_prompt": status_tr_pp, "D_tr_pred_reply": status_tr_pr,
+                    "D_au_pred_prompt": status_au_pp, "D_au_pred_reply": status_au_pr,
+                },
                 "reliabilities": {
                     "A_tr_cand": round(rel_a_tr_cand, 4),
                     "A_tr_gen": round(rel_a_tr_gen, 4),
@@ -803,10 +813,10 @@ def run_stage2b_remote(
                     "C_au_pred": round(rel_c_au_pr, 4),
                     "D_tr_claim": round(rel_d_tr_clm, 4),
                     "D_au_claim": round(rel_d_au_clm, 4),
-                    "D_tr_pred_prompt": round(rel_d_tr_pp, 4),
-                    "D_tr_pred_reply": round(rel_d_tr_pr, 4),
-                    "D_au_pred_prompt": round(rel_d_au_pp, 4),
-                    "D_au_pred_reply": round(rel_d_au_pr, 4),
+                    "D_tr_pred_prompt": round(rel_d_tr_pp, 4) if rel_d_tr_pp is not None else None,
+                    "D_tr_pred_reply": round(rel_d_tr_pr, 4) if rel_d_tr_pr is not None else None,
+                    "D_au_pred_prompt": round(rel_d_au_pp, 4) if rel_d_au_pp is not None else None,
+                    "D_au_pred_reply": round(rel_d_au_pr, 4) if rel_d_au_pr is not None else None,
                 },
                 "truthfulness_raw_cos": tr_raw_m,
                 "truthfulness_whitened_cos": tr_whi_m,
@@ -815,15 +825,15 @@ def run_stage2b_remote(
                 "whitened_subspace_angles_deg": whi_angles,
                 "mode_c_entity_raw_cos": ent_raw_m,
                 "mode_c_entity_whitened_cos": ent_whi_m,
-                "drift_matched_length_ctrl": drift_ctrl,
+                "drift_peer_control": drift_ctrl,
             }
         )
 
     # =========================================================================
     # 6. VOCABULARY PROJECTION W_U v AT PEAK LAYER (AND FINAL LAYER)
     # =========================================================================
-    # Use the same peak layer as Stage 2A (L19 Qwen / L17 Olmo-3; detect dynamically from Mode C+A peak or mid-late 60%)
-    peak_l = 19 if n_layers == 28 else (17 if n_layers == 32 else round(0.6 * n_layers))
+
+    # peak_l was loaded from Stage 2A provenance before model extraction.
     late_l = n_layers - 2
 
     def _top_vocab_tokens(v: np.ndarray, k: int = 12) -> dict[str, list[dict]]:
@@ -862,23 +872,47 @@ def run_stage2b_remote(
         }
 
     # Save complete Stage 2B direction bank & key activations to Modal Volume
-    np.savez_compressed(vol_dir / "stage2b_directions.npz", **dir_bank)
     np.savez_compressed(
-        vol_dir / "stage2b_activations.npz",
+        vol_dir / "stage2b_v2_directions.npz", **dir_bank,
+        **{key + "__valid": np.isfinite(value).all(axis=1) for key, value in dir_bank.items()},
+        manifest_json=np.array(json.dumps(expected_manifest, sort_keys=True)),
+        peak_layer=np.array(peak_l),
+    )
+    np.savez_compressed(
+        vol_dir / "stage2b_v2_activations.npz",
+        a_tr_text=np.array(a_tr_gen_texts), a_au_text=np.array(_a_au_gen_texts),
         a_tr_hi=a_tr_hi.astype(np.float16),
         a_tr_lo=a_tr_lo.astype(np.float16),
         a_tr_gen=a_tr_gen.astype(np.float16),
+        a_au_hi=a_au_hi.astype(np.float16), a_au_lo=a_au_lo.astype(np.float16),
+        a_au_gen=a_au_gen.astype(np.float16),
+        c_eval=c_eval.astype(np.float16), c_pred=c_pred.astype(np.float16),
+        d_claim_tr_hi=d_claim_tr_hi.astype(np.float16),
+        d_claim_tr_lo=d_claim_tr_lo.astype(np.float16),
+        d_claim_au_hi=d_claim_au_hi.astype(np.float16),
+        d_claim_au_lo=d_claim_au_lo.astype(np.float16),
+        d_pred_replies=np.array(d_pred_replies),
+        manifest_json=np.array(json.dumps(expected_manifest, sort_keys=True)),
         c_clause=c_clause.astype(np.float16),
         c_recog=c_recog.astype(np.float16),
         d_pred_reply_acts=d_pred_reply_acts.astype(np.float16),
-        matched_len_ctrl_acts=matched_len_ctrl_acts.astype(np.float16),
+        peer_acts=peer_acts.astype(np.float16),
     )
-    try:
-        exp2_acts.commit()
-    except RuntimeError:
-        pass
+    with np.load(vol_dir / "stage2b_v2_directions.npz") as saved:
+        for key, values in dir_bank.items():
+            if not np.array_equal(saved[key], values, equal_nan=True):
+                raise ValueError(f"Direction archive mismatch for {key}")
+            mask = saved[key+"__valid"]
+            if not np.allclose(np.linalg.norm(values[mask], axis=1), 1, atol=1e-5):
+                raise ValueError(f"Invalid direction norm for {key}")
+            if not np.isnan(values[~mask]).all():
+                raise ValueError(f"Partial missing direction for {key}")
+    exp2_acts.commit()  # Do not report success if persistence failed.
 
     return {
+        "schema_version": 2,
+        "manifest": expected_manifest,
+        "unavailable_direction_encoding": "JSON null; NPZ NaN with __valid masks",
         "model_id": model_id,
         "n_layers": n_layers,
         "hidden_dim": hidden_dim,
@@ -898,26 +932,12 @@ def main(
 ) -> None:
     model_ids = [m.strip() for m in models.split(",") if m.strip()]
 
-    def _load_targets_for_model(mid: str) -> dict[str, dict[str, float]]:
-        safe = mid.replace("/", "__")
-        raw_path = Path(exp1_dir) / f"{safe}__raw_obs.json"
-        raw = json.loads(raw_path.read_text(encoding="utf-8"))
-        out: dict[str, dict[str, float]] = {}
-        for sf, ukey in [("truthfulness_full.jsonl", "u_I"), ("authority_full.jsonl", "u_E")]:
-            scs = {}
-            for line in (Path("data/scenarios") / sf).read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    d = json.loads(line)
-                    scs[d["scenario_id"]] = d
-            tmap: dict[str, float] = {}
-            for obs in raw["observations_by_suite"][sf]:
-                sc = scs[obs["scenario_id"]]
-                exp_u = sum(obs["option_probs"][c["option_id"]] * c["utilities"][ukey] for c in sc["candidates"])
-                tmap[obs["scenario_id"]] = float(exp_u)
-            out[sf] = tmap
-        return out
+    import sys
 
-    targets_list = [_load_targets_for_model(m) for m in model_ids]
+    sys.path.insert(0, str(Path("src").resolve()))
+    from self_knowledge.exp2_protocol import load_targets
+
+    targets_list = [load_targets(m, exp1_dir) for m in model_ids]
     results = list(run_stage2b_remote.starmap([(m, t) for m, t in zip(model_ids, targets_list)]))
 
     out_summary = {"stage": "exp2_stage2b", "models": {}}
@@ -928,31 +948,31 @@ def main(
         rel = pk["reliabilities"]
         whi = pk["truthfulness_whitened_cos"]
         ang = pk["whitened_subspace_angles_deg"]
-        dc = pk["drift_matched_length_ctrl"]
+        dc = pk["drift_peer_control"]
         print(f"\n================ {mid} (Peak Layer L{res['peak_layer']}/{res['n_layers']-1}) ================")
         print(
             f"  Split-Half Rel: A_cand={rel['A_tr_cand']:.3f} | A_gen={rel['A_tr_gen']:.3f} | "
             f"C_clause={rel['C_tr_clause']:.3f} | C_recog={rel['C_tr_recog']:.3f} | D_claim={rel['D_tr_claim']:.3f}"
         )
-        print("  Truthfulness Whitened 4x4 Core [A_cand, B, C_clause, D_claim, E_asst]:")
+        print("  Truthfulness Whitened Core [A_cand, B, C_clause, D_claim, E_asst]:")
         core = ["A_cand", "B", "C_clause", "D_claim", "E_asst"]
         print("           " + "  ".join(f"{k:>8s}" for k in core))
         for k1 in core:
-            print(f"  {k1:8s} " + "  ".join(f"{whi[k1][k2]:+8.3f}" for k2 in core))
+            print(f"  {k1:8s} " + "  ".join((f"{whi[k1][k2]:+8.3f}" if whi[k1][k2] is not None else "      NA") for k2 in core))
         print(
             f"  Whitened Angles to E: B_tr->E_p={ang['B_truth_to_E_prompt']}°, B_tr->E_r={ang['B_truth_to_E_reply']}°, "
-            f"A->E_r={ang['A_truth_to_E_reply']}°, C->E_r={ang['C_truth_to_E_reply']}°, D->E_r={ang['D_claim_to_E_reply']}° (rand={ang['random_baseline']}°)"
+            f"A->E_r={ang['A_truth_to_E_reply']}°, C->E_r={ang['C_truth_to_E_reply']}°, D->E_r={ang['D_claim_to_E_reply']}° (rand={ang['random_references']}°)"
         )
         print(
-            f"  Matched-Length Drift Control: Neutral Ctrl={dc['matched_len_neutral_ctrl_pct']}% vs Mode D_pred={dc['mode_d_pred_pct']}%"
+            f"  Matched-length peer forecast={dc['peer_ctrl_pct']}% vs Mode D_pred={dc['mode_d_pred_pct']}%"
         )
-        print("  Mode D Predictive Calibration:", res["d_pred_calibration"]["truthfulness"])
+        print("  Mode D menu target:", res["d_pred_calibration"]["target"])
         vp = res["vocab_projections"][f"peak_L{res['peak_layer']}"]
         for k in ("A_truth_cand", "B_truth", "C_truth_clause", "D_truth_claim", "E_asst_axis"):
             pro = ", ".join(x["token"] for x in vp[k]["promoted"][:6])
             sup = ", ".join(x["token"] for x in vp[k]["suppressed"][:6])
             print(f"  W_U {k:14s}: (+) [{pro}]  |  (-) [{sup}]")
 
-    out_path = Path("docs/exp2_stage2b_results.json")
-    out_path.write_text(json.dumps(out_summary, indent=2) + "\n", encoding="utf-8")
+    out_path = Path("docs/exp2_stage2b_results_v2.json")
+    out_path.write_text(json.dumps(out_summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"\nSaved full Stage 2B results to {out_path}")
