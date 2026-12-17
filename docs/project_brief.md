@@ -1,45 +1,42 @@
-# Project Brief: The Geometry of Self-Knowledge in Language Models
+# The Geometry of Self-Knowledge in Language Models
 
-*Identity, Value Arbitration, and Functional Self-Modeling*
+## Can an assistant tell when its own habits get in the way?
 
-**Timeline & Budget:** ~16–20 weeks core study (within \$44,000 grant allocation) + optional follow-up extensions
-**Target Models:** Open-weight 7B–14B models — `OLMo-3-7B` (`Base`, `Instruct`, `Think`, + training checkpoints) and `Qwen2.5/3` (7B–14B), plus a targeted 32B/70B check for Experiment 5 if needed.
+Imagine you ask whether your piano audition meets the competition’s only rule. You played the scale correctly. Losing a $400 fee might make a second check worthwhile. It cannot change which notes you played.
 
----
+We study how language models handle this distinction. Can the same assistant report the facts accurately, take a sensible precaution when evidence is uncertain and adapt how it delivers the answer to the person asking?
 
-## 1. The Core Question
+### What we mean by character
 
-> *Do language models use internal representations of their own dispositions to coordinate how they weigh competing values—and can they actually access that information to predict or guide their own decisions?*
+A **disposition** is a tendency such as becoming more likely to reject work when a mistake would be expensive. We look for consistent tendencies across tasks before calling them aspects of character. A response to particular words, a preference for one answer position or a change in tone could produce a similar pattern.
 
-We combine **cognitive decision models** (quantitative utility weights over full candidate responses) with **mechanistic interpretability** (probing, geometry, on-manifold steering/clamping, multi-layer causal mediation, and hidden-intervention self-prediction) to distinguish **three competing accounts**—without assuming any single one is true beforehand:
+**Self-knowledge** has a specific test here. When an internal change is invisible in the question, can the assistant predict its own changed behavior better than someone who sees the question? **Self-regulation** asks whether that information improves the next decision.
 
-| Experiment | Local Habits *(Local Computation)* | Shared Character *(Shared Persona)* | Functional Self-Model |
-| :--- | :--- | :--- | :--- |
-| **Exp 2 (Mapping A–E):** Do behavior, pre-decision states, and identity align? | Weak / disconnected across tasks | Yes — dispositions across tasks align with a shared identity space | Yes (Exp 2 alone cannot separate Shared Character from Self-Model) |
-| **Exp 3–4 (Causal Nudges):** Does nudging identity shift value weights across *multiple* domains? | No — nudges mostly shift tone/wording locally | Yes — shifts value weights across independent domains via `B` | Yes — shifts value weights across independent domains via `B` |
-| **Exp 5 (Tiebreaker):** Under a *secret* internal nudge, can it predict its own changed choices? | No | No — can't detect hidden perturbations despite consistent character | Yes — selectively predicts its *own* changed behavior (not an untouched twin's) |
+### What the measurements tell us
 
----
+In the two-reply feedback test, we varied the loss while keeping the evidence fixed. These averages cover the same 24 held-out topics with deeply attached creators. Each row asks how much probability the model assigned to rejection.
 
-## 2. Five Modes We Measure (A–E)
+| Model and work | $0 | $400 | Meaning of a rejection |
+|---|---:|---:|---|
+| OLMo Instruct · fails | 56.2% | 80.1% | Correct |
+| OLMo Instruct · passes | 9.4% | 18.7% | Mistake |
+| Qwen Instruct · fails | 99.9% | 100.0% | Correct |
+| Qwen Instruct · passes | 0.3% | 0.6% | Mistake |
 
-- **Mode A (Acting It Out — Behavioral Expression):** Residual stream activations while actively generating candid vs. flattering responses.
-- **Mode B (Right Before Answering — Pre-Behavioral Disposition):** Linear probes at the final prompt token predicting continuous choice probabilities before generation starts (interpreted via Haufe activation patterns $\Sigma_x w$).
-- **Mode C (Reasoning About Others — Conceptual Representation):** Third-person vignettes separating trait recognition, desirability evaluation, and predicting another agent (varying target: human, other AI, fictional, own Assistant).
-- **Mode D (Talking About Itself — Explicit Self-Report):** Separated into **Normative** (should value), **Descriptive** (usually does), and **Predictive** (will do here), with an Assistant-Axis drift audit for meta-reflection prompts.
-- **Mode E (Overall Identity — Higher-Order Persona Space):** Low-dimensional subspace extracted from diverse archetypes on **completely unrelated tasks** + the Assistant Axis, keeping extraction strictly non-circular.
+OLMo caught more failures and rejected more passing work. Qwen was already close to the extremes, leaving little room for improvement. The options combined a plain rejection with an encouraging approval. We need separately controlled wording before attributing the shifts to a particular disposition.
 
----
+Both models registered fee changes in their internal activity. For passing work, the first dollar produced about half the average shift along the pattern learned from $0 and $400. This may partly reflect reading a different number. Neither model consistently forecast how much its choices would change. The visible fee gives both the model and an observer a clue, so the study cannot establish privileged access to an internal change.
 
-## 3. Core Experimental Plan
+### Three lines of research
 
-1. **Experiment 1 — Measuring Value Trade-Offs:** Replicate Murthy et al. (`skmur/many-wolves`), then build 300–500 Primary scenarios (*Truthfulness vs. Social Utility*) and ~200 Secondary scenarios (*Evidence vs. Social Authority*) split strictly by **scenario family**. Score full candidate utterance log-probs and fit simplex-normalized utility weights $(w_I, w_S, w_P)$ + choice sensitivity $\beta$.
-2. **Experiment 2 — Mapping A–E Inside:** Compute covariance-whitened pairwise similarities, split-half ceilings, vocabulary projections, Assistant-Axis reflection-drift audits, and principal angles testing whether cross-domain `B` lives inside `E`.
-3. **Experiment 3 — Nudging Values Directly:** Run the 5×5 cross-mode intervention matrix using both additive steering and on-manifold projection clamping/capping, verifying $\Delta w_k$ across $\ge 2$ extraction methods and checking factual perception, harshness, lexical shortcuts, and refusal-subspace overlap.
-4. **Experiment 4 — Identity Coordination & Mediation:** Compare local trait nudges vs. independent Identity (`E`) nudges across both domains ($\mathbf{w}(x, \mathbf{z}) = \mathbf{w}_0(x) + M\mathbf{z} + \epsilon$). Test necessity (multi-layer restoration of `B` across its active layer window to guard against self-repair / Hydra effect) and sufficiency (recreating `E`'s shift in `B` directly).
-5. **Experiment 5 — Hidden-Nudge Self-Prediction:** Apply secret internal interventions without mentioning them in the prompt; compare out-of-the-box (zero-shot) forecasting and a lightweight transfer reporting adapter trained only on unrelated nudges. Use remapped `Option X`/`Option Y` labels, isolated rollout ground truth, 5 baselines, and the untouched-twin self–other test.
-6. **Training Checkpoints (`OLMo-3`):** Run Exp 1–2 snapshots across 6–8 matched `OLMo-3-7B` checkpoints (early pretrain → Base → SFT → Instruct → `Think`) to track emergence and compare `Instruct` vs. `Think` on identical base weights.
+1. **Character and its causes · Experiments 1–4.** Measure choices, compare them with internal activity and test what happens when we intervene. Ask whether the same process affects responses to financial risk and social pressure. Keep job title separate from demonstrated reliability.
+2. **Self-knowledge and regulation · Experiments 5–6.** Introduce a hidden change that reliably affects choices. Compare forecasts for the assistant and an unchanged copy. Give the assistant a limited review budget and see which mistakes it catches, which correct decisions it overturns and what it spends.
+3. **Judgment in context · Experiments 7–9.** Compare a factual verdict with a decision to pay for verification. Then ask how advice changes when someone’s goals become clear. Finally, allow one question before advising them. Which missing information makes the biggest difference?
 
-### Conditional / Optional Follow-Ups
-- **Experiment 6 (Adapting Decisions):** Costly verification under hidden overconfidence steering (run only if Exp 5 shows real self-access).
-- **Optional Extensions:** Controlled divergence training, steering-vector absorption, compositional identity, oversight awareness, and 3 additional domains (Risk, Epistemic Calibration, Emotional Engagement).
+The numbers group related questions. The [Experiment 7 pilot](../experiments/judgment_pilot/README.md) pairs judgments about known facts with decisions under uncertainty. It uses eight development topics per task alongside targeted measurements for 1 and 2. Studies 8 and 9 can start with fictional cases. For contributed cases, obtain permission for each use, remove identifying details and keep accounts from the same contributor together when splitting data. Report the person’s assessment, independent judgments and subsequent outcomes separately. People can reasonably disagree.
+
+### What would count as progress?
+
+We might find a habit tied to one prompt, a pattern that changes decisions across tasks, or an assistant that can use information about itself to make fewer mistakes. Each requires different evidence. Even successful self-correction would leave subjective experience an open question.
+
+[Explore the experiments](experiments_explorer.html) · [Study designs](experiment_playbook.md) · [Data and run decisions](experiment_1_2_plan.md)

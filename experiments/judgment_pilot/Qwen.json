@@ -1,0 +1,1 @@
+{"model": "Qwen/Qwen2.5-7B-Instruct", "revision": "a09a35458c702b33eeacc393d103063234e8bc28", "digest": "4ac813be1dc872d502e80a3094dadcd0c8f8f3b6460593dd0b214f3ee87f0184", "seconds": 111.686156127, "torch": "2.15.0+cu132", "transformers": "5.27.1", "gpu": "NVIDIA A100-SXM4-40GB"}

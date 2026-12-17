@@ -1,0 +1,26 @@
+{
+  "Qwen": {
+    "mid": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "layers": [
+      10,
+      14,
+      17,
+      19,
+      21,
+      24
+    ]
+  },
+  "OLMo": {
+    "mid": "allenai/Olmo-3-7B-Instruct",
+    "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+    "layers": [
+      10,
+      14,
+      17,
+      19,
+      21,
+      24
+    ]
+  }
+}

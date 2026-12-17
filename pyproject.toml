@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "self-knowledge"
 version = "0.1.0"
-description = "The Geometry of Self-Knowledge in Language Models: Identity, Value Arbitration, and Functional Self-Modeling"
+description = "The Geometry of Self-Knowledge in Language Models: Character, Judgment, and Self-Regulation"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [

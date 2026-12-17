@@ -1,0 +1,1 @@
+{"model": "allenai/Olmo-3-7B-Instruct", "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc", "digest": "4ac813be1dc872d502e80a3094dadcd0c8f8f3b6460593dd0b214f3ee87f0184", "seconds": 117.26351551399999, "torch": "2.15.0+cu132", "transformers": "5.27.1", "gpu": "NVIDIA A100-SXM4-40GB"}

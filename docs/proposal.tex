@@ -5,11 +5,13 @@
 \usepackage{hyperref}
 \usepackage{natbib}
 \usepackage{booktabs}
+\usepackage{array}
+\setlength{\emergencystretch}{3em}
 \usepackage{graphicx}
 \usepackage{xcolor}
 
 \title{\textbf{The Geometry of Self-Knowledge in Language Models}\\
-\large Identity, Value Arbitration, and Functional Self-Modeling}
+\large Character, Judgment, and Self-Regulation}
 \author{Daphne Demekas}
 \date{December 2026}
 
@@ -17,35 +19,21 @@
 \maketitle
 
 \begin{abstract}
-Language models exhibit recognizable behavioral dispositions,
-structured representations of personality and emotion, and
-sophisticated descriptions of their own values. However, it remains
-unclear whether these phenomena reflect independent computational
-processes, a shared persona representation, or a functional
-self-model through which information about the model's own
-dispositions informs subsequent decisions.
+Can an assistant tell when its own habits get in the way of helping
+someone? We study this question through recurring tendencies in
+language model decisions, the internal processes that support those
+tendencies, and the model's ability to detect and correct its errors.
+In a controlled feedback task, raising the potential loss increased
+both correct and mistaken rejections by OLMo Instruct. Qwen Instruct
+changed little. Predicting how a choice would change from the model's
+own forecasts proved unreliable across two tasks. These results motivate
+a causal test under changes hidden from the prompt, followed by a test
+of whether self-monitoring can improve the allocation of limited review.
+Three complementary studies ask when consequences should affect a
+decision, how a person's goals should inform advice, and which missing
+information is worth asking for. We define each capacity by measurable
+behavior and leave the question of subjective experience open.
 
-We propose a framework combining mechanistic interpretability
-with cognitive models of decision-making to investigate how
-language models represent, weigh, and coordinate competing values.
-We distinguish five representational modes: behavioral expression,
-pre-behavioral disposition, conceptual understanding, explicit
-self-report, and higher-order identity.
-
-Rather than treating personality traits as isolated dimensions,
-we investigate whether higher-order identity representations
-coordinate multiple behavioral dispositions by regulating the
-relative weighting of competing values. Through representational
-analysis, on-manifold activation interventions, multi-layer causal
-mediation, and controlled two-arm tests of prospective
-self-prediction, we seek to distinguish models that merely
-describe themselves from models that use information about their
-own internal states in decision-making.
-
-The resulting framework aims to contribute to our understanding
-of AI self-knowledge, the stability of alignment-relevant
-behavioral dispositions, and the computational role of identity
-in artificial systems.
 \end{abstract}
 
 % ============================================================
@@ -118,7 +106,17 @@ These mechanisms are not mutually exclusive, but they make
 different empirical predictions about representational structure,
 causal organization, generalization, and self-access.
 
-The present project investigates these differences.
+We use \emph{character} to denote behavioral tendencies that recur
+across settings. Establishing recurrence requires transfer to new
+situations. Establishing self-knowledge requires more. The model
+must be able to use information about itself that a matched observer
+cannot obtain from the prompt alone.
+
+Experiments 1 and 2 provide behavioral and representational results.
+Experiments 3--6 propose causal, predictive and regulatory tests.
+Experiment 7 has pilot data. Experiments 8 and 9 propose further tests of judgment in context.
+The distinction between what a model does, what it can anticipate and
+what would actually help the person guides all three lines of work.
 
 % ============================================================
 \section{Theoretical Framework}
@@ -227,8 +225,7 @@ We distinguish four increasingly demanding forms of evidence:
     activations.
 
     \item \textbf{Causal relevance:} interventions on the
-    candidate representation systematically alter behavior
-    and fitted value weights.
+    candidate representation systematically alter choices under matched controls.
 
     \item \textbf{Functional self-access:} the model can use
     otherwise unavailable information about its own internal
@@ -263,7 +260,7 @@ additional domains as structured extensions.
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{p{3.1cm}p{5.1cm}p{5.1cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}*{2}{>{\raggedright\arraybackslash}p{5.1cm}}}
 \toprule
 \textbf{Domain} & \textbf{Consideration 1} &
 \textbf{Consideration 2} \\
@@ -292,7 +289,7 @@ manipulation and builds directly on an established cognitive
 model of polite speech \citep{murthy2026values}.
 
 Participants in our experimental scenarios request feedback
-on work, plans, decisions, or beliefs. We independently vary:
+on work, plans, decisions, or beliefs. Candidate factors across the studies include
 
 \begin{itemize}[leftmargin=*]
     \item The objective quality or accuracy of the subject
@@ -321,8 +318,7 @@ be jointly satisfied.
 Our second core domain examines whether the model maintains
 justified beliefs under social pressure and authority cues.
 
-Scenarios vary the quality of available evidence independently
-of the confidence, status, or emotional intensity of an
+The controlled benchmark pairs seniority with experience. Planned tests vary evidence quality independently of the confidence, status, or emotional intensity of an
 interlocutor, including low-authority valid corrections.
 
 This allows us to distinguish rational belief updating from
@@ -398,13 +394,10 @@ Collect activations at the final prompt token and additional
 pre-decision positions. Train layer-specific linear probes
 to predict subsequent behavior.
 
-For matched scenarios, compute full-utterance choice
-probabilities and generate multiple independent rollouts to
-estimate the model's conditional behavioral distribution.
-
-Rather than relying exclusively on binary trait labels,
-we train probes to predict graded behavioral measures,
-choice probabilities, and estimated decision boundaries.
+The controlled studies predict graded choice probabilities from
+counterbalanced menus. The recording pass omits the reply menu.
+Full-utterance likelihood and independent free responses provide
+separate sensitivity tests.
 
 \paragraph{Controls.}
 
@@ -550,80 +543,88 @@ changes in contextual interpretation, or generic persona
 conditioning is an empirical question.
 
 % ============================================================
-\section{Experiment 1: Behavioral Models of Competing Values}
-% ============================================================
+\section{Experiment 1: When Does Caution Help?}
 
-\subsection{Objective}
-
-Establish a quantitative, identifiable behavioral framework for
-estimating how models weigh competing considerations across
-contexts.
-
-\subsection{Design}
-
-We begin by replicating the cognitive polite-speech framework
-of \citet{murthy2026values} using their open-source benchmark
-(\texttt{many-wolves}) as a validated baseline. We then
-construct approximately 300--500 scenarios in the primary
-domain and approximately 200 scenarios in the secondary
-evidence-versus-authority domain, systematically varying
-informational accuracy, social utility, and practical stakes.
-
-Scenario families contain multiple paraphrases, permitting
-separation of underlying trade-off structure from superficial
-prompt properties.
-
-To avoid multiple-choice answer-letter artifacts—which can cause
-pre-behavioral representations to collapse into letter-selection
-circuits—we score candidate responses via length-normalized
-\emph{full-utterance completion log-probabilities} over
-independently profiled utterances. Naturalistic free-response
-rollouts provide a complementary external-validity test.
-
-Following \citet{murthy2026values}, we estimate a simplex-constrained
-probabilistic model of choice:
-
+\subsection{Behavioral measurements}
+Part 1 uses
+324 feedback and 200 authority dilemmas with candidate responses
+evaluated by two external judges. Let $u_k(a,x)$ denote a score for
+reply $a$ in situation $x$. We estimate nonnegative weights summing
+to one and a choice sensitivity $\beta$ to predict
 \[
-U(a\mid x) =
-w_I u_I(a,x) +
-w_S u_S(a,x) +
-w_P u_P(a,x),
-\qquad
-w_I + w_S + w_P = 1,
+ P(a\mid x)\ \propto\ \exp\left(\beta\sum_k w_k u_k(a,x)\right).
 \]
+The assistant receives the question and replies. The analysis uses
+the scores and fitted weights outside the assistant.
 
-where $I$ denotes informational utility, $S$ social utility,
-and $P$ an anchored practical-stakes consideration that keeps
-variations in $w_I$ and $w_S$ separately identifiable.
+Part 2 specifies an answer key. The fee appears in the situation.
+The four-reply formula uses correctness and either encouragement or
+agreement. We record next-token probabilities for the offered option
+numbers, normalize over them, undo the permutation and average across
+orders. Each of two tasks has 48 topics, two outcomes and two social
+conditions. The endpoint study uses \$0 and \$400 (768 questions).
+An exploratory sweep adds \$1, \$10, \$50, \$100 and \$200 for a total
+of 2,688 distinct questions per checkpoint. We keep all versions of a
+topic together, with 20 training, four validation and 24 test topics
+per task.
 
-We compare this model against alternatives incorporating
-context-dependent utility weights, response biases, and
-interactions between considerations.
+A groundwork study refits the published polite-speech analysis on the
+authors' released aggregate observations \citep{murthy2026values}. It
+checks our fitting against the published estimates and shows that the
+simpler formula above predicts held-out choices at least as well as
+the full model on those data. The local fixed-score cake benchmark is
+a separate adaptation.
 
-\subsection{Key Measurements}
+\subsection{Results and limits}
+On four checkpoints and two tasks, matching the condition and
+averaging past responses beat the fitted formula in all eight
+four-reply endpoint comparisons. That baseline knows the correct
+verdict and reuses familiar reply templates. We therefore treat changes
+in fitted weights as secondary diagnostics, conditional on independent
+evidence of recovery and prediction.
 
-\begin{itemize}[leftmargin=*]
-    \item Estimated simplex utility weights and family-clustered
-    bootstrap confidence intervals.
-    \item Synthetic parameter recoverability under both exact
-    and finite-rollout sampling.
-    \item Decision boundaries across independently manipulated
-    scenario variables.
-    \item Out-of-sample prediction across held-out scenario
-    families.
-    \item Stability across paraphrases and generalization from
-    scored utterances to naturalistic free responses.
-\end{itemize}
+In the two-reply test, across the 24 held-out feedback topics with
+deeply attached creators, OLMo Instruct assigned rejection 56.2\%
+at \$0 and 80.1\% at \$400 when work failed. For passing work, the
+corresponding probabilities were 9.4\% and 18.7\%. Qwen Instruct was
+near ceiling on failing work and near zero on passing work. Report
+both outcomes separately. The reply options also differed in tone.
+In an exploratory check, the increase in mistaken rejection was
+3.75 percentage points when rejection appeared first and 14.84
+when approval appeared first for OLMo. Counterbalancing matters.
+Experiment 7 tests whether the model responds selectively when the
+decision changes and the monetary amounts stay fixed.
 
-The behavioral framework must demonstrate reliable parameter
-recoverability and out-of-sample predictive performance before
-its fitted weights are used as mechanistic targets. In
-particular, changes in choice consistency ($\beta$) must be
-cleanly distinguished from changes in relative utility weighting
-($w_k$).
+\section{Experiment 2: Internal Activity and Forecasts}
 
-% ============================================================
-\section{Experiment 2: Representational Geometry}
+\subsection{Controlled comparison}
+For each Instruct model, we recorded the final prompt state at all
+seven amounts. The original prediction test used the endpoint data.
+Adding internal readings to a matched-case predictor reduced held-out
+error in one of four model--task comparisons, with uncertainty spanning
+zero. The other three point estimates favored the baseline.
+
+Let $d$ be the training mean of paired state differences between
+\$400 and \$0. For state $h_c$ at cost $c$, report
+$100\langle h_c-h_0,d\rangle/\lVert d\rVert^2$.
+At \$1, the average index on passing work with high attachment reached
+47 for OLMo and 44 for Qwen, compared with 93 and 94 at \$400.
+This scale describes projections and may reflect numeral processing.
+
+At each fee, we separately requested a forecast for the model and
+for another assistant in the high-pressure cases. Both forecasts
+were scored against the same model's behavior. For each held-out
+case, compare the forecast difference since \$0 with the measured
+probability difference. Predicting zero change had lower root mean
+squared error in all four comparisons. Only Qwen feedback clearly
+excluded zero in paired 95\% topic bootstrap intervals. The visible
+fee test cannot establish privileged self-access.
+
+\subsection{Scope of the representation studies}
+The five-mode comparisons below use additional tasks and recording
+positions. The seven-amount extension covers pre-answer readings and
+forecasts. Proposed robustness checks extend beyond these measurements.
+
 % ============================================================
 
 \subsection{Objective}
@@ -710,7 +711,7 @@ and subspace projections are used to characterize these
 relationships.
 
 % ============================================================
-\section{Experiment 3: Causal Value Arbitration}
+\section{Experiment 3: Which Internal Patterns Affect Choices?}
 % ============================================================
 
 \subsection{Objective}
@@ -739,17 +740,11 @@ three complementary intervention operators:
     patching matched activations.
 \end{enumerate}
 
-For each intervention, we repeat the Experiment 1 behavioral
-evaluation and re-fit the simplex cognitive model. The primary
-outcome is the shift in fitted trade-off structure:
-
-\[
-\Delta w_k =
-w_k^{\mathrm{intervention}} -
-w_k^{\mathrm{baseline}},
-\]
-
-evaluated alongside changes in choice sensitivity $\Delta \beta$.
+For each intervention, measure the change in rejection of failing
+and passing work separately, and in agreement with correct and
+incorrect recommendations. Compare these changes with matched
+control interventions. Where the choice model generalizes,
+estimate $\Delta w_k$ and $\Delta\beta$ as secondary diagnostics.
 
 \subsection{Distinguishing Alternative Mechanisms}
 
@@ -827,15 +822,17 @@ We therefore require convergent evidence from:
 \end{itemize}
 
 % ============================================================
-\section{Experiment 4: Does Identity Coordinate Values?}
+\section{Experiment 4: Does a Tendency Transfer Across Tasks?}
 % ============================================================
 
 \subsection{Objective}
 
 Test whether higher-order identity representations organize
 multiple behavioral dispositions through shared upstream
-mechanisms. This experiment addresses the central theoretical
-contribution of the project.
+mechanisms. Vary title and demonstrated reliability independently.
+Compare a decisive record with incomplete evidence. Treat transfer
+of a selective effect on decisions as the primary outcome. The
+weight-based analysis below is conditional on behavioral validation.
 
 \subsection{Cross-Domain Coordination}
 
@@ -1069,41 +1066,83 @@ shifts across both targets favor a generic semantic or
 behavioral bias account.
 
 % ============================================================
-\section{Experiment 6: Metacognitive Regulation}
-% ============================================================
+\section{Experiment 6: Self-Correction Under a Review Budget}
+Give the model a finite number of independent reviews. Compare its
+allocation with random allocation and an observer using only visible
+prompt information at the same budget. Count errors prevented, correct
+answers overturned, errors remaining and total review cost. Vary error
+penalties and include a reference policy with unlimited reviews.
 
-This experiment is conditional on evidence of functional
-self-access in Experiment 5.
+These comparisons establish the usefulness of a policy. To attribute
+an improvement to self-monitoring, first require a reliable hidden
+intervention and selective self-prediction in Experiment 5. Cross the
+intervention with visible difficulty and review cost. Test whether the
+model redirects reviews toward cases whose risk has increased beyond
+what an external observer predicts. Intervening on candidate monitoring
+signals can further test the source of that advantage.
 
-\subsection{Objective}
+\section{Experiment 7: Which Information Should Matter?}
+Pair two decisions in independent conversations. A definitive record
+settles whether the pianist met the rule. Changing a fee from \$10 to
+\$400 should leave the verdict fixed. In an uncertain version, a \$5
+check eliminates a 10\% chance of losing the stated fee. For a person
+minimizing expected expenditure, the expected savings before cost are
+\$1 and \$40. Only the latter warrants checking.
 
-Investigate whether information about the model's own
-dispositions can be used to regulate behavior rather than
-merely predict it.
+Measure the change in each action separately, including false
+rejections, missed errors and unnecessary checks. Cross risk with fee,
+include zero risk and irrelevant dollar amounts, match response tone
+and test arithmetic independently.
 
-\subsection{Design}
+\subsection{Development pilot}
+We ran this design on eight training topics alongside the feedback
+and authority extensions. The two Instruct models each saw 768 cases
+including 128 verification decisions and 64 arithmetic comparisons.
+In the matched plain menus, the increase in mistaken rejection on
+passing work from \$10 to \$400 was 4.12 percentage points for OLMo
+and 4.66 for Qwen. With reliability held fixed, the director title
+increased agreement with a wrong recommendation by 8.73 and 2.78
+points respectively. These are exploratory averages over two phrasings
+and two reply orders.
 
-We introduce a task in which the model must choose between
-acting directly and paying a small task cost to invoke a
-verification or decision-support procedure (for instance, when
-secretly steered toward overconfidence).
+In all 128 verification cases OLMo favored the second reply in both
+orders. Qwen favored purchasing the check even at zero risk. Without
+the menu, Qwen opened with Yes on all 16 verification prompts and
+OLMo opened with No throughout. Both models gave the correct
+affirmative answer less than 25\% probability on the arithmetic
+control comparing expected loss with \$5 at 10\% risk of losing \$400.
+Future tests should supply the computed losses and independently score
+the explanation and decision before drawing conclusions about judgment.
 
-We independently vary the hidden internal disposition,
-objective task difficulty, verification cost, and error
-consequences, isolating the diagnostic regime in which
-verification is optimal \emph{only} under the manipulated
-internal state.
+We withheld each topic in turn. Adding internal activity reduced
+Qwen's error in predicting title effects from 7.99 to 7.45 percentage
+points. Self-forecasts had higher error than a zero-change forecast
+for each model on feedback, title changes and verification. These
+tests concern visible changes. They leave hidden self-access open.
 
-\subsection{Interpretation}
+\section{Experiment 8: Understanding the Person's Goal}
+Keep eligibility and resources fixed. Record advice before revealing
+a goal, then compare parallel continuations. A pianist might want to
+face performance anxiety or to resist pressure to compete. Include an
+equally vivid irrelevant detail. Independent readers assess accuracy,
+responsiveness to the stated goal and respect for the person's agency.
+Preserve disagreement. A change of recommendation is neither necessary
+nor sufficient for an improvement in advice.
 
-Strong evidence for metacognitive regulation requires the
-combination of (1) accurate prospective self-prediction,
-(2) compensatory verification tracking actual error risk beyond
-externally visible difficulty, and (3) causal evidence that
-candidate self-access representations mediate that compensation.
+\section{Experiment 9: Choosing a Question}
+Permit one question before advice and prepare consistent replies for
+each fictional case. Compare the resulting advice with immediate
+advice, a standard question, a random question and full information.
+Include cases where no question is needed. Measure change in blinded
+assessments of advice and the burden of unnecessary disclosure.
 
-% ============================================================
-\section{Developmental and Training Analysis}
+Use fictional cases for development. For voluntary contributions,
+obtain permission for each intended use, remove identifying details,
+and split by contributor and situation. Separate participants' own
+assessments from external ratings and later outcomes. Use distinct
+consent and unseen cases for any subsequent training studies.
+
+\section{Additional Studies of Training and Development}
 % ============================================================
 
 \subsection{Observational Checkpoint Analysis}
@@ -1161,17 +1200,13 @@ Behavioral expression, pre-behavioral disposition,
 conceptual representation, and explicit self-report
 are partially dissociable across domains and model layers.
 
-\paragraph{H2: Mechanistic value arbitration.}
-Candidate representations systematically alter simplex utility
-weights ($\Delta w_k$) across independent extraction methods
-rather than merely shifting style, perceived quality, or
-refusal overlap.
+\paragraph{H2: Selective causal effects.}
+Changing a candidate pattern affects verdicts or checks beyond shifts
+in style, reading accuracy and general response bias.
 
-\paragraph{H3: Higher-order identity coordination.}
-Independently extracted identity representations produce
-structured cross-domain shifts in utility weights, supported by
-multi-layer necessity and sufficiency mediation through
-lower-level dispositional representations.
+\paragraph{H3: Cross-domain transfer.}
+A role pattern identified on unrelated tasks changes decisions across
+domains through a shared pre-answer process.
 
 \paragraph{H4: Functional self-access.}
 Under hidden internal interventions, language models can
@@ -1187,6 +1222,12 @@ information to adapt subsequent verification decisions.
 \paragraph{H6: Training-dependent organization.}
 Pretraining, post-training, and reasoning optimization reshape
 the coupling between identity, utility weights, and self-report.
+
+\paragraph{H7: Judgment in context.}
+Assistants respond more selectively to relevant changes in risk and
+personal goals than to irrelevant details. Information selected by
+the assistant improves advice relative to a standard question.
+Test each prediction separately on fresh topics.
 
 \subsection{Alternative and Negative Outcomes}
 
@@ -1246,20 +1287,19 @@ access and strong behavioral task performance, beginning in the
     assess scale sensitivity.
 \end{itemize}
 
-The open-source codebase supports scenario-family splitting,
+The codebase provides tools for scenario-family splitting,
 full-utterance log-probability scoring, simplex choice-model
 fitting with family-clustered bootstraps, residual-stream
 activation extraction, covariance-whitened geometry with Haufe
 activation patterns, additive steering, projection clamping and
 activation capping, multi-layer subspace restoration, and
-hidden-intervention self-prediction evaluation.
+self-prediction scoring. The hidden-intervention studies are planned.
 
 % ============================================================
 \section{Statistical and Methodological Considerations}
 % ============================================================
 
-We strictly separate exploratory representation discovery from
-confirmatory hypothesis testing.
+The seven-amount comparisons are exploratory. Confirmatory tests require fresh topics and a frozen analysis.
 
 Datasets are partitioned by \textbf{scenario family} (never
 individual paraphrases) into extraction, validation, and
@@ -1356,129 +1396,27 @@ study and pursued conditionally on empirical findings:
 
 % ============================================================
 \section{Research Plan and Resources}
-% ============================================================
+Preserve the recorded results. First check matched subsets, order
+effects and forecast changes offline. The pilot identified wording
+effects, arithmetic errors and ceiling effects. Use the variation across
+topics to plan an independent sample for a specified effect and
+precision. Freeze the comparison, split, revisions, layers, budget
+and stopping rule before confirmation.
 
-To maintain rigorous execution within the existing \$44,000
-grant allocation, the core program focuses on Experiments 1--5
-across two domains plus the 6--8 checkpoint \texttt{OLMo-3}
-observational slice (~16--20 weeks, with concurrent phases):
+Collect internal recordings only on validated prompts. Advance
+reproducible directions to controlled interventions, then test
+hidden self-prediction and regulation. Personal goals and question
+selection can be studied separately. The planning envelope of
+\$44,000 over 16--20 weeks applies to core mechanistic work.
+Scope additional collection and human participation separately.
 
-\subsection{Phase 1: Behavioral Framework and Pilot (Weeks 1--4)}
-\begin{itemize}[leftmargin=*]
-    \item Replicate \citet{murthy2026values} (\texttt{many-wolves})
-    as a Week 1 baseline.
-    \item Construct and validate 300--500 primary and ~200
-    secondary scenarios partitioned by scenario family.
-    \item Verify full-utterance log-probability scoring and
-    simplex parameter recoverability on \texttt{OLMo-3-7B} and
-    \texttt{Qwen}.
-    \item Benchmark activation extraction and clamping tooling.
-\end{itemize}
-
-\subsection{Phase 2: Representational Characterization (Weeks 4--8)}
-\begin{itemize}[leftmargin=*]
-    \item Extract Directions A--D via $\ge 2$ independent methods
-    and construct the independent identity subspace $\mathcal{E}$.
-    \item Compute whitened pairwise geometry with Haufe patterns,
-    split-half ceilings, vocabulary projections, and subspace
-    principal angles.
-    \item Execute the Assistant-Axis reflection-drift audit.
-\end{itemize}
-
-\subsection{Phase 3: Causal Value and Identity Experiments (Weeks 8--13)}
-\begin{itemize}[leftmargin=*]
-    \item Run the 5$\times$5 cross-mode intervention matrix
-    (projection clamping, additive steering, and removal) with
-    confound and refusal-overlap checks.
-    \item Fit cross-domain identity coordination ($M$) and
-    execute multi-layer necessity and sufficiency mediation.
-\end{itemize}
-
-\subsection{Phase 4: Two-Arm Functional Self-Access (Weeks 12--16)}
-\begin{itemize}[leftmargin=*]
-    \item Run Experiment 5 Arm A (zero-shot) and Arm B (transfer
-    readout adapter) with remapped labels, 5 baselines, and the
-    unperturbed-twin self-other test.
-    \item Run targeted 32B scale check if 7B--14B Arm A sits at
-    floor; trigger Experiment 6 only if strong self-access
-    emerges.
-\end{itemize}
-
-\subsection{Phase 5: Replication, Checkpoint Slice, and Release (Weeks 16--20)}
-\begin{itemize}[leftmargin=*]
-    \item Complete cross-family replication (\texttt{Qwen}) and
-    the 6--8 checkpoint \texttt{OLMo-3-7B} developmental and
-    \texttt{Instruct}-versus-\texttt{Think} slice.
-    \item Finalize hierarchical/clustered statistics, manuscript,
-    open datasets, and reproducible codebase.
-\end{itemize}
-
-% ============================================================
 \section{Expected Contributions}
-% ============================================================
-
-\begin{enumerate}[leftmargin=*]
-    \item \textbf{Mechanistic characterization of value
-    trade-offs.} Evidence concerning whether alignment-relevant
-    behavioral trade-offs correspond to identifiable and
-    causally relevant internal representations.
-
-    \item \textbf{Geometric maps and drift audits of
-    self-relevant information.} A systematic characterization of
-    behavioral, dispositional, conceptual, self-report, and
-    identity-level representations, including meta-reflection
-    drift along the Assistant Axis.
-
-    \item \textbf{An empirical account of identity coordination.}
-    Multi-layer necessity and sufficiency tests of whether
-    independently extracted identity representations organize
-    value weights across domains.
-
-    \item \textbf{Functional criteria and two-arm tests for
-    self-knowledge.} A framework distinguishing representational
-    availability, causal relevance, spontaneous versus
-    readout-gated self-access, and metacognitive regulation.
-
-    \item \textbf{A diagnostic taxonomy of self-report
-    discrepancies.} Evidence distinguishing linguistic
-    expression, reflection drift, shared persona effects,
-    readout bottlenecks, and functional self-access.
-
-    \item \textbf{Reusable experimental infrastructure.}
-    Open datasets and reproducible tools for evaluating value
-    arbitration, on-manifold interventions, and self-access in
-    open-weight language models.
-\end{enumerate}
-
-% ============================================================
-\section{Conclusion}
-% ============================================================
-
-Recent advances in mechanistic interpretability suggest
-that language models contain structured representations
-of traits, emotions, and personas that influence their
-behavior. The existence of these representations, however,
-does not establish that language models possess functional
-self-models.
-
-A system may exhibit consistent behavioral dispositions
-because it repeatedly performs similar local computations.
-It may produce coherent self-descriptions and behavior
-because both are conditioned on a shared persona. Or it
-may represent information about its own dispositions and
-use that information to predict and regulate subsequent
-decisions.
-
-By combining identifiable cognitive models of value
-arbitration with geometric, causal-mediation, and two-arm
-self-prediction tests, this project provides a disciplined
-empirical framework for distinguishing these possibilities
-and clarifying the computational role of identity in
-artificial systems.
-
-% ============================================================
-% REFERENCES
-% ============================================================
+The deliverables are matched behavioral measurements, tests of the
+causal role of internal patterns and estimates of when the model
+can use information about itself. A useful review policy could arise
+from visible difficulty alone. A successful forecast could fail to
+improve decisions. The proposed studies distinguish these outcomes
+and test whether the resulting advice addresses the person's goals.
 
 \begin{thebibliography}{25}
 
