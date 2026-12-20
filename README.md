@@ -1,4 +1,6 @@
-# The Geometry of Self-Knowledge in Language Models
+# The Geometry of Self-Knowledge in Language Models (Development Archive)
+
+> **Active study moved:** The current pre-registered study (Step 0, Experiment 1a, Experiment 1b, and the interactive explainer) lives in **[daphne-at-large/geometry-of-self-knowledge-study](https://github.com/daphne-at-large/geometry-of-self-knowledge-study)**. This repository preserves the archived development work (tagged `development-archive`).
 
 **Can an AI assistant tell when its own habits get in the way of helping someone?**
 
